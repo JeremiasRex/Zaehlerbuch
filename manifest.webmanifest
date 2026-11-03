@@ -1,7 +1,7 @@
 {
-  "name": "Zählerbuch Strom",
+  "name": "Zählerbuch",
   "short_name": "Zählerbuch",
-  "description": "Stromzähler ablesen, Verbrauch verstehen, Abrechnung vorhersehen.",
+  "description": "Strom- und Gaszähler ablesen, Verbrauch verstehen, Abrechnung vorhersehen.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

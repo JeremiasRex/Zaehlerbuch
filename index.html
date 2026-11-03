@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zählerbuch Strom</title>
+<title>Zählerbuch</title>
 <meta name="description" content="Stromzähler ablesen, Verbrauch verstehen, Abrechnung vorhersehen, Verträge im Blick. Ohne Konto, die Daten bleiben auf deinem Gerät.">
 <meta name="theme-color" content="#f3f6f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1211" media="(prefers-color-scheme: dark)">
@@ -407,6 +407,53 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
 .demo-bar p { flex: 1 1 240px; color: var(--fg); font-size: 0.92rem; }
 @media (hover: hover) { .card.hov { transition: transform .2s var(--ease), box-shadow .2s; } .card.hov:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* Mehrere Zähler */
+.hh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; padding: 10px 4px 0; }
+.hh-head h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+.meter-grid { display: grid; gap: 14px; }
+@media (min-width: 900px) { .meter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.meter-card { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.meter-top { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.meter-top .t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.meter-top .t b { font-size: 1.05rem; font-weight: 720; }
+.meter-top .t span { font-size: 0.84rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meter-amt { text-align: right; display: grid; flex: none; }
+.meter-amt b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 1.45rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; }
+.meter-amt span { font-size: 0.76rem; color: var(--muted); }
+.mic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--ps); color: var(--pc); }
+.mic.sm { width: 32px; height: 32px; border-radius: 10px; }
+.mic.strom { --pc: var(--p1); --ps: var(--p1s); }
+.mic.heizstrom { --pc: var(--p4); --ps: var(--p4s); }
+.mic.gas { --pc: var(--p3); --ps: var(--p3s); }
+.spark.mini { height: 34px; gap: 3px; }
+.meter-foot { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; color: var(--muted); }
+.meter-foot .warn { color: var(--warn); font-weight: 650; }
+.meter-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
+.meter-bar .seg { max-width: 100%; }
+.detail-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.detail-head .t { display: grid; }
+.detail-head .t b { font-size: 1.15rem; font-weight: 720; }
+.detail-head .t span { font-size: 0.84rem; color: var(--muted); }
+.multi-entry { display: grid; gap: 12px; }
+.me-row { display: grid; gap: 8px; padding: 12px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); }
+.me-row.err { border-color: var(--bad); }
+.me-row .hd { display: flex; gap: 10px; align-items: center; }
+.me-row .hd b { font-weight: 680; }
+.me-row .hd span { font-size: 0.8rem; color: var(--muted); }
+.me-row .input.big { font-size: 1.5rem; padding: 10px 12px; }
+.hh-group { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.hh-group:last-of-type { border-bottom: 0; }
+.hh-group .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.zrow { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.zrow .t { flex: 1; min-width: 0; display: grid; }
+.zrow .t span { font-size: 0.82rem; color: var(--muted); }
+.news-list { display: grid; gap: 12px; }
+.news-item { display: flex; gap: 14px; align-items: flex-start; }
+.news-item .mic { margin-top: 2px; }
+.news-item b { display: block; font-weight: 700; }
+.news-item span { color: var(--fg-2); font-size: 0.92rem; }
+.version { font-size: 0.82rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -433,6 +480,11 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.2-1.5 1.2-2-1.5L6 20.5v-17Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8.5h6M9 12h6M9 15.5h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5.5 6 5.5 10.5A5.5 5.5 0 0 1 12 19a5.5 5.5 0 0 1-5.5-5.5c0-2.5 1.5-4 2.5-5 0 2 1 3 2 3.5C11 9 11.5 6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M16 4v3M14.5 5.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6.5L20.5 12 14 14l-2 7-2-7-6.5-2L10 9.5 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </svg>
 
 <div class="app">
@@ -483,14 +535,10 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
     </div>
     <input type="hidden" id="editDatum">
     <div class="field">
-      <label for="enStand">Zählerstand</label>
-      <div class="unit"><input id="enStand" class="input big" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 22812"><span>kWh</span></div>
-      <span class="help" id="enLast"></span>
-    </div>
-    <div class="field">
       <label for="enDatum">Abgelesen am</label>
       <input id="enDatum" class="input" type="date">
     </div>
+    <div id="enRows" class="multi-entry"></div>
     <p id="enPreview" class="preview" aria-live="polite"></p>
     <p id="enMsg" class="msg" hidden></p>
     <button id="enSubmit" class="btn primary block" type="submit">Speichern</button>
@@ -515,11 +563,36 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
   <div class="full-foot" id="guideFoot"></div>
 </dialog>
 
+<dialog class="full" id="meterDlg" aria-labelledby="mtTitle">
+  <div class="full-top">
+    <h2 id="mtTitle">Zähler</h2>
+    <button class="icon-btn" type="button" data-act="close-meter" aria-label="Schließen"><svg width="20" height="20"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="full-body" id="mtBody"></div>
+  <div class="full-foot" id="mtFoot"></div>
+</dialog>
+
+<dialog class="sheet" id="newsDlg" aria-labelledby="newsTitle">
+  <div class="grab"></div>
+  <div style="display:grid;gap:18px" id="newsBody"></div>
+</dialog>
+
 <input id="fileIn" type="file" accept=".json,.csv,.txt,application/json,text/csv" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
+const VERSION = '1.1';
+// Neuigkeiten, die nach einem Update einmalig angezeigt werden (neueste zuerst)
+const CHANGELOG = [
+  { v: '1.1', datum: '2026-11-03', items: [
+    ['house', 'strom', 'Mehrere Haushalte und Zähler', 'Zum Beispiel Eltern und Oma im selben Haus. Jeder Zähler hat eigene Verträge und Auswertungen, die Übersicht zeigt alles auf einen Blick.'],
+    ['flame', 'gas', 'Gas', 'Gaszähler in m³ ablesen, das Zählerbuch rechnet mit deinem Umrechnungsfaktor in kWh und Kosten um.'],
+    ['moon', 'heizstrom', 'Heizstrom und Zweitarifzähler', 'Nachtspeicher oder Wärmepumpe als eigener Zähler, auf Wunsch mit zwei Zählwerken (HT und NT) und zwei Preisen.'],
+    ['plus', 'strom', 'Alle Zähler auf einmal ablesen', 'Ein Formular für alle Zähler, ein Datum. Leere Felder werden einfach übersprungen.'],
+    ['spark', 'strom', 'Neuigkeiten nach Updates', 'Dieses Fenster. Die Versionsnummer steht unter „Mehr“.'],
+  ] },
+];
 // ================= Datum =================
 const DAY = 86400000;
 const dn = s => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / DAY);
@@ -534,17 +607,19 @@ function addMonths(s, m) {
 }
 const todayStr = () => { const t = new Date(); return ds(Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / DAY)); };
 const uid = () => Math.random().toString(36).slice(2, 10);
+const isId = v => typeof v === 'string' && /^[a-z0-9]{2,16}$/.test(v);
 
 // ================= Datenmodell =================
-// Version 3: Verträge mit Preisen, Laufzeit, Kündigungsfrist, Bonus, Nummern, Kontakt, Checkliste.
+// Version 4: Haushalte → Zähler (Strom, Heizstrom, Gas) → Verträge und Ablesungen.
 const str = (v, n = 120) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 const okNum = v => typeof v === 'number' && isFinite(v) && v >= 0;
+const ARTEN = { strom: { name: 'Strom', icon: 'bolt' }, heizstrom: { name: 'Heizstrom', icon: 'moon' }, gas: { name: 'Gas', icon: 'flame' } };
 function cleanPrices(list) {
   const seen = new Set();
   return (Array.isArray(list) ? list : [])
     .filter(t => t && isDate(t.ab) && okNum(t.arbeitspreis) && okNum(t.grundpreis) && okNum(t.abschlag))
     .filter(t => !seen.has(t.ab) && seen.add(t.ab))
-    .map(t => ({ ab: t.ab, arbeitspreis: t.arbeitspreis, grundpreis: t.grundpreis, abschlag: t.abschlag }))
+    .map(t => ({ ab: t.ab, arbeitspreis: t.arbeitspreis, arbeitspreisNT: okNum(t.arbeitspreisNT) ? t.arbeitspreisNT : null, grundpreis: t.grundpreis, abschlag: t.abschlag }))
     .sort((a, b) => a.ab < b.ab ? -1 : 1);
 }
 // Sofortbonus (wird ausgezahlt) und Neukundenbonus (mit der Jahresrechnung) können beide vorkommen.
@@ -562,89 +637,126 @@ function cleanContract(c) {
   if (!preise.length) return null;
   const beginn = isDate(c.beginn) ? c.beginn : preise[0].ab;
   preise[0] = { ...preise[0], ab: beginn };
-  const f = c.frist || {};
-  const b = c.bonus || {};
-  const k = c.kontakt || {};
-  const checks = {};
+  const f = c.frist || {}, k = c.kontakt || {}, checks = {};
   if (c.checks && typeof c.checks === 'object') for (const [key, v] of Object.entries(c.checks)) if (/^[a-z]{2,20}$/.test(key) && isDate(v)) checks[key] = v;
   return {
-    id: typeof c.id === 'string' && /^[a-z0-9]{4,16}$/.test(c.id) ? c.id : uid(),
+    id: isId(c.id) ? c.id : uid(),
     anbieter: str(c.anbieter, 60), tarif: str(c.tarif, 60),
     beginn, ende: isDate(c.ende) && c.ende > beginn ? c.ende : null,
     frist: { wert: Number.isInteger(f.wert) && f.wert >= 0 && f.wert <= 52 ? f.wert : null, einheit: ['wochen', 'monate', 'tage'].includes(f.einheit) ? f.einheit : 'wochen' },
     preisgarantie: isDate(c.preisgarantie) ? c.preisgarantie : null,
-    bonus: normBonus(b, checks),
+    bonus: normBonus(c.bonus || {}, checks),
     kundennr: str(c.kundennr, 40), vertragsnr: str(c.vertragsnr, 40), zaehlernr: str(c.zaehlernr, 40),
     kontakt: { web: str(k.web, 200), tel: str(k.tel, 40), mail: str(k.mail, 120) },
-    notiz: str(c.notiz, 1000),
-    checks, preise,
+    notiz: str(c.notiz, 1000), checks, preise,
   };
 }
-function sanitize(o) {
-  if (!o || typeof o !== 'object') throw new Error('Das ist keine Zählerbuch-Sicherung.');
+function cleanReadings(list, zweitarif) {
   const seen = new Set();
-  const readings = (Array.isArray(o.readings) ? o.readings : [])
-    .filter(r => r && isDate(r.datum) && okNum(r.stand))
+  return (Array.isArray(list) ? list : [])
+    .filter(r => r && isDate(r.datum) && okNum(r.stand) && (!zweitarif || okNum(r.standNT)))
     .filter(r => !seen.has(r.datum) && seen.add(r.datum))
-    .map(r => ({ datum: r.datum, stand: r.stand }))
+    .map(r => zweitarif ? { datum: r.datum, stand: r.stand, standNT: r.standNT } : { datum: r.datum, stand: r.stand })
     .sort((a, b) => a.datum < b.datum ? -1 : 1);
-  let vertraege;
-  if (Array.isArray(o.vertraege)) vertraege = o.vertraege.map(c => c && cleanContract(c)).filter(Boolean);
-  else {
-    // Ältere Versionen: Tarifzeilen. Zeilen, die auf einen Abrechnungsjahres-Beginn fallen, werden eigene Verträge.
+}
+function cleanZaehler(z, hhIds) {
+  const art = ARTEN[z.art] ? z.art : 'strom';
+  const zweitarif = art !== 'gas' && !!z.zweitarif;
+  const seen = new Set();
+  const vertraege = (Array.isArray(z.vertraege) ? z.vertraege : []).map(c => c && cleanContract(c)).filter(Boolean)
+    .filter(c => !seen.has(c.beginn) && seen.add(c.beginn)).sort((a, b) => a.beginn < b.beginn ? -1 : 1);
+  if (!vertraege.length) return null;
+  return {
+    id: isId(z.id) ? z.id : uid(),
+    haushaltId: hhIds.includes(z.haushaltId) ? z.haushaltId : hhIds[0],
+    name: str(z.name, 40) || ARTEN[art].name, art, zweitarif,
+    einheit: art === 'gas' ? 'm3' : 'kwh',
+    faktor: art === 'gas' ? (okNum(z.faktor) && z.faktor > 0 && z.faktor < 20 ? z.faktor : 10.5) : 1,
+    zaehlernr: str(z.zaehlernr, 40),
+    ziel: okNum(z.ziel) && z.ziel > 0 ? z.ziel : null,
+    vertraege, readings: cleanReadings(z.readings, zweitarif),
+  };
+}
+function cleanHaushalt(h) {
+  return { id: isId(h.id) ? h.id : uid(), name: str(h.name, 40) || 'Zuhause', personen: [1, 2, 3, 4, 5].includes(h.personen) ? h.personen : 2, wohnform: h.wohnform === 'haus' ? 'haus' : 'wohnung' };
+}
+// Ältere Versionen (1–3): ein Stromzähler mit Tarifzeilen oder Verträgen
+function legacyZaehler(o) {
+  let vertraege = o.vertraege;
+  if (!Array.isArray(vertraege)) {
     const tarife = cleanPrices(o.tarife);
     const anchor = isDate(o.vertrag?.abrechnungsbeginn) ? o.vertrag.abrechnungsbeginn : tarife[0]?.ab;
     vertraege = [];
     const onAnchor = d => { for (let k = -30; k <= 30; k++) if (addMonths(anchor, 12 * k) === d) return true; return false; };
-    tarife.forEach((t, i) => {
-      if (i === 0 || onAnchor(t.ab)) vertraege.push(cleanContract({ beginn: t.ab, preise: [t] }));
-      else vertraege[vertraege.length - 1].preise.push(t);
-    });
+    tarife.forEach((t, i) => { if (i === 0 || onAnchor(t.ab)) vertraege.push({ beginn: t.ab, preise: [t] }); else vertraege[vertraege.length - 1].preise.push(t); });
     if (vertraege.length && anchor && anchor < vertraege[0].beginn) { vertraege[0].beginn = anchor; vertraege[0].preise[0].ab = anchor; }
   }
-  const bySeen = new Set();
-  vertraege = vertraege.filter(c => !bySeen.has(c.beginn) && bySeen.add(c.beginn)).sort((a, b) => a.beginn < b.beginn ? -1 : 1);
-  if (!vertraege.length) throw new Error('In der Datei fehlt der Stromvertrag.');
-  const p = o.profil || {}, z = o.ziel || {}, er = o.erinnerung || {};
+  const zn = (Array.isArray(vertraege) ? vertraege : []).map(c => c && c.zaehlernr).filter(Boolean).pop() || '';
+  return { name: 'Strom', art: 'strom', zaehlernr: zn, ziel: o.ziel?.kwh, vertraege, readings: o.readings };
+}
+function sanitize(o) {
+  if (!o || typeof o !== 'object') throw new Error('Das ist keine Zählerbuch-Sicherung.');
+  const p = o.profil || {}, er = o.erinnerung || {};
+  let haushalte, zaehler;
+  if (Array.isArray(o.zaehler)) {
+    haushalte = (Array.isArray(o.haushalte) ? o.haushalte : []).map(cleanHaushalt);
+    if (!haushalte.length) haushalte = [cleanHaushalt({})];
+    const ids = haushalte.map(h => h.id);
+    const seen = new Set();
+    zaehler = o.zaehler.map(z => z && cleanZaehler(z, ids)).filter(Boolean).filter(z => !seen.has(z.id) && seen.add(z.id));
+  } else {
+    haushalte = [cleanHaushalt({ name: 'Zuhause', personen: p.personen, wohnform: p.wohnform })];
+    const z = cleanZaehler(legacyZaehler(o), [haushalte[0].id]);
+    zaehler = z ? [z] : [];
+  }
+  if (!zaehler.length) throw new Error('In der Datei fehlt ein Zähler mit Vertrag.');
+  haushalte = haushalte.filter(h => zaehler.some(z => z.haushaltId === h.id));
   return {
-    version: 3,
-    profil: { name: str(p.name, 40), personen: [1, 2, 3, 4, 5].includes(p.personen) ? p.personen : 2, wohnform: p.wohnform === 'haus' ? 'haus' : 'wohnung', co2: okNum(p.co2) ? p.co2 : 363 },
-    ziel: { kwh: okNum(z.kwh) && z.kwh > 0 ? z.kwh : null },
+    version: 4,
+    profil: { name: str(p.name, 40), co2: okNum(p.co2) ? p.co2 : 363 },
     erinnerung: { intervall: ['monat', 'woche', '2wochen'].includes(er.intervall) ? er.intervall : 'monat' },
     meta: { letzteSicherung: isDate(o.meta?.letzteSicherung) ? o.meta.letzteSicherung : null },
-    vertraege, readings,
+    haushalte, zaehler,
   };
 }
 
 // ================= Rechenkern =================
-function buildModel(state) {
-  const R = state.readings.map(r => ({ ...r, d: dn(r.datum) })).sort((a, b) => a.d - b.d);
-  const C = state.vertraege.map(c => ({ ...c, d: dn(c.beginn), P: c.preise.map(p => ({ ...p, d: dn(p.ab) })).sort((a, b) => a.d - b.d) })).sort((a, b) => a.d - b.d);
+// Alle Mengen intern in kWh. Gas: m³ × Umrechnungsfaktor. Zweitarif: HT und NT getrennt, Kosten je Zählwerk.
+function buildModel(z) {
+  const f = z.einheit === 'm3' ? z.faktor : 1, two = z.zweitarif;
+  const R = z.readings.map(r => { const ht = r.stand * f, nt = two ? r.standNT * f : 0; return { ...r, d: dn(r.datum), ht, nt, tot: ht + nt }; }).sort((a, b) => a.d - b.d);
+  const C = z.vertraege.map(c => ({ ...c, d: dn(c.beginn), P: c.preise.map(p => ({ ...p, d: dn(p.ab) })).sort((a, b) => a.d - b.d) })).sort((a, b) => a.d - b.d);
   const iv = [];
   for (let i = 0; i + 1 < R.length; i++) {
-    const a = R[i], b = R[i + 1], kwh = b.stand - a.stand;
-    iv.push({ a: a.d, b: b.d, kwh, rate: kwh / (b.d - a.d), from: a, to: b });
+    const a = R[i], b = R[i + 1], days = b.d - a.d, kHT = b.ht - a.ht, kNT = b.nt - a.nt;
+    iv.push({ a: a.d, b: b.d, days, kwh: kHT + kNT, rate: (kHT + kNT) / days, rates: { ht: kHT / days, nt: kNT / days }, raw: (b.stand - a.stand) + (two ? b.standNT - a.standNT : 0), from: a, to: b });
   }
   const first = R.length ? R[0].d : null, last = R.length ? R[R.length - 1].d : null;
-  function rateAt(d) {
+  function ivAt(d) {
     let lo = 0, hi = iv.length - 1;
-    while (lo <= hi) { const m = (lo + hi) >> 1, x = iv[m]; if (d < x.a) hi = m - 1; else if (d >= x.b) lo = m + 1; else return x.rate; }
+    while (lo <= hi) { const m = (lo + hi) >> 1, x = iv[m]; if (d < x.a) hi = m - 1; else if (d >= x.b) lo = m + 1; else return x; }
     return null;
   }
-  function meterAt(d) {
+  const rateAt = d => ivAt(d)?.rate ?? null;
+  function chAt(d, ch) {
     if (!R.length || d < first || d > last) return null;
-    for (const x of iv) if (d >= x.a && d <= x.b) return x.from.stand + x.rate * (d - x.a);
-    return R[0].stand;
+    for (const x of iv) if (d >= x.a && d <= x.b) return x.from[ch] + x.rates[ch] * (d - x.a);
+    return R[0][ch];
   }
+  const meterAt = d => { const h = chAt(d, 'ht'); return h == null ? null : h + chAt(d, 'nt'); };
   function contractAt(d) { let c = C[0]; for (const x of C) if (x.d <= d) c = x; else break; return c; }
   function tarifAt(d) { const c = contractAt(d); let t = c.P[0]; for (const x of c.P) if (x.d <= d) t = x; else break; return t; }
-  let avgRate = null;
-  if (iv.length) { const span = Math.min(365, last - first); avgRate = (meterAt(last) - meterAt(last - span)) / span; }
-  function estimate(d) {
-    for (const back of [-12, -24]) { const r = rateAt(dn(addMonths(ds(d), back))); if (r != null) return { r, how: 'vorjahr' }; }
-    return avgRate != null ? { r: avgRate, how: 'schnitt' } : null;
+  let avgRate = null, avgRates = null;
+  if (iv.length) {
+    const span = Math.min(365, last - first);
+    avgRates = { ht: (chAt(last, 'ht') - chAt(last - span, 'ht')) / span, nt: (chAt(last, 'nt') - chAt(last - span, 'nt')) / span };
+    avgRate = avgRates.ht + avgRates.nt;
   }
-  return { R, C, iv, first, last, rateAt, meterAt, contractAt, tarifAt, avgRate, estimate };
+  function estimate(d) {
+    for (const back of [-12, -24]) { const x = ivAt(dn(addMonths(ds(d), back))); if (x) return { r: x.rate, rates: x.rates, how: 'vorjahr' }; }
+    return avgRate != null ? { r: avgRate, rates: avgRates, how: 'schnitt' } : null;
+  }
+  return { z, R, C, iv, first, last, ivAt, rateAt, meterAt, contractAt, tarifAt, avgRate, estimate };
 }
 // Abrechnungsjahre: je Vertrag in 12-Monats-Schritten ab Vertragsbeginn, bis der nächste Vertrag beginnt.
 function listPeriods(M) {
@@ -669,22 +781,22 @@ function calcPeriod(M, per) {
   const { S, E } = per, s = dn(S), e = dn(E);
   const contract = M.C.find(c => c.id === per.cid);
   const months = new Map();
-  let kwhKnown = 0, kwhEst = 0, costEnergy = 0, costGrund = 0, knownDays = 0, missing = false, estCost = 0;
+  let kwhKnown = 0, kwhEst = 0, kwhNT = 0, costEnergy = 0, costGrund = 0, knownDays = 0, missing = false, estCost = 0;
   const hows = new Set(), cum = [];
   for (let d = s; d < e; d++) {
     const key = ds(d).slice(0, 7);
     if (!months.has(key)) months.set(key, { key, known: 0, est: 0, days: 0, knownDays: 0 });
     const mo = months.get(key);
     mo.days++;
-    let r = null, known = false;
-    if (M.first != null && d >= M.first && d < M.last) { r = M.rateAt(d); known = r != null; }
-    let how = null;
-    if (!known) { const est = M.estimate(d); if (est) { r = est.r; how = est.how; hows.add(how); } else missing = true; }
+    let rates = null, known = false, how = null;
+    if (M.first != null && d >= M.first && d < M.last) { const x = M.ivAt(d); if (x) { rates = x.rates; known = true; } }
+    if (!known) { const est = M.estimate(d); if (est) { rates = est.rates; how = est.how; hows.add(how); } else missing = true; }
     const t = M.tarifAt(d);
     costGrund += t.grundpreis * 12 / 365;
-    if (r != null) {
-      const ce = r * t.arbeitspreis / 100;
-      costEnergy += ce;
+    if (rates) {
+      const r = rates.ht + rates.nt;
+      const ce = (rates.ht * t.arbeitspreis + rates.nt * (t.arbeitspreisNT ?? t.arbeitspreis)) / 100;
+      costEnergy += ce; kwhNT += rates.nt;
       if (known) { kwhKnown += r; mo.known += r; knownDays++; mo.knownDays++; }
       else { kwhEst += r; mo.est += r; estCost += ce * (how === 'vorjahr' ? 0.10 : 0.18); }
     }
@@ -707,7 +819,7 @@ function calcPeriod(M, per) {
   const totalDays = e - s;
   return {
     S, E, s, e, cid: per.cid, contract, totalDays, knownDays, complete: knownDays === totalDays,
-    kwhKnown, kwhEst, kwh: kwhKnown + kwhEst, costEnergy, costGrund, cost, bonus, bonusInBill,
+    kwhKnown, kwhEst, kwh: kwhKnown + kwhEst, kwhNT, costEnergy, costGrund, cost, bonus, bonusInBill,
     netCost: cost - bonus, abschlaege, diff, unsicher: estCost, lo: diff - estCost, hi: diff + estCost,
     fitAbschlag: Math.ceil(Math.max(0, cost - bonusInBill) / Math.max(1, abschlagSteps.length)),
     months: [...months.values()], cum, abschlagSteps,
@@ -719,13 +831,19 @@ function calcPeriod(M, per) {
 // Kündigung muss bis zu diesem Tag beim Anbieter sein.
 function kuendigenBis(c) {
   if (!c.ende || c.frist.wert == null) return null;
-  const base = ds(dn(c.ende) + 1);
-  const f = c.frist;
+  const base = ds(dn(c.ende) + 1), f = c.frist;
   const x = f.einheit === 'monate' ? addMonths(base, -f.wert) : ds(dn(base) - f.wert * (f.einheit === 'wochen' ? 7 : 1));
   return ds(dn(x) - 1);
 }
 function currentContract(M) { const t = dn(todayStr()); const past = M.C.filter(c => c.d <= t); return past.length ? past[past.length - 1] : M.C[0]; }
 function upcomingContract(M) { const t = dn(todayStr()); return M.C.find(c => c.d > t) || null; }
+// Alles, was die Ansichten für einen Zähler brauchen
+function prep(z) {
+  const M = buildModel(z), periods = listPeriods(M), today = dn(todayStr());
+  let curIdx = periods.findIndex(p => dn(p.S) <= today && today < dn(p.E));
+  if (curIdx < 0) curIdx = periods.length - 1;
+  return { z, M, periods, calcs: periods.map(p => calcPeriod(M, p)), curIdx };
+}
 
 // ---- Statistiken ----
 function calendarMonths(M) {
@@ -740,8 +858,7 @@ function calendarMonths(M) {
 }
 function rollingYear(M) {
   if (M.iv.length === 0 || M.last - M.first < 365) return [];
-  const pts = [];
-  const f = ds(M.first + 365);
+  const pts = [], f = ds(M.first + 365);
   let s = f.slice(8) === '01' ? f : addMonths(f.slice(0, 7) + '-01', 1);
   while (dn(s) <= M.last) { const e = dn(s); pts.push({ d: e, key: s, kwh: M.meterAt(e) - M.meterAt(e - 365) }); s = addMonths(s, 1); }
   if (!pts.length || pts[pts.length - 1].d !== M.last) pts.push({ d: M.last, key: ds(M.last), kwh: M.meterAt(M.last) - M.meterAt(M.last - 365) });
@@ -753,7 +870,8 @@ function yearBasis(M, cur) {
   return null;
 }
 const RICHTWERTE = { wohnung: [1400, 2200, 2800, 3300, 3800], haus: [2000, 3000, 3600, 4200, 5000] };
-const richtwert = p => RICHTWERTE[p.wohnform === 'haus' ? 'haus' : 'wohnung'][Math.min(5, Math.max(1, p.personen)) - 1];
+const richtwert = h => RICHTWERTE[h.wohnform === 'haus' ? 'haus' : 'wohnung'][Math.min(5, Math.max(1, h.personen)) - 1];
+const CO2_GAS = 201; // g CO₂ pro kWh Erdgas, ca.
 function seasons(M) {
   if (M.iv.length === 0) return null;
   const from = Math.max(M.first, M.last - 365);
@@ -794,7 +912,7 @@ function checklistFor(M, c) {
 
 // ---- Eingabe ----
 function parseNum(v) {
-  let s = String(v ?? '').trim().replace(/\s/g, '').replace(/€|ct|kwh/gi, '');
+  let s = String(v ?? '').trim().replace(/\s/g, '').replace(/€|ct|kwh|m³|m3/gi, '');
   if (!s) return NaN;
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
   else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
@@ -802,35 +920,38 @@ function parseNum(v) {
 }
 
 function sampleState() {
-  const start = dn('2024-03-02'), end = dn('2026-10-03');
-  const rate = d => { const doy = d - dn(ds(d).slice(0, 4) + '-01-01'); return 6.1 + 1.9 * Math.cos(2 * Math.PI * (doy - 20) / 365) - (d > dn('2025-09-01') ? 0.35 : 0); };
-  const readings = [];
-  let stand = 31480, d = start, i = 0, acc = 0;
-  readings.push({ datum: ds(d), stand });
-  while (d < end) {
-    const next = Math.min(end, dn(addMonths(ds(d).slice(0, 7) + '-01', 1)) + ((i * 7) % 5));
-    for (let x = d; x < next; x++) acc += rate(x);
-    stand += Math.round(acc); acc -= Math.round(acc); d = next; i++;
-    readings.push({ datum: ds(d), stand });
-  }
-  readings.push({ datum: '2025-03-01', stand: 33910 });
+  // Strom: ca. 2.300 kWh im Jahr, Gas: ca. 1.150 m³ im Jahr, beide mit Winterspitze
+  const gen = (start, end, base, amp, startStand, round, minRate = 0) => {
+    const rate = d => { const doy = d - dn(ds(d).slice(0, 4) + '-01-01'); return Math.max(minRate, base + amp * Math.cos(2 * Math.PI * (doy - 20) / 365)); };
+    const out = []; let stand = startStand, d = dn(start), i = 0, acc = 0;
+    out.push({ datum: ds(d), stand });
+    while (d < dn(end)) {
+      const next = Math.min(dn(end), dn(addMonths(ds(d).slice(0, 7) + '-01', 1)) + ((i * 7) % 5));
+      for (let x = d; x < next; x++) acc += rate(x);
+      const add = Math.round(acc * round) / round; stand = Math.round((stand + add) * round) / round; acc -= add; d = next; i++;
+      out.push({ datum: ds(d), stand });
+    }
+    return out;
+  };
+  const strom = gen('2024-03-02', '2026-10-03', 6.0, 1.9, 31480, 1);
+  const gas = gen('2024-03-02', '2026-10-03', 3.1, 3.0, 8412.3, 10, 0.25);
   return sanitize({
-    profil: { name: 'Alex', personen: 2, wohnform: 'wohnung' },
-    ziel: { kwh: 2100 },
-    vertraege: [
-      { anbieter: 'Stadtwerke Musterstadt', tarif: 'Strom Basis', beginn: '2024-03-01', ende: '2025-02-28', frist: { wert: 1, einheit: 'monate' },
-        preise: [{ ab: '2024-03-01', arbeitspreis: 34.5, grundpreis: 11.9, abschlag: 70 }], checks: {} },
-      { anbieter: 'Musterstrom', tarif: 'Grün 12', beginn: '2025-03-01', ende: '2026-02-28', frist: { wert: 6, einheit: 'wochen' }, preisgarantie: '2026-02-28',
-        bonus: { betrag: 80, art: 'neukunde', erhalten: '2026-03-20' }, kundennr: '400 123 987', zaehlernr: '1ESY1160123456',
-        preise: [{ ab: '2025-03-01', arbeitspreis: 31.9, grundpreis: 12.5, abschlag: 66 }],
-        checks: { abschluss: '2025-01-10', kuendigung: '2025-01-10', lieferbeginn: '2025-01-20', gemeldet: '2025-03-02', lastschrift: '2025-04-03', schluss: '2025-04-20' } },
-      { anbieter: 'Beispiel Energie', tarif: 'Klar 24', beginn: '2026-03-01', ende: '2027-02-28', frist: { wert: 6, einheit: 'wochen' }, preisgarantie: '2027-02-28',
-        bonus: { betrag: 60, art: 'sofort', erhalten: null }, kundennr: '77-551-204', zaehlernr: '1ESY1160123456',
-        kontakt: { web: 'https://example.com', tel: '0800 123 456', mail: '' },
-        preise: [{ ab: '2026-03-01', arbeitspreis: 29.8, grundpreis: 13.9, abschlag: 64 }],
-        checks: { abschluss: '2026-01-05', kuendigung: '2026-01-05', lieferbeginn: '2026-01-19', gemeldet: '2026-03-02' } },
+    profil: { name: 'Alex' },
+    haushalte: [{ id: 'hdemo', name: 'Wohnung', personen: 2, wohnform: 'wohnung' }],
+    zaehler: [
+      { id: 'zstrom', haushaltId: 'hdemo', name: 'Strom', art: 'strom', ziel: 2100, zaehlernr: '1ESY1160123456', readings: strom, vertraege: [
+        { anbieter: 'Stadtwerke Musterstadt', tarif: 'Strom Basis', beginn: '2024-03-01', ende: '2025-02-28', frist: { wert: 1, einheit: 'monate' }, preise: [{ ab: '2024-03-01', arbeitspreis: 34.5, grundpreis: 11.9, abschlag: 70 }] },
+        { anbieter: 'Musterstrom', tarif: 'Grün 12', beginn: '2025-03-01', ende: '2026-02-28', frist: { wert: 6, einheit: 'wochen' }, preisgarantie: '2026-02-28', bonus: { neukunde: { betrag: 80, erhalten: '2026-03-20' } },
+          preise: [{ ab: '2025-03-01', arbeitspreis: 31.9, grundpreis: 12.5, abschlag: 66 }], checks: { abschluss: '2025-01-10', kuendigung: '2025-01-10', lieferbeginn: '2025-01-20', gemeldet: '2025-03-02', lastschrift: '2025-04-03', schluss: '2025-04-20' } },
+        { anbieter: 'Beispiel Energie', tarif: 'Klar 24', beginn: '2026-03-01', ende: '2027-02-28', frist: { wert: 6, einheit: 'wochen' }, preisgarantie: '2027-02-28', bonus: { sofort: { betrag: 60 }, neukunde: { betrag: 50 } },
+          kundennr: '77-551-204', kontakt: { web: 'https://example.com', tel: '0800 123 456' }, preise: [{ ab: '2026-03-01', arbeitspreis: 29.8, grundpreis: 13.9, abschlag: 64 }],
+          checks: { abschluss: '2026-01-05', kuendigung: '2026-01-05', lieferbeginn: '2026-01-19', gemeldet: '2026-03-02' } },
+      ] },
+      { id: 'zgas', haushaltId: 'hdemo', name: 'Gas', art: 'gas', faktor: 10.4, zaehlernr: '7GMT0042', readings: gas, vertraege: [
+        { anbieter: 'Stadtwerke Musterstadt', tarif: 'Erdgas Komfort', beginn: '2024-03-01', ende: '2026-02-28', frist: { wert: 1, einheit: 'monate' }, preise: [{ ab: '2024-03-01', arbeitspreis: 11.9, grundpreis: 14.5, abschlag: 125 }] },
+        { anbieter: 'Gaswerk Nord', tarif: 'Gas Fix 12', beginn: '2026-03-01', ende: '2027-02-28', frist: { wert: 1, einheit: 'monate' }, preise: [{ ab: '2026-03-01', arbeitspreis: 10.4, grundpreis: 15.9, abschlag: 118 }] },
+      ] },
     ],
-    readings,
   });
 }
 
@@ -845,18 +966,21 @@ const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Ok
 const MONL = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const WTAG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const monLabel = k => MON[+k.slice(5, 7) - 1];
-const standFmt = v => fmtN(v, v % 1 ? 1 : 0);
+const unitOf = z => z.einheit === 'm3' ? 'm³' : 'kWh';
+const standFmt = (v, z) => v.toLocaleString('de-DE', { maximumFractionDigits: z && z.einheit === 'm3' ? 3 : 1 });
+const standText = (r, z) => z.zweitarif ? `HT ${standFmt(r.stand, z)} · NT ${standFmt(r.standNT, z)}` : `${standFmt(r.stand, z)} ${unitOf(z)}`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (id, s = 20) => `<svg width="${s}" height="${s}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const mic = (z, size = '') => `<span class="mic ${z.art} ${size}" aria-hidden="true">${icon(ARTEN[z.art].icon, size ? 17 : 22)}</span>`;
 function showMsg(el, text, cls) { if (!el) return; el.textContent = text || ''; el.className = 'msg ' + (cls || ''); el.hidden = !text; }
 let toastT;
 function toast(t) { const el = $('toast'); el.innerHTML = icon('check', 18) + `<span>${esc(t)}</span>`; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
 const daysBetween = (a, b) => dn(b) - dn(a);
 const relDays = n => n === 0 ? 'heute' : n === 1 ? 'morgen' : n === -1 ? 'gestern' : n > 0 ? `in ${n} Tagen` : `vor ${-n} Tagen`;
 const periodLabel = p => p.S.slice(2, 4) + '/' + ds(dn(p.E) - 1).slice(2, 4);
-const contractName = c => c.anbieter || 'Stromvertrag ab ' + fmtDs(c.beginn);
-function initials(c) { const n = (c.anbieter || 'Strom').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return ((n[0] || 'S')[0] + (n[1] ? n[1][0] : (n[0][1] || ''))).toUpperCase(); }
+const contractName = (c, z) => c.anbieter || `${z ? ARTEN[z.art].name : 'Strom'}vertrag ab ${fmtDs(c.beginn)}`;
+function initials(c) { const n = (c.anbieter || 'Vertrag').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return ((n[0] || 'V')[0] + (n[1] ? n[1][0] : (n[0][1] || ''))).toUpperCase(); }
 function hue(c) { let h = 0; for (const ch of (c.anbieter || c.beginn)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 1 + h % 6; }
 const avatar = (c, size = '') => `<div class="avatar ${size}" style="--pc:var(--p${hue(c)});--ps:var(--p${hue(c)}s)" aria-hidden="true">${esc(initials(c))}</div>`;
 function ringSvg(frac, color, size = 74, stroke = 7) {
@@ -867,19 +991,19 @@ function ringSvg(frac, color, size = 74, stroke = 7) {
 // ================= Speicher =================
 const KEY = 'zaehlerbuch.daten.v3', OLD_KEY = 'zaehlerbuch.daten.v2', PREF = 'zaehlerbuch.prefs';
 const store = {
-  load() {
-    try {
-      const v = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
-      return v ? sanitize(JSON.parse(v)) : null;
-    } catch { return null; }
-  },
+  load() { try { const v = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY); return v ? sanitize(JSON.parse(v)) : null; } catch { return null; } },
   save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); localStorage.removeItem(OLD_KEY); return true; } catch { return false; } },
   clear() { try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch {} },
   prefs() { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch { return {}; } },
   setPref(k, v) { const p = this.prefs(); p[k] = v; try { localStorage.setItem(PREF, JSON.stringify(p)); } catch {} },
 };
 
-const app = { state: null, demo: false, tab: 'home', period: null, M: null, calcs: [], periods: [], pendingWarn: null, confirmDel: null, storageOk: true, lastTab: null, shown: {} };
+const app = { state: null, demo: false, tab: 'home', zid: null, detail: false, period: null, Z: null, M: null, calcs: [], periods: [], pendingWarn: null, confirmDel: null, storageOk: true, lastTab: null, shown: {}, ckOpen: null };
+const multi = () => app.state.zaehler.length > 1;
+const hhOf = z => app.state.haushalte.find(h => h.id === z.haushaltId) || app.state.haushalte[0];
+const zLabel = z => app.state.haushalte.length > 1 ? `${hhOf(z).name} · ${z.name}` : z.name;
+// Zähler im Zustand ersetzen und speichern
+function setZ(id, fn, msg) { commit({ ...app.state, zaehler: app.state.zaehler.map(z => z.id === id ? { ...z, ...fn(z) } : z) }, msg); }
 
 function commit(s, msg) {
   app.state = s;
@@ -895,32 +1019,31 @@ function commit(s, msg) {
 // ================= Rendern =================
 function render() {
   const s = app.state;
-  app.M = buildModel(s);
-  const M = app.M;
-  app.periods = listPeriods(M);
-  const today = dn(todayStr());
-  app.curIdx = app.periods.findIndex(p => dn(p.S) <= today && today < dn(p.E));
-  if (app.curIdx < 0) app.curIdx = app.periods.length - 1;
+  if (!s.zaehler.some(z => z.id === app.zid)) { app.zid = s.zaehler[0].id; app.period = null; }
+  if (!multi()) app.detail = true;
+  app.Z = s.zaehler.find(z => z.id === app.zid);
+  const P = prep(app.Z);
+  Object.assign(app, { M: P.M, periods: P.periods, calcs: P.calcs, curIdx: P.curIdx });
   if (!app.period || !app.periods.some(p => p.S === app.period)) app.period = app.periods[app.curIdx].S;
-  app.calcs = app.periods.map(p => calcPeriod(M, p));
   $('demoBar').hidden = !app.demo;
   renderHeader();
-  const cur = currentContract(M), dl = kuendigenBis(cur), up = upcomingContract(M);
-  const badge = (dl && !up && daysBetween(todayStr(), dl) <= 60 && daysBetween(todayStr(), dl) >= 0);
+  const badge = s.zaehler.some(z => { const M = buildModel(z), cur = currentContract(M), dl = kuendigenBis(cur); if (!dl || upcomingContract(M)) return false; const n = daysBetween(todayStr(), dl); return n >= 0 && n <= 60; });
   document.querySelectorAll('[data-tab]').forEach(b => {
     b.setAttribute('aria-selected', String(b.dataset.tab === app.tab));
     const has = b.querySelector('.badge');
     if (b.dataset.tab === 'vertraege' && badge && !has) b.insertAdjacentHTML('beforeend', '<i class="badge" aria-label="Kündigungsfrist läuft"></i>');
     if ((!badge || b.dataset.tab !== 'vertraege') && has) has.remove();
   });
-  const entering = app.lastTab !== app.tab;
+  const key = app.tab + (app.tab === 'home' ? (app.detail ? 'd' : 'o') : '');
+  const entering = app.lastTab !== key;
   document.querySelectorAll('[data-panel]').forEach(p => {
     p.hidden = p.dataset.panel !== app.tab;
     if (p.hidden) p.innerHTML = '';
     p.classList.toggle('enter', !p.hidden && entering);
   });
-  app.lastTab = app.tab;
-  ({ home: renderHome, verlauf: renderVerlauf, vertraege: renderVertraege, statistik: renderStatistik, einstellungen: renderSettings })[app.tab]();
+  app.lastTab = key;
+  if (app.tab === 'home') (multi() && !app.detail ? renderOverview : renderHome)();
+  else ({ verlauf: renderVerlauf, vertraege: renderVertraege, statistik: renderStatistik, einstellungen: renderSettings })[app.tab]();
   countUp();
 }
 function renderHeader() {
@@ -930,7 +1053,6 @@ function renderHeader() {
   const t = new Date();
   $('helloSub').textContent = `${WTAG[t.getDay()]}, ${t.getDate()}. ${MONL[t.getMonth()]}`;
 }
-// Zahlen beim ersten Anzeigen hochzählen lassen
 function countUp() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('[data-count]').forEach(el => {
@@ -939,69 +1061,119 @@ function countUp() {
     app.shown[key] = target;
     const prefix = el.dataset.prefix || '', suffix = el.dataset.suffix || '';
     const t0 = performance.now(), dur = 700;
-    const step = now => {
-      const p = Math.min(1, (now - t0) / dur), v = target * (1 - Math.pow(1 - p, 3));
-      el.textContent = prefix + fmtN(Math.round(v)) + suffix;
-      if (p < 1) requestAnimationFrame(step);
-    };
+    const step = now => { const p = Math.min(1, (now - t0) / dur), v = target * (1 - Math.pow(1 - p, 3)); el.textContent = prefix + fmtN(Math.round(v)) + suffix; if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
 }
+// Zähler-Auswahl oben auf Verlauf, Verträge, Statistik
+function meterBar() {
+  if (!multi()) return '';
+  return `<div class="meter-bar"><div class="seg" role="group" aria-label="Zähler wählen">${app.state.zaehler.map(z => `<button type="button" data-zid="${z.id}" aria-pressed="${z.id === app.zid}">${esc(zLabel(z))}</button>`).join('')}</div></div>`;
+}
 
-// ---------- Übersicht ----------
+// ---------- Gesamtübersicht (mehrere Zähler) ----------
+function renderOverview() {
+  const s = app.state, today = todayStr(), out = [];
+  const preps = new Map(s.zaehler.map(z => [z.id, prep(z)]));
+  out.push(multiNotices(preps));
+  for (const h of s.haushalte) {
+    const zs = s.zaehler.filter(z => z.haushaltId === h.id);
+    if (!zs.length) continue;
+    const cs = zs.map(z => { const P = preps.get(z.id); return P.calcs[P.curIdx]; }).filter(c => !c.noForecast);
+    const sum = cs.reduce((a, c) => a + c.diff, 0), allDone = cs.length && cs.every(c => c.complete);
+    out.push(`<div class="hh-head"><h2>${icon('house', 22)}${esc(h.name)}</h2>${cs.length ? `<span class="pill ${sum >= 0 ? 'good' : 'bad'}">${zs.length > 1 ? 'gesamt ' : ''}${allDone ? '' : '≈ '}${signEur(sum)}</span>` : ''}</div>
+      <div class="meter-grid">${zs.map(z => meterCard(preps.get(z.id))).join('')}</div>`);
+  }
+  if (!app.demo) {
+    const ls = s.meta.letzteSicherung, age = ls ? daysBetween(ls, today) : null;
+    if (age == null || age > 30) out.push(backupNotice(age));
+  }
+  document.querySelector('[data-panel="home"]').innerHTML = out.join('');
+}
+function meterCard(P) {
+  const z = P.z, c = P.calcs[P.curIdx], prev = P.calcs[P.curIdx - 1], M = P.M, cur = currentContract(M), today = todayStr();
+  let amt = '<b class="muted" style="font-size:1rem">–</b><span>noch keine Prognose</span>';
+  if (!c.noForecast) { const pos = c.diff >= 0; amt = `<b class="${pos ? 'pos' : 'neg'}">${c.complete ? '' : '≈ '}${signEur(c.diff)}</b><span>${c.complete ? (pos ? 'Guthaben' : 'Nachzahlung') : 'Prognose ' + periodLabel(c)}</span>`; }
+  const max = Math.max(...c.months.map(m => m.known + m.est), 1);
+  const spark = c.noForecast ? '' : `<div class="spark mini" aria-hidden="true">${c.months.map(m => `<i class="${m.est > m.known ? 'est' : ''}" style="height:${Math.max(6, (m.known + m.est) / max * 100)}%"></i>`).join('')}</div>`;
+  const foot = [];
+  if (!c.noForecast) foot.push(`${fmtN(c.kwh / c.totalDays, 1)} kWh/Tag`);
+  foot.push(`Abschlag ${fmtEur(M.tarifAt(dn(today)).abschlag, 0)}`);
+  const dl = kuendigenBis(cur);
+  if (dl && !upcomingContract(M)) { const n = daysBetween(today, dl); if (n >= 0 && n <= 60) foot.push(`<span class="warn">Kündigen bis ${fmtDs(dl)}</span>`); }
+  if (prev && prev.complete && daysBetween(ds(prev.e), today) <= 150 && c.knownDays < 90) foot.push(`${periodLabel(prev)}: ${signEur(prev.diff)} (Rechnung kommt)`);
+  return `<button type="button" class="card hov meter-card" data-open-z="${z.id}" aria-label="${esc(z.name)} öffnen">
+    <div class="meter-top">${mic(z)}<div class="t"><b>${esc(z.name)}</b><span>${esc(contractName(cur, z))}${z.zweitarif ? ' · HT/NT' : ''}</span></div><div class="meter-amt">${amt}</div></div>
+    ${spark}<div class="meter-foot">${foot.map(f => `<span>${f}</span>`).join('')}</div></button>`;
+}
+function multiNotices(preps) {
+  const s = app.state, today = todayStr(), list = [];
+  let dueMin = null;
+  for (const z of s.zaehler) {
+    const M = preps.get(z.id).M, cur = currentContract(M), up = upcomingContract(M), dl = kuendigenBis(cur);
+    if (dl && !up) { const n = daysBetween(today, dl); if (n >= 0 && n <= 60) list.push(`<div class="notice ${n <= 14 ? 'bad' : 'warn'}"><div class="ico">${icon('clock', 22)}</div><div class="txt"><b>${esc(zLabel(z))}: noch ${n} Tage zum Kündigen</b><span>${esc(contractName(cur, z))} läuft bis ${fmtD(cur.ende)}. Kündigung bis ${fmtD(dl)}.</span></div><button class="btn sm" type="button" data-goto-z="${z.id}" data-goto="vertraege">Ansehen</button></div>`); }
+    if (up) list.push(`<div class="notice accent"><div class="ico">${icon('swap', 22)}</div><div class="txt"><b>${esc(zLabel(z))}: Wechsel zu ${esc(contractName(up, z))} ${relDays(daysBetween(today, up.beginn))}</b><span>Checkliste ${checklistFor(M, up).done} von ${checklistFor(M, up).total} erledigt</span></div><button class="btn sm" type="button" data-goto-z="${z.id}" data-goto="vertraege">Checkliste</button></div>`);
+    if (M.R.length) { const due = nextDue(s, M); if (!dueMin || due < dueMin) dueMin = due; }
+  }
+  if (dueMin) { const dd = daysBetween(today, dueMin); if (dd <= 3) list.push(`<div class="notice accent"><div class="ico">${icon('bell', 22)}</div><div class="txt"><b>${dd <= 0 ? 'Ablesung fällig' : 'Bald ablesen'}</b><span>${dd < 0 ? `Die nächste Ablesung war am ${fmtD(dueMin)} dran.` : dd === 0 ? 'Heute ist Ablesetag.' : `Nächste Ablesung ${relDays(dd)}, am ${fmtD(dueMin)}.`}</span></div><button class="btn primary sm" type="button" data-act="read">Alle ablesen</button></div>`); }
+  return list.join('');
+}
+const backupNotice = age => `<div class="notice warn"><div class="ico">${icon('save', 22)}</div><div class="txt"><b>${age == null ? 'Noch keine Sicherung' : `Letzte Sicherung vor ${age} Tagen`}</b><span>Deine Daten liegen nur auf diesem Gerät. Eine Sicherungsdatei schützt sie.</span></div><button class="btn sm" type="button" data-act="backup">Sichern</button></div>`;
+
+// ---------- Übersicht eines Zählers ----------
 function renderHome() {
-  const s = app.state, M = app.M, c = app.calcs[app.curIdx], prev = app.calcs[app.curIdx - 1];
-  const el = document.querySelector('[data-panel="home"]');
+  const s = app.state, M = app.M, z = app.Z, c = app.calcs[app.curIdx], prev = app.calcs[app.curIdx - 1];
   const out = [];
+  if (multi()) out.push(`<div class="detail-head"><button class="btn sm" type="button" data-act="overview">${icon('back', 16)}Alle Zähler</button>${mic(z, 'sm')}<div class="t"><b>${esc(z.name)}</b><span>${esc(hhOf(z).name)}${z.zweitarif ? ' · Zweitarif' : ''}</span></div></div>`);
   out.push(noticesHtml(M));
   const today = todayStr();
   const showBill = prev && prev.complete && daysBetween(ds(prev.e), today) <= 150 && c.knownDays < 90;
-  if (showBill) {
-    out.push(`<div class="cols wide"><div class="stack">${billHero(prev)}</div><div class="stack">${forecastCard(c, M, true)}</div></div>`);
-  } else out.push(forecastCard(c, M, false));
+  if (showBill) out.push(`<div class="cols wide"><div class="stack">${billHero(prev)}</div><div class="stack">${forecastCard(c, M, true)}</div></div>`);
+  else out.push(forecastCard(c, M, false));
   if (!c.noForecast) {
     const curAb = M.tarifAt(dn(today)).abschlag;
     out.push(`<div class="tiles">
-      <div class="tile"><span class="ic">${icon('bolt', 16)}</span><span class="v">${fmtN(c.kwh / c.totalDays, 1)}<small>kWh</small></span><span class="k">pro Tag</span></div>
+      <div class="tile"><span class="ic">${icon(ARTEN[z.art].icon, 16)}</span><span class="v">${fmtN(c.kwh / c.totalDays, 1)}<small>kWh</small></span><span class="k">pro Tag${z.einheit === 'm3' ? ` · ${fmtN(c.kwh / c.totalDays / z.faktor, 2)} m³` : ''}</span></div>
       <div class="tile"><span class="ic">${icon('receipt', 16)}</span><span class="v">${fmtN(c.cost / c.totalDays, 2)}<small>€</small></span><span class="k">Kosten pro Tag</span></div>
       <div class="tile"><span class="ic">${icon('chart', 16)}</span><span class="v">${fmtN(c.kwh)}<small>kWh</small></span><span class="k">${c.complete ? 'im Abrechnungsjahr' : 'erwartet im Jahr'}</span></div>
       <div class="tile"><span class="ic">${icon('target', 16)}</span><span class="v">${fmtN(c.fitAbschlag)}<small>€</small></span><span class="k">passender Abschlag · jetzt ${fmtEur(curAb)}</span></div>
     </div>`);
   }
-  const left = [contractMini(M), recentCard(M)], right = [goalCard(c, prev), compareCardSmall(M, c)];
-  if (!app.demo) {
+  const left = [contractMini(M), recentCard(M)], right = [goalCard(c, prev)];
+  if (z.art === 'strom') right.push(compareCardSmall(M, c));
+  if (!app.demo && !multi()) {
     const ls = s.meta.letzteSicherung, age = ls ? daysBetween(ls, today) : null;
-    if (age == null || age > 30) right.push(`<div class="notice warn"><div class="ico">${icon('save', 22)}</div><div class="txt"><b>${age == null ? 'Noch keine Sicherung' : `Letzte Sicherung vor ${age} Tagen`}</b><span>Deine Daten liegen nur auf diesem Gerät. Eine Sicherungsdatei schützt sie.</span></div><button class="btn sm" type="button" data-act="backup">Sichern</button></div>`);
+    if (age == null || age > 30) right.push(backupNotice(age));
   }
   out.push(`<div class="cols"><div class="stack">${left.join('')}</div><div class="stack">${right.join('')}</div></div>`);
-  el.innerHTML = out.join('');
+  document.querySelector('[data-panel="home"]').innerHTML = out.join('');
 }
-
 function noticesHtml(M) {
-  const s = app.state, today = todayStr(), list = [];
+  const s = app.state, z = app.Z, today = todayStr(), list = [];
   const cur = currentContract(M), up = upcomingContract(M), dl = kuendigenBis(cur);
   if (dl && !up) {
     const n = daysBetween(today, dl);
-    if (n >= 0 && n <= 60) list.push(`<div class="notice ${n <= 14 ? 'bad' : 'warn'}"><div class="ico">${icon('clock', 22)}</div><div class="txt"><b>${n === 0 ? 'Heute letzter Tag zum Kündigen' : `Noch ${n} Tage zum Kündigen`}</b><span>${esc(contractName(cur))} läuft bis ${fmtD(cur.ende)}. Kündigung muss bis ${fmtD(dl)} ankommen.</span></div><button class="btn sm" type="button" data-goto="vertraege">Ansehen</button></div>`);
+    if (n >= 0 && n <= 60) list.push(`<div class="notice ${n <= 14 ? 'bad' : 'warn'}"><div class="ico">${icon('clock', 22)}</div><div class="txt"><b>${n === 0 ? 'Heute letzter Tag zum Kündigen' : `Noch ${n} Tage zum Kündigen`}</b><span>${esc(contractName(cur, z))} läuft bis ${fmtD(cur.ende)}. Kündigung muss bis ${fmtD(dl)} ankommen.</span></div><button class="btn sm" type="button" data-goto="vertraege">Ansehen</button></div>`);
   }
   if (up) {
     const n = daysBetween(today, up.beginn), cl = checklistFor(M, up);
-    list.push(`<div class="notice accent"><div class="ico">${icon('swap', 22)}</div><div class="txt"><b>Wechsel zu ${esc(contractName(up))} ${relDays(n)}</b><span>Lieferbeginn ${fmtD(up.beginn)} · Checkliste ${cl.done} von ${cl.total} erledigt</span></div><button class="btn primary sm" type="button" data-goto="vertraege">Checkliste</button></div>`);
+    list.push(`<div class="notice accent"><div class="ico">${icon('swap', 22)}</div><div class="txt"><b>Wechsel zu ${esc(contractName(up, z))} ${relDays(n)}</b><span>Lieferbeginn ${fmtD(up.beginn)} · Checkliste ${cl.done} von ${cl.total} erledigt</span></div><button class="btn primary sm" type="button" data-goto="vertraege">Checkliste</button></div>`);
   } else if (M.C.length > 1) {
     const cl = checklistFor(M, cur), since = daysBetween(cur.beginn, today);
-    if (since >= 0 && since <= 150 && cl.done < cl.total) list.push(`<div class="notice accent"><div class="ico">${icon('swap', 22)}</div><div class="txt"><b>Wechsel zu ${esc(contractName(cur))}: ${cl.done} von ${cl.total} erledigt</b><span>Noch offen: ${esc(cl.items.find(i => !i.done).t)}</span></div><button class="btn sm" type="button" data-goto="vertraege">Checkliste</button></div>`);
+    if (since >= 0 && since <= 150 && cl.done < cl.total) list.push(`<div class="notice accent"><div class="ico">${icon('swap', 22)}</div><div class="txt"><b>Wechsel zu ${esc(contractName(cur, z))}: ${cl.done} von ${cl.total} erledigt</b><span>Noch offen: ${esc(cl.items.find(i => !i.done).t)}</span></div><button class="btn sm" type="button" data-goto="vertraege">Checkliste</button></div>`);
   }
-  const due = nextDue(s, M), dd = daysBetween(today, due);
-  if (M.R.length && dd <= 3) list.push(`<div class="notice accent"><div class="ico">${icon('bell', 22)}</div><div class="txt"><b>${dd <= 0 ? 'Ablesung fällig' : 'Bald ablesen'}</b><span>${dd < 0 ? `Die nächste Ablesung war am ${fmtD(due)} dran.` : dd === 0 ? 'Heute ist Ablesetag.' : `Nächste Ablesung ${relDays(dd)}, am ${fmtD(due)}.`}</span></div><button class="btn primary sm" type="button" data-act="read">Jetzt ablesen</button></div>`);
+  if (!multi()) {
+    const due = nextDue(s, M), dd = daysBetween(today, due);
+    if (M.R.length && dd <= 3) list.push(`<div class="notice accent"><div class="ico">${icon('bell', 22)}</div><div class="txt"><b>${dd <= 0 ? 'Ablesung fällig' : 'Bald ablesen'}</b><span>${dd < 0 ? `Die nächste Ablesung war am ${fmtD(due)} dran.` : dd === 0 ? 'Heute ist Ablesetag.' : `Nächste Ablesung ${relDays(dd)}, am ${fmtD(due)}.`}</span></div><button class="btn primary sm" type="button" data-act="read">Jetzt ablesen</button></div>`);
+  }
   return list.join('');
 }
-
 function billHero(p) {
-  const pos = p.diff >= 0, c = p.contract;
+  const pos = p.diff >= 0, c = p.contract, z = app.Z;
   return `<div class="card hero bill" style="--hero-tint:var(--${pos ? 'good' : 'bad'})">
     <div class="card-head"><span class="eyebrow">Abrechnung ${periodLabel(p)} · ${fmtDs(p.S)} – ${fmtDs(ds(p.e - 1))}</span><span class="pill ${pos ? 'good' : 'bad'}"><span class="dot"></span>${pos ? 'Guthaben' : 'Nachzahlung'}</span></div>
-    <div style="display:flex;gap:14px;align-items:center">${avatar(c, 'sm')}<span class="muted small">Die Jahresrechnung von <b style="color:var(--fg)">${esc(contractName(c))}</b> sollte bald kommen. So sollte sie ungefähr aussehen:</span></div>
-    <div class="hero-amount ${pos ? 'pos' : 'neg'}" data-count="${Math.round(Math.abs(p.diff))}" data-key="bill${p.S}" data-prefix="${pos ? '+' : '−'}" data-suffix=" €">${signEur(p.diff)}</div>
+    <div style="display:flex;gap:14px;align-items:center">${avatar(c, 'sm')}<span class="muted small">Die Jahresrechnung von <b style="color:var(--fg)">${esc(contractName(c, z))}</b> sollte bald kommen. So sollte sie ungefähr aussehen:</span></div>
+    <div class="hero-amount ${pos ? 'pos' : 'neg'}" data-count="${Math.round(Math.abs(p.diff))}" data-key="bill${z.id}${p.S}" data-prefix="${pos ? '+' : '−'}" data-suffix=" €">${signEur(p.diff)}</div>
     <div class="breakdown">
       <div><span class="k">Verbrauch</span><span class="v">${fmtKwh(p.kwh)}</span></div>
       <div><span class="k">Kosten</span><span class="v">${fmtEur(p.cost, 0)}</span></div>
@@ -1010,28 +1182,24 @@ function billHero(p) {
     <p class="small muted">Komplett gemessen, ${fmtN(p.cost / p.kwh * 100, 1)} ct pro kWh inklusive Grundpreis. Kommt die Rechnung mit einem anderen Betrag, lohnt ein genauer Blick.</p>
   </div>`;
 }
-
 function bandHtml(c) {
-  const ext = Math.max(Math.abs(c.lo), Math.abs(c.hi), 20) * 1.25;
-  const x = v => 50 + v / ext * 50;
+  const ext = Math.max(Math.abs(c.lo), Math.abs(c.hi), 20) * 1.25, x = v => 50 + v / ext * 50;
   const lo = x(c.lo), hi = x(c.hi), mid = x(c.diff);
   return `<div class="band" role="img" aria-label="Erwartetes Ergebnis zwischen ${signEur(c.lo)} und ${signEur(c.hi)}">
     <div class="band-track"><div class="band-axis"></div><div class="band-zero" style="left:50%"></div>
       <div class="band-range" style="left:${lo}%;width:${Math.max(1, hi - lo)}%"></div>
       <div class="band-dot" style="left:${mid}%;background:var(--${c.diff >= 0 ? 'good' : 'bad'})"></div></div>
-    <div class="band-labels"><span>◀ Nachzahlung</span><span>0 €</span><span>Guthaben ▶</span></div>
-  </div>`;
+    <div class="band-labels"><span>◀ Nachzahlung</span><span>0 €</span><span>Guthaben ▶</span></div></div>`;
 }
-
 function forecastCard(c, M, compact) {
-  const range = `${fmtDs(c.S)} – ${fmtDs(ds(c.e - 1))}`;
+  const z = app.Z, range = `${fmtDs(c.S)} – ${fmtDs(ds(c.e - 1))}`;
   if (c.noForecast) {
     const lastR = M.R[M.R.length - 1];
     return `<div class="card hero"><span class="eyebrow">Abrechnungsjahr ${periodLabel(c)} · ${range}</span>
       <h2 style="font-size:1.5rem">Noch keine Prognose</h2>
       <p class="hero-text">Ab der zweiten Ablesung rechnet das Zählerbuch aus, ob du eine Nachzahlung oder ein Guthaben bekommst.${lastR ? ` Nächste Ablesung am besten um den ${fmtD(nextDue(app.state, M))}.` : ''}</p>
-      ${lastR ? `<div class="meterline">Erster Zählerstand: <b class="num" style="color:var(--fg)">${standFmt(lastR.stand)} kWh</b> am ${fmtD(lastR.datum)}</div>` : ''}
-      <button class="btn primary" type="button" data-act="read" style="justify-self:start">${icon('plus', 18)}Zähler ablesen</button></div>`;
+      ${lastR ? `<div class="meterline">Erster Zählerstand: <b class="num" style="color:var(--fg)">${standText(lastR, z)}</b> am ${fmtD(lastR.datum)}</div>` : ''}
+      <button class="btn primary" type="button" data-act="read-one" style="justify-self:start">${icon('plus', 18)}Zähler ablesen</button></div>`;
   }
   const pos = c.diff >= 0, crosses = c.lo < 0 && c.hi > 0;
   const label = c.complete ? (pos ? 'Guthaben' : 'Nachzahlung') : c.sicherheit === 'niedrig' ? 'Erste Einschätzung' : c.sicherheit === 'mittel' ? 'Prognose' : 'Recht sichere Prognose';
@@ -1050,39 +1218,37 @@ function forecastCard(c, M, compact) {
   const max = Math.max(...c.months.map(m => m.known + m.est), 1);
   const spark = c.months.map(m => { const tot = m.known + m.est; return `<i class="${m.est > m.known ? 'est' : ''}" style="height:${Math.max(4, tot / max * 100)}%" title="${MONL[+m.key.slice(5, 7) - 1]}: ${fmtKwh(tot)}"></i>`; }).join('');
   const labels = c.months.map(m => `<span>${monLabel(m.key).slice(0, 1)}</span>`).join('');
-  const amount = Math.round(Math.abs(c.diff));
   return `<div class="card hero">
     <div class="card-head"><span class="eyebrow">${compact ? 'Neues Jahr ' : 'Abrechnungsjahr '}${periodLabel(c)} · ${range}</span><span class="pill ${pillCls}"><span class="dot"></span>${label}</span></div>
-    <div class="hero-amount ${big && !compact ? '' : 'mid'} ${pos ? 'pos' : 'neg'}">${c.complete ? '' : '<span class="approx">≈</span>'}<span data-count="${amount}" data-key="fc${c.S}" data-prefix="${pos ? '+' : '−'}" data-suffix=" €">${signEur(c.diff)}</span></div>
+    <div class="hero-amount ${big && !compact ? '' : 'mid'} ${pos ? 'pos' : 'neg'}">${c.complete ? '' : '<span class="approx">≈</span>'}<span data-count="${Math.round(Math.abs(c.diff))}" data-key="fc${z.id}${c.S}" data-prefix="${pos ? '+' : '−'}" data-suffix=" €">${signEur(c.diff)}</span></div>
     ${c.complete ? '' : bandHtml(c)}
     <p class="hero-text${compact ? ' small' : ''}">${text}</p>
     ${compact ? '' : `<div class="spark" aria-hidden="true">${spark}</div><div class="spark-labels" aria-hidden="true">${labels}</div>`}
     ${c.complete ? '' : `<div style="display:grid;gap:6px"><div class="progress"><i style="width:${pct}%"></i></div><span class="meterline">Genauigkeit wächst mit jeder Ablesung · ${fmtN(pct)} % gemessen</span></div>`}
   </div>`;
 }
-
 function contractMini(M) {
-  const c = currentContract(M), dl = kuendigenBis(c), t = M.tarifAt(dn(todayStr()));
+  const z = app.Z, c = currentContract(M), dl = kuendigenBis(c), t = M.tarifAt(dn(todayStr()));
   let line = c.ende ? `Läuft bis ${fmtD(c.ende)}` : 'Laufzeit nicht eingetragen';
   if (dl) { const n = daysBetween(todayStr(), dl); line += n >= 0 ? ` · Kündigen bis ${fmtD(dl)} (${relDays(n)})` : ' · Kündigungsfrist vorbei'; }
+  const ap = z.zweitarif ? `${fmtN(t.arbeitspreis, 2)} / ${fmtN(t.arbeitspreisNT ?? t.arbeitspreis, 2)} ct` : `${fmtN(t.arbeitspreis, 2)} ct/kWh`;
   return `<div class="card hov" style="cursor:pointer" data-goto="vertraege" role="button" tabindex="0" aria-label="Vertrag ansehen">
     <div class="card-head"><h2>Dein Vertrag</h2><span class="link-btn">Details ${icon('arrow', 16)}</span></div>
-    <div class="contract-head">${avatar(c)}<div class="t"><b style="font-size:1.05rem">${esc(contractName(c))}</b><span class="sub">${esc(c.tarif ? c.tarif + ' · ' : '')}${fmtN(t.arbeitspreis, 2)} ct/kWh · ${fmtEur(t.abschlag)} Abschlag</span></div></div>
+    <div class="contract-head">${avatar(c)}<div class="t"><b style="font-size:1.05rem">${esc(contractName(c, z))}</b><span class="sub">${esc(c.tarif ? c.tarif + ' · ' : '')}${ap} · ${fmtEur(t.abschlag)} Abschlag</span></div></div>
     <span class="meterline">${icon('clock', 16)}${line}</span>
     ${!c.anbieter ? `<span class="pill warn">Anbieter und Laufzeit noch nicht eingetragen</span>` : ''}
   </div>`;
 }
-
 function goalCard(c, prev) {
-  const z = app.state.ziel.kwh;
-  if (!z) {
+  const z = app.Z, zv = z.ziel;
+  if (!zv) {
     const sug = prev && prev.complete ? Math.round(prev.kwh * 0.9 / 10) * 10 : null;
     return `<div class="card"><div class="card-head"><h2>Sparziel</h2><span style="color:var(--accent)">${icon('target', 22)}</span></div>
       <p class="muted">Setz dir ein Ziel für dein Abrechnungsjahr. Das Zählerbuch zeigt dir, ob du auf Kurs bist.</p>
       <div class="btns">${sug ? `<button class="btn soft sm" type="button" data-act="goal-suggest" data-v="${sug}">${fmtN(sug)} kWh (−10 % zum Vorjahr)</button>` : ''}<button class="btn sm" type="button" data-act="goto-goal">Eigenes Ziel</button></div></div>`;
   }
-  if (c.noForecast) return `<div class="card"><div class="card-head"><h2>Sparziel</h2><span class="pill accent">${fmtKwh(z)}</span></div><p class="muted">Ab der zweiten Ablesung siehst du hier, ob du auf Kurs bist.</p></div>`;
-  const zz = z * c.totalDays / 365, over = c.kwh - zz, ok = over <= 0, remain = c.totalDays - c.knownDays;
+  if (c.noForecast) return `<div class="card"><div class="card-head"><h2>Sparziel</h2><span class="pill accent">${fmtKwh(zv)}</span></div><p class="muted">Ab der zweiten Ablesung siehst du hier, ob du auf Kurs bist.</p></div>`;
+  const zz = zv * c.totalDays / 365, over = c.kwh - zz, ok = over <= 0, remain = c.totalDays - c.knownDays;
   const pctUsed = Math.min(100, c.kwhKnown / zz * 100), pctFc = Math.min(100, c.kwh / zz * 100);
   let text;
   if (c.complete) text = ok ? `Geschafft: ${fmtKwh(-over)} unter deinem Ziel.` : `Ziel um ${fmtKwh(over)} verfehlt.`;
@@ -1097,13 +1263,13 @@ function goalCard(c, prev) {
     <p class="small muted">${text}</p></div>`;
 }
 function compareCardSmall(M, c) {
-  const b = yearBasis(M, c), p = app.state.profil;
+  const b = yearBasis(M, c), h = hhOf(app.Z);
   if (!b) return `<div class="card"><div class="card-head"><h2>Einordnung</h2></div><p class="muted">Sobald genug Daten da sind, vergleicht das Zählerbuch deinen Verbrauch mit ähnlichen Haushalten.</p></div>`;
-  const rw = richtwert(p), r = b.kwh / rw;
+  const rw = richtwert(h), r = b.kwh / rw;
   const word = r < 0.8 ? 'sparsam' : r <= 1.15 ? 'im üblichen Bereich' : 'eher hoch';
   return `<div class="card"><div class="card-head"><h2>Einordnung</h2><button class="link-btn" type="button" data-goto="statistik">Mehr ${icon('arrow', 16)}</button></div>
     ${scaleHtml(b.kwh, rw)}
-    <p class="small muted">Mit ${fmtKwh(b.kwh)} pro Jahr bist du für ${p.personen === 5 ? '5 und mehr Personen' : p.personen === 1 ? '1 Person' : p.personen + ' Personen'} in ${p.wohnform === 'haus' ? 'einem Haus' : 'einer Wohnung'} <b style="color:var(--fg)">${word}</b>.</p></div>`;
+    <p class="small muted">Mit ${fmtKwh(b.kwh)} pro Jahr bist du für ${h.personen === 5 ? '5 und mehr Personen' : h.personen === 1 ? '1 Person' : h.personen + ' Personen'} in ${h.wohnform === 'haus' ? 'einem Haus' : 'einer Wohnung'} <b style="color:var(--fg)">${word}</b>.</p></div>`;
 }
 function scaleHtml(kwh, rw) {
   const max = Math.max(rw * 1.8, kwh * 1.12);
@@ -1121,29 +1287,31 @@ function recentCard(M) {
     ${rows.length ? `<div class="list">${rows.map(r => readingRow(r, ivBy.get(r.datum), false)).join('')}</div>` : '<div class="empty">Noch keine Ablesung.</div>'}</div>`;
 }
 function readingRow(r, x, actions) {
+  const z = app.Z;
   if (actions && app.confirmDel === r.datum) return `<div class="confirm"><span>Ablesung vom ${fmtD(r.datum)} löschen?</span><span class="btns"><button class="btn danger sm" type="button" data-act="del-yes" data-d="${r.datum}">Löschen</button><button class="btn sm" type="button" data-act="del-no">Behalten</button></span></div>`;
   const d = r.datum;
+  const delta = x ? (z.einheit === 'm3' ? `+${fmtN(x.raw, 1)} m³ ≈ ${fmtN(x.kwh)} kWh` : `+${fmtN(x.kwh)} kWh`) : '';
   return `<div class="li"><div class="daydot">${+d.slice(8, 10)}<small>${MON[+d.slice(5, 7) - 1]} ${d.slice(2, 4)}</small></div>
-    <div class="main"><b class="num">${standFmt(r.stand)} kWh</b><span>${x ? (actions ? `+${fmtN(x.kwh)} kWh · ${x.b - x.a} Tage · ${fmtN(x.rate, 1)} kWh/Tag` : `+${fmtN(x.kwh)} kWh in ${x.b - x.a} Tagen`) : 'erste Ablesung'}</span></div>
+    <div class="main"><b class="num">${standText(r, z)}</b><span>${x ? (actions ? `${delta} · ${x.days} Tage · ${fmtN(x.rate, 1)} kWh/Tag` : `${delta} in ${x.days} Tagen`) : 'erste Ablesung'}</span></div>
     ${actions ? `<button class="icon-btn" type="button" data-act="edit" data-d="${d}" aria-label="Ablesung vom ${fmtD(d)} ändern">${icon('edit', 18)}</button><button class="icon-btn danger" type="button" data-act="del" data-d="${d}" aria-label="Ablesung vom ${fmtD(d)} löschen">${icon('trash', 18)}</button>` : `<div class="end">${x ? `<b>${fmtN(x.rate, 1)}</b><span>kWh/Tag</span>` : ''}</div>`}</div>`;
 }
 
 // ---------- Verlauf ----------
 function renderVerlauf() {
-  const M = app.M, idx = app.periods.findIndex(p => p.S === app.period), c = app.calcs[idx], prev = app.calcs[idx - 1];
+  const M = app.M, z = app.Z, idx = app.periods.findIndex(p => p.S === app.period), c = app.calcs[idx], prev = app.calcs[idx - 1];
   const ivBy = new Map(M.iv.map(x => [x.to.datum, x]));
   const seg = `<div class="seg" role="group" aria-label="Abrechnungsjahr">${app.periods.map(p => `<button type="button" data-period="${p.S}" aria-pressed="${p.S === app.period}">${periodLabel(p)}</button>`).join('')}</div>`;
   let summary = '';
   if (!c.noForecast) {
     const pos = c.diff >= 0;
     summary = `<div class="breakdown">
-      <div><span class="k">Verbrauch</span><span class="v">${fmtKwh(c.kwh)}</span><span class="k">${c.complete ? 'gemessen' : fmtKwh(c.kwhKnown) + ' gemessen'}</span></div>
+      <div><span class="k">Verbrauch</span><span class="v">${fmtKwh(c.kwh)}</span><span class="k">${z.zweitarif ? `davon NT ${fmtKwh(c.kwhNT)}` : c.complete ? 'gemessen' : fmtKwh(c.kwhKnown) + ' gemessen'}</span></div>
       <div><span class="k">Kosten${c.bonus ? ' nach Bonus' : ''}</span><span class="v">${fmtEur(c.netCost, 0)}</span><span class="k">${fmtN(c.netCost / c.kwh * 100, 1)} ct/kWh effektiv</span></div>
       <div><span class="k">${c.complete ? 'Ergebnis' : 'Prognose'}</span><span class="v ${pos ? 'pos' : 'neg'}">${c.complete ? '' : '≈ '}${signEur(c.diff)}</span><span class="k">${fmtEur(c.abschlaege, 0)} Abschläge</span></div></div>`;
   }
-  document.querySelector('[data-panel="verlauf"]').innerHTML = `
+  document.querySelector('[data-panel="verlauf"]').innerHTML = `${meterBar()}
     <div class="card">
-      <div class="card-head"><div style="display:flex;gap:12px;align-items:center;min-width:0">${avatar(c.contract, 'sm')}<div style="display:grid;min-width:0"><h2>Abrechnungsjahr ${periodLabel(c)}</h2><span class="small muted">${esc(contractName(c.contract))} · ${fmtDs(c.S)} – ${fmtDs(ds(c.e - 1))}</span></div></div>${seg}</div>
+      <div class="card-head"><div style="display:flex;gap:12px;align-items:center;min-width:0">${avatar(c.contract, 'sm')}<div style="display:grid;min-width:0"><h2>Abrechnungsjahr ${periodLabel(c)}</h2><span class="small muted">${esc(contractName(c.contract, z))} · ${fmtDs(c.S)} – ${fmtDs(ds(c.e - 1))}</span></div></div>${seg}</div>
       ${summary}
     </div>
     <div class="cols">
@@ -1151,7 +1319,7 @@ function renderVerlauf() {
         <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>gemessen</span><span><i class="sw hatch"></i>geschätzt</span><span><i class="sw line" style="background:var(--fg-2)"></i>Vorjahr</span></div>
         <div class="chart" id="monthChart"></div></div>
       <div class="card"><div class="card-head"><h2>Kosten gegen Abschläge</h2></div>
-        <div class="legend"><span><i class="sw line" style="background:var(--accent)"></i>Stromkosten, aufsummiert</span><span><i class="sw line" style="background:var(--series-2)"></i>gezahlte Abschläge</span></div>
+        <div class="legend"><span><i class="sw line" style="background:var(--accent)"></i>Kosten, aufsummiert</span><span><i class="sw line" style="background:var(--series-2)"></i>gezahlte Abschläge</span></div>
         <div class="chart" id="cumChart"></div></div>
       <div class="card span"><div class="card-head"><h2>Alle Ablesungen</h2><span class="muted small">${M.R.length} Einträge</span></div>
         ${M.R.length ? `<div class="list">${M.R.slice().reverse().map(r => readingRow(r, ivBy.get(r.datum), true)).join('')}</div>` : '<div class="empty">Noch keine Ablesung.</div>'}</div>
@@ -1162,38 +1330,37 @@ function renderVerlauf() {
 
 // ---------- Verträge ----------
 function renderVertraege() {
-  const M = app.M, today = todayStr();
+  const M = app.M, z = app.Z, today = todayStr();
   const cur = currentContract(M), up = upcomingContract(M);
   // Checkliste gehört zum kommenden Vertrag oder, im ersten Jahr nach einem Wechsel, zum aktuellen.
   const clc = up || (M.C.length > 1 && daysBetween(cur.beginn, today) <= 365 ? cur : null);
   const side = [countdownCard(cur, up)];
   if (clc) side.push(checklistCard(clc, M));
-  if (up) side.push(`<div class="card"><div class="switch-row"><div class="contract-head">${avatar(up, 'sm')}<div class="t"><b>${esc(contractName(up))}</b><span class="sub">kommt ab ${fmtD(up.beginn)}</span></div></div><button class="btn soft sm" type="button" data-act="edit-contract" data-id="${up.id}">Vertragsakte</button></div></div>`);
+  if (up) side.push(`<div class="card"><div class="switch-row"><div class="contract-head">${avatar(up, 'sm')}<div class="t"><b>${esc(contractName(up, z))}</b><span class="sub">kommt ab ${fmtD(up.beginn)}</span></div></div><button class="btn soft sm" type="button" data-act="edit-contract" data-id="${up.id}">Vertragsakte</button></div></div>`);
   else side.push(`<div class="card"><div class="switch-row"><div style="display:grid;gap:2px;min-width:0;flex:1"><h2>Anbieter wechseln</h2><span class="small muted">Neuen Vertrag hier anlegen, ab Lieferbeginn gelten die neuen Preise.</span></div><button class="btn primary sm" type="button" data-act="new-contract">${icon('plus', 16)}Neuer Vertrag</button></div></div>`);
-  document.querySelector('[data-panel="vertraege"]').innerHTML =
+  document.querySelector('[data-panel="vertraege"]').innerHTML = meterBar() +
     `<div class="cols"><div class="stack">${contractCard(cur, M, 'current')}</div><div class="stack">${side.join('')}</div></div>` + historyHtml(M);
 }
 function contractCard(c, M, kind) {
-  const today = todayStr(), lastP = c.preise[c.preise.length - 1];
+  const z = app.Z, today = todayStr(), lastP = c.preise[c.preise.length - 1];
   const t = kind === 'upcoming' ? c.preise[0] : M.tarifAt(dn(today));
   let term = '';
   if (c.ende) {
-    const total = daysBetween(c.beginn, c.ende) + 1, gone = Math.max(0, Math.min(total, daysBetween(c.beginn, today)));
-    const dl = kuendigenBis(c);
+    const total = daysBetween(c.beginn, c.ende) + 1, gone = Math.max(0, Math.min(total, daysBetween(c.beginn, today))), dl = kuendigenBis(c);
     term = `<div class="term"><div class="term-bar" role="img" aria-label="Laufzeit zu ${fmtN(gone / total * 100)} Prozent vorbei"><i style="width:${gone / total * 100}%"></i>${dl ? `<span class="dl" style="left:${Math.max(0, Math.min(100, (daysBetween(c.beginn, dl) + 1) / total * 100))}%" title="Kündigen bis ${fmtD(dl)}"></span>` : ''}</div>
       <div class="term-labels"><span>${fmtD(c.beginn)}</span>${dl ? `<span style="color:var(--series-2);font-weight:650">Kündigen bis ${fmtDs(dl)}</span>` : ''}<span>${fmtD(c.ende)}</span></div></div>`;
   }
-  const facts = [
-    ['Arbeitspreis', fmtN(t.arbeitspreis, 2) + ' ct/kWh'], ['Grundpreis', fmtEur(t.grundpreis) + '/Monat'],
-    ['Abschlag', fmtEur(t.abschlag) + '/Monat'], ['Preisgarantie', c.preisgarantie ? 'bis ' + fmtD(c.preisgarantie) : '–'],
-  ];
+  const facts = z.zweitarif
+    ? [['Arbeitspreis HT', fmtN(t.arbeitspreis, 2) + ' ct/kWh'], ['Arbeitspreis NT', fmtN(t.arbeitspreisNT ?? t.arbeitspreis, 2) + ' ct/kWh']]
+    : [['Arbeitspreis', fmtN(t.arbeitspreis, 2) + ' ct/kWh']];
+  facts.push(['Grundpreis', fmtEur(t.grundpreis) + '/Monat'], ['Abschlag', fmtEur(t.abschlag) + '/Monat'], ['Preisgarantie', c.preisgarantie ? 'bis ' + fmtD(c.preisgarantie) : '–']);
   for (const [k, l] of [['sofort', 'Sofortbonus'], ['neukunde', 'Neukundenbonus']]) { const b = c.bonus[k]; if (b.betrag) facts.push([l, fmtEur(b.betrag, 0) + (b.erhalten ? ' · erhalten' : ' · offen')]); }
   facts.push(['Kündigungsfrist', c.frist.wert != null ? `${c.frist.wert} ${c.frist.einheit === 'monate' ? (c.frist.wert === 1 ? 'Monat' : 'Monate') : c.frist.einheit === 'tage' ? 'Tage' : (c.frist.wert === 1 ? 'Woche' : 'Wochen')}` : '–']);
-  const nums = [['Kundennummer', c.kundennr], ['Vertragsnummer', c.vertragsnr], ['Zählernummer', c.zaehlernr], ['Telefon', c.kontakt.tel], ['E-Mail', c.kontakt.mail]].filter(x => x[1]);
+  const nums = [['Kundennummer', c.kundennr], ['Vertragsnummer', c.vertragsnr], ['Zählernummer', c.zaehlernr || z.zaehlernr], ['Telefon', c.kontakt.tel], ['E-Mail', c.kontakt.mail]].filter(x => x[1]);
   const web = c.kontakt.web && /^https?:\/\//i.test(c.kontakt.web) ? c.kontakt.web : c.kontakt.web ? 'https://' + c.kontakt.web : '';
   return `<div class="card">
     <div class="card-head"><span class="pill ${kind === 'upcoming' ? 'accent' : 'good'}"><span class="dot"></span>${kind === 'upcoming' ? 'Kommt ab ' + fmtD(c.beginn) : 'Aktueller Vertrag'}</span><button class="icon-btn" type="button" data-act="edit-contract" data-id="${c.id}" aria-label="Vertrag bearbeiten">${icon('edit', 18)}</button></div>
-    <div class="contract-head">${avatar(c, 'lg')}<div class="t"><h2>${esc(contractName(c))}</h2><span class="sub">${esc(c.tarif || 'Tarif nicht eingetragen')} · seit ${fmtD(c.beginn)}</span></div></div>
+    <div class="contract-head">${avatar(c, 'lg')}<div class="t"><h2>${esc(contractName(c, z))}</h2><span class="sub">${esc(c.tarif || 'Tarif nicht eingetragen')} · seit ${fmtD(c.beginn)}</span></div></div>
     ${!c.anbieter || !c.ende ? `<button class="notice warn" type="button" data-act="edit-contract" data-id="${c.id}" style="border:0;text-align:left;cursor:pointer"><div class="ico">${icon('edit', 20)}</div><div class="txt"><b>Vertragsakte vervollständigen</b><span>Anbieter, Laufzeit und Kündigungsfrist eintragen, dann erinnert dich das Zählerbuch rechtzeitig.</span></div></button>` : ''}
     ${term}
     <div class="facts">${facts.map(f => `<div><span class="k">${f[0]}</span><span class="v">${esc(f[1])}</span></div>`).join('')}</div>
@@ -1204,21 +1371,20 @@ function contractCard(c, M, kind) {
   </div>`;
 }
 function countdownCard(c, up) {
-  const dl = kuendigenBis(c), today = todayStr();
+  const z = app.Z, dl = kuendigenBis(c), today = todayStr();
   if (!c.ende) return `<div class="card"><div class="card-head"><h2>Kündigung</h2></div><div class="empty">${icon('clock', 28)}<span>Trag Laufzeitende und Kündigungsfrist ein. Dann zählt das Zählerbuch die Tage bis zur Frist herunter und erinnert dich.</span><button class="btn soft sm" type="button" data-act="edit-contract" data-id="${c.id}">Laufzeit eintragen</button></div></div>`;
-  if (up) return `<div class="card"><div class="card-head"><h2>Kündigung</h2><span class="pill good"><span class="dot"></span>Wechsel geplant</span></div><p class="small muted">Dein neuer Vertrag bei ${esc(contractName(up))} beginnt am ${fmtD(up.beginn)}.</p></div>`;
+  if (up) return `<div class="card"><div class="card-head"><h2>Kündigung</h2><span class="pill good"><span class="dot"></span>Wechsel geplant</span></div><p class="small muted">Dein neuer Vertrag bei ${esc(contractName(up, z))} beginnt am ${fmtD(up.beginn)}.</p></div>`;
   if (!dl) return `<div class="card"><div class="card-head"><h2>Kündigung</h2></div><p class="small muted">Vertrag läuft bis ${fmtD(c.ende)}. Trag noch die Kündigungsfrist ein.</p><button class="btn soft sm" type="button" data-act="edit-contract" data-id="${c.id}" style="justify-self:start">Frist eintragen</button></div>`;
-  const n = daysBetween(today, dl), window = Math.max(1, daysBetween(c.beginn, dl));
+  const n = daysBetween(today, dl), win = Math.max(1, daysBetween(c.beginn, dl));
   if (n < 0) {
     const ended = daysBetween(c.ende, today) >= 0;
     return `<div class="card"><div class="card-head"><h2>Kündigung</h2><span class="pill warn"><span class="dot"></span>Frist vorbei</span></div>
       <p class="small" style="color:var(--fg-2)">${ended ? `Die Erstlaufzeit ist am ${fmtD(c.ende)} ausgelaufen.` : `Die Frist war am ${fmtD(dl)}.`} Ohne Kündigung verlängert sich der Vertrag. Seit 2022 sind solche Verträge in der Regel <b>mit einem Monat Frist</b> kündbar. Prüf das in deinen Vertragsunterlagen.</p>
       <button class="btn soft sm" type="button" data-act="new-contract" style="justify-self:start">${icon('swap', 16)}Neuen Vertrag anlegen</button></div>`;
   }
-  const cls = n <= 14 ? 'bad' : n <= 60 ? 'warn' : '';
-  const col = n <= 14 ? 'var(--bad)' : n <= 60 ? 'var(--warn)' : 'var(--accent)';
+  const cls = n <= 14 ? 'bad' : n <= 60 ? 'warn' : '', col = n <= 14 ? 'var(--bad)' : n <= 60 ? 'var(--warn)' : 'var(--accent)';
   return `<div class="card"><div class="card-head"><h2>Kündigungs-Countdown</h2></div>
-    <div class="countdown ${cls}"><div class="ring">${ringSvg(n / window, col)}<span>${n}<small>${n === 1 ? 'Tag' : 'Tage'}</small></span></div>
+    <div class="countdown ${cls}"><div class="ring">${ringSvg(n / win, col)}<span>${n}<small>${n === 1 ? 'Tag' : 'Tage'}</small></span></div>
       <div class="txt"><b>Kündigen bis ${fmtD(dl)}</b><span>Die Kündigung muss bis dahin beim Anbieter sein. Vertragsende ${fmtD(c.ende)}.</span></div></div>
     <p class="small muted">Tipp: Der neue Anbieter kündigt meist für dich, wenn du beim Abschluss den alten Vertrag angibst.</p>
     <button class="btn soft" type="button" data-act="ics-kuendigung" data-id="${c.id}" style="justify-self:start">${icon('bell', 18)}Frist in den Kalender eintragen</button></div>`;
@@ -1232,22 +1398,20 @@ function checklistCard(c, M) {
       <span class="box">${icon('check', 16)}</span><span class="t"><b>${esc(i.t)}</b><span>${i.auto ? 'Automatisch erkannt' : c.checks[i.k] ? 'Erledigt am ' + fmtD(c.checks[i.k]) : i.bonus && c.bonus[i.bonus].erhalten ? 'Erhalten am ' + fmtD(c.bonus[i.bonus].erhalten) : esc(i.h)}</span></span></button>`).join('')}</div>` : ''}</div>`;
 }
 function historyHtml(M) {
+  const z = app.Z;
   const rows = M.C.slice().reverse().map(c => {
     const pers = app.calcs.filter(p => p.cid === c.id && !p.noForecast);
     const kwh = pers.reduce((a, p) => a + p.kwh, 0), net = pers.reduce((a, p) => a + p.netCost, 0), diff = pers.reduce((a, p) => a + p.diff, 0);
-    const allDone = pers.length && pers.every(p => p.complete);
-    return { c, pers, kwh, net, diff, eff: kwh ? net / kwh * 100 : null, allDone };
+    return { c, pers, kwh, net, diff, eff: kwh ? net / kwh * 100 : null, allDone: pers.length && pers.every(p => p.complete) };
   });
-  const effs = rows.filter(r => r.eff != null);
-  const maxEff = Math.max(...effs.map(r => r.eff), 1);
-  const today = dn(todayStr());
-  return `<h2 class="section-title">Anbieter-Historie</h2><p class="section-sub">Alle deine Stromverträge und was sie dich wirklich gekostet haben.</p>
+  const effs = rows.filter(r => r.eff != null), maxEff = Math.max(...effs.map(r => r.eff), 1), today = dn(todayStr());
+  return `<h2 class="section-title">Anbieter-Historie</h2><p class="section-sub">Alle Verträge dieses Zählers und was sie dich wirklich gekostet haben.</p>
   <div class="cols wide">
     <div class="card"><div class="timeline">${rows.map(r => {
-      const c = r.c, endTxt = c.ende ? fmtDs(c.ende) : 'offen', future = c.d > today;
+      const c = r.c, future = c.d > today;
       return `<div class="tl">${avatar(c)}<div class="body">
-        <div class="row1"><b>${esc(contractName(c))}</b>${future ? '<span class="pill accent">kommt</span>' : r.pers.length ? `<span class="pill ${r.diff >= 0 ? 'good' : 'bad'}">${r.allDone ? '' : '≈ '}${signEur(r.diff)}</span>` : ''}</div>
-        <span class="meta">${esc(c.tarif ? c.tarif + ' · ' : '')}${fmtDs(c.beginn)} – ${endTxt}</span>
+        <div class="row1"><b>${esc(contractName(c, z))}</b>${future ? '<span class="pill accent">kommt</span>' : r.pers.length ? `<span class="pill ${r.diff >= 0 ? 'good' : 'bad'}">${r.allDone ? '' : '≈ '}${signEur(r.diff)}</span>` : ''}</div>
+        <span class="meta">${esc(c.tarif ? c.tarif + ' · ' : '')}${fmtDs(c.beginn)} – ${c.ende ? fmtDs(c.ende) : 'offen'}</span>
         <div class="stats">${r.eff != null ? `<span>${fmtN(r.eff, 1)} ct/kWh effektiv</span><span>${fmtKwh(r.kwh)}</span><span>${fmtEur(r.net, 0)}${bonusTotal(c) ? ' nach Bonus' : ''}</span>` : `<span>${fmtN(c.preise[0].arbeitspreis, 2)} ct/kWh</span>`}${bonusTotal(c) ? `<span>${icon('gift', 12)} ${fmtEur(bonusTotal(c), 0)} Bonus</span>` : ''}</div>
         <button class="link-btn" type="button" data-act="edit-contract" data-id="${c.id}" style="justify-self:start">Vertragsakte ${icon('arrow', 14)}</button>
       </div></div>`;
@@ -1255,25 +1419,27 @@ function historyHtml(M) {
     <div class="card"><div class="card-head"><h2>Echter Preis pro kWh</h2></div>
       <p class="small muted">Alles eingerechnet: Arbeitspreis, Grundpreis und Bonus, geteilt durch deinen Verbrauch.</p>
       ${effs.length ? `<div style="display:grid;gap:10px">${effs.slice().reverse().map(r => `<div class="pricebar"><span class="lab">${esc(initials(r.c))} ${r.c.beginn.slice(2, 4)}</span><i style="width:${r.eff / maxEff * 100}%;background:var(--p${hue(r.c)})"></i><span class="val">${fmtN(r.eff, 1)} ct</span></div>`).join('')}</div>` : '<div class="empty">Braucht mindestens zwei Ablesungen.</div>'}
-      ${effs.length >= 2 ? (() => { const a = effs[effs.length - 1], b = effs[0]; const d = b.eff - a.eff; return `<p class="small" style="color:var(--fg-2)">${d < 0 ? `Dein aktueller Vertrag ist <b>${fmtN(-d, 1)} ct pro kWh günstiger</b> als dein erster im Zählerbuch.` : `Dein aktueller Vertrag ist ${fmtN(d, 1)} ct pro kWh teurer als dein erster im Zählerbuch.`}</p>`; })() : ''}
+      ${effs.length >= 2 ? (() => { const d = effs[0].eff - effs[effs.length - 1].eff; return `<p class="small" style="color:var(--fg-2)">${d < 0 ? `Dein aktueller Vertrag ist <b>${fmtN(-d, 1)} ct pro kWh günstiger</b> als dein erster im Zählerbuch.` : `Dein aktueller Vertrag ist ${fmtN(d, 1)} ct pro kWh teurer als dein erster im Zählerbuch.`}</p>`; })() : ''}
     </div>
   </div>`;
 }
 
 // ---------- Statistik ----------
 function renderStatistik() {
-  const M = app.M, s = app.state, c = app.calcs[app.curIdx];
-  const months = calendarMonths(M), html = [];
-  const b = yearBasis(M, c), rw = richtwert(s.profil), cards = [], einordnung = [];
+  const M = app.M, s = app.state, z = app.Z, c = app.calcs[app.curIdx], h = hhOf(z);
+  const months = calendarMonths(M), html = [meterBar()];
+  const b = yearBasis(M, c), cards = [], einordnung = [];
   if (b) {
-    const diffPct = Math.round((b.kwh / rw - 1) * 100);
-    einordnung.push(`<div class="card"><div class="card-head"><h2>Ähnliche Haushalte</h2><button class="link-btn" type="button" data-goto="einstellungen">Haushalt ändern</button></div>${scaleHtml(b.kwh, rw)}
-      <p class="small muted">Du verbrauchst ${diffPct === 0 ? 'genau so viel wie' : `${Math.abs(diffPct)} % ${diffPct < 0 ? 'weniger' : 'mehr'} als`} ein typischer Haushalt mit ${s.profil.personen === 5 ? '5+' : s.profil.personen} ${s.profil.personen === 1 ? 'Person' : 'Personen'} in ${s.profil.wohnform === 'haus' ? 'einem Haus' : 'einer Wohnung'} (${fmtKwh(rw)}). Grobe Richtwerte für Deutschland, ohne Warmwasser über Strom.</p></div>`);
-    const co2 = b.kwh * s.profil.co2 / 1000;
+    if (z.art === 'strom') {
+      const rw = richtwert(h), diffPct = Math.round((b.kwh / rw - 1) * 100);
+      einordnung.push(`<div class="card"><div class="card-head"><h2>Ähnliche Haushalte</h2><button class="link-btn" type="button" data-act="edit-hh" data-id="${h.id}">Haushalt ändern</button></div>${scaleHtml(b.kwh, rw)}
+        <p class="small muted">Du verbrauchst ${diffPct === 0 ? 'genau so viel wie' : `${Math.abs(diffPct)} % ${diffPct < 0 ? 'weniger' : 'mehr'} als`} ein typischer Haushalt mit ${h.personen === 5 ? '5+' : h.personen} ${h.personen === 1 ? 'Person' : 'Personen'} in ${h.wohnform === 'haus' ? 'einem Haus' : 'einer Wohnung'} (${fmtKwh(rw)}). Grobe Richtwerte für Deutschland, ohne Warmwasser über Strom.</p></div>`);
+    }
+    const f = z.art === 'gas' ? CO2_GAS : s.profil.co2, co2 = b.kwh * f / 1000;
     einordnung.push(`<div class="card"><div class="card-head"><h2>CO₂-Fußabdruck</h2><span style="color:var(--accent)">${icon('leaf', 22)}</span></div>
       <div class="big-stat">${fmtN(co2)} <small>kg CO₂ im Jahr</small></div>
       <div class="duo"><div><span class="v">${fmtN(co2 / 12)}</span><span class="k">kg pro Monat</span></div><div><span class="v">${fmtN(co2 / 365, 1)}</span><span class="k">kg pro Tag</span></div></div>
-      <p class="small muted">Gerechnet mit ${fmtN(s.profil.co2)} g CO₂ pro kWh (deutscher Strommix, ca.). Bei Ökostrom steht der Wert auf deiner Rechnung, du kannst ihn unter „Mehr“ ändern.</p></div>`);
+      <p class="small muted">${z.art === 'gas' ? `Gerechnet mit ${CO2_GAS} g CO₂ pro kWh Erdgas (ca.).` : `Gerechnet mit ${fmtN(s.profil.co2)} g CO₂ pro kWh (deutscher Strommix, ca.). Bei Ökostrom steht der Wert auf deiner Rechnung, du kannst ihn unter „Mehr“ ändern.`}</p></div>`);
   } else einordnung.push(`<div class="card span"><div class="empty">Ab der zweiten Ablesung siehst du hier, wie dein Verbrauch dasteht.</div></div>`);
   const byKey = new Map(months.map(m => [m.key, m]));
   const yoy = months.filter(m => m.complete).map(m => { const p = byKey.get(String(+m.key.slice(0, 4) - 1) + m.key.slice(4)); return p && p.complete ? { key: m.key, now: m.kwh, prev: p.kwh, pct: (m.kwh - p.kwh) / p.kwh * 100 } : null; }).filter(Boolean).slice(-12);
@@ -1281,7 +1447,6 @@ function renderStatistik() {
   const roll = rollingYear(M);
   cards.push(`<div class="card"><div class="card-head"><h2>Trend: Jahresverbrauch</h2></div>${roll.length >= 2 ? `<p class="small muted">Verbrauch der jeweils letzten 12 Monate. Fällt die Linie, sparst du dauerhaft.</p><div class="chart" id="trendChart"></div>` : `<div class="empty">Der Trend braucht etwas mehr als ein Jahr Daten.${roll.length === 1 ? ` Bisher: ${fmtKwh(roll[0].kwh)} in den letzten 12 Monaten.` : ''}</div>`}</div>`);
   html.push(`<h2 class="section-title">Entwicklung</h2><p class="section-sub">Verbrauchst du mehr oder weniger als früher?</p><div class="cols">${cards.join('')}</div>`);
-  html.push(`<h2 class="section-title">Verbrauchsmuster</h2><p class="section-sub">Wann verbrauchst du wie viel?</p>`);
   const pc = [], se = seasons(M);
   if (se && se.summer != null && se.winter != null) {
     const pct = Math.round((se.winter / se.summer - 1) * 100);
@@ -1301,7 +1466,7 @@ function renderStatistik() {
   const yrs = app.calcs.filter(x => !x.noForecast);
   pc.push(`<div class="card"><div class="card-head"><h2>Jahre im Vergleich</h2></div>${yrs.length ? `<div class="chart" id="yearsChart"></div><p class="small muted">Abrechnungsjahre. Schraffiert ist der geschätzte Teil.</p>` : '<div class="empty">Noch keine Daten.</div>'}</div>`);
   pc.push(`<div class="card"><div class="card-head"><h2>Kalender</h2></div>${M.iv.length ? `<p class="small muted">Verbrauch pro Tag im letzten Jahr, zwischen zwei Ablesungen gemittelt. Je öfter du abliest, desto genauer das Bild.</p><div class="scroll-x" id="heatWrap"></div><div class="heat-legend">weniger <i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i><i style="background:var(--heat-5)"></i> mehr</div>` : '<div class="empty">Noch keine Daten.</div>'}</div>`);
-  html.push(`<div class="cols">${pc.join('')}</div>`);
+  html.push(`<h2 class="section-title">Verbrauchsmuster</h2><p class="section-sub">Wann verbrauchst du wie viel?</p><div class="cols">${pc.join('')}</div>`);
   html.push(`<h2 class="section-title">Einordnung</h2><p class="section-sub">Wie steht dein Verbrauch im Vergleich da?</p><div class="cols">${einordnung.join('')}</div>`);
   document.querySelector('[data-panel="statistik"]').innerHTML = html.join('');
   if (yoy.length) yoyChart($('yoyChart'), yoy);
@@ -1310,21 +1475,27 @@ function renderStatistik() {
   if (M.iv.length) heatmap($('heatWrap'), M);
 }
 
-// ---------- Einstellungen ----------
+// ---------- Mehr (Einstellungen) ----------
 function renderSettings() {
   const s = app.state, p = s.profil, ls = s.meta.letzteSicherung;
   const canShare = !!(navigator.canShare && window.File && (() => { try { return navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] }); } catch { return false; } })());
   const theme = store.prefs().theme || 'system';
+  const hhHtml = s.haushalte.map(h => {
+    const zs = s.zaehler.filter(z => z.haushaltId === h.id);
+    return `<div class="hh-group"><div class="hd"><b style="display:flex;gap:8px;align-items:center">${icon('house', 18)}${esc(h.name)}</b><span class="btns" style="gap:4px"><span class="pill">${h.personen === 5 ? '5+' : h.personen} ${h.personen === 1 ? 'Person' : 'Pers.'} · ${h.wohnform === 'haus' ? 'Haus' : 'Wohnung'}</span><button class="icon-btn" type="button" data-act="edit-hh" data-id="${h.id}" aria-label="Haushalt ${esc(h.name)} bearbeiten">${icon('edit', 17)}</button></span></div>
+      ${zs.map(z => `<div class="zrow">${mic(z, 'sm')}<div class="t"><b>${esc(z.name)}</b><span>${ARTEN[z.art].name}${z.zweitarif ? ' · Zweitarif HT/NT' : ''}${z.einheit === 'm3' ? ` · m³ × ${fmtN(z.faktor, 3)}` : ''}${z.zaehlernr ? ' · ' + esc(z.zaehlernr) : ''}</span></div><button class="icon-btn" type="button" data-act="edit-z" data-id="${z.id}" aria-label="Zähler ${esc(z.name)} bearbeiten">${icon('edit', 17)}</button></div>`).join('')}
+      <button class="link-btn" type="button" data-act="new-z" data-hh="${h.id}" style="justify-self:start">${icon('plus', 14)}Zähler hinzufügen</button></div>`;
+  }).join('');
   document.querySelector('[data-panel="einstellungen"]').innerHTML = `<div class="cols">
   <div class="stack">
-    <div class="card"><div class="card-head"><h2>Haushalt</h2></div>
+    <div class="card"><div class="card-head"><h2>Haushalte &amp; Zähler</h2></div>
+      <p class="small muted">Strom, Heizstrom und Gas, auch für mehrere Haushalte, zum Beispiel für Eltern und Großeltern im selben Haus.</p>
+      ${hhHtml}
+      <button class="btn soft sm" type="button" data-act="new-hh" style="justify-self:start">${icon('plus', 16)}Haushalt hinzufügen</button></div>
+    <div class="card"><div class="card-head"><h2>Profil</h2></div>
       <div class="field"><label for="stName">Dein Name <span class="muted">(für die Begrüßung)</span></label><input id="stName" class="input" type="text" maxlength="40" value="${esc(p.name)}" data-set="name" autocomplete="given-name"></div>
-      <div class="field"><span class="lbl" id="lbPers">Personen im Haushalt</span><div class="seg" role="group" aria-labelledby="lbPers">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-pers="${n}" aria-pressed="${p.personen === n}">${n === 5 ? '5+' : n}</button>`).join('')}</div></div>
-      <div class="field"><span class="lbl" id="lbWohn">Wohnform</span><div class="seg" role="group" aria-labelledby="lbWohn"><button type="button" data-wohn="wohnung" aria-pressed="${p.wohnform !== 'haus'}">Wohnung</button><button type="button" data-wohn="haus" aria-pressed="${p.wohnform === 'haus'}">Haus</button></div></div>
-      <div class="field"><label for="stCo2">CO₂ pro kWh</label><div class="unit"><input id="stCo2" class="input" type="text" inputmode="decimal" value="${fmtN(p.co2)}" data-set="co2"><span>g/kWh</span></div><span class="help">Deutscher Strommix ca. 363. Bei Ökostrom steht der Wert auf deiner Stromrechnung.</span></div>
+      <div class="field"><label for="stCo2">CO₂ pro kWh Strom</label><div class="unit"><input id="stCo2" class="input" type="text" inputmode="decimal" value="${fmtN(p.co2)}" data-set="co2"><span>g/kWh</span></div><span class="help">Deutscher Strommix ca. 363. Bei Ökostrom steht der Wert auf deiner Stromrechnung.</span></div>
     </div>
-    <div class="card" id="goalSettings"><div class="card-head"><h2>Sparziel</h2></div>
-      <div class="field"><label for="stZiel">Ziel pro Abrechnungsjahr</label><div class="unit"><input id="stZiel" class="input" type="text" inputmode="decimal" placeholder="kein Ziel" value="${s.ziel.kwh ? fmtN(s.ziel.kwh) : ''}" data-set="ziel"><span>kWh</span></div><span class="help">Leer lassen für kein Ziel.</span></div></div>
     <div class="card"><div class="card-head"><h2>Ablese-Erinnerung</h2></div>
       <div class="field"><span class="lbl" id="lbInt">Wie oft liest du ab?</span><div class="seg" role="group" aria-labelledby="lbInt">
         <button type="button" data-int="monat" aria-pressed="${s.erinnerung.intervall === 'monat'}">Monatlich</button><button type="button" data-int="2wochen" aria-pressed="${s.erinnerung.intervall === '2wochen'}">Alle 2 Wochen</button><button type="button" data-int="woche" aria-pressed="${s.erinnerung.intervall === 'woche'}">Wöchentlich</button></div>
@@ -1336,41 +1507,171 @@ function renderSettings() {
       <p class="small" style="color:var(--fg-2)">Deine Daten liegen nur auf diesem Gerät, in diesem Browser. Es gibt kein Konto und keinen Server. ${ls ? `Letzte Sicherung: <b>${fmtD(ls)}</b>.` : '<b>Noch keine Sicherung.</b>'}</p>
       <div class="btns"><button class="btn primary" type="button" data-act="backup">${icon('save', 18)}Sicherung speichern</button>${canShare ? `<button class="btn soft" type="button" data-act="share">Sicherung teilen …</button>` : ''}</div>
       <div class="btns"><button class="btn" type="button" data-act="import">Sicherung laden</button><button class="btn" type="button" data-act="csv">Als Tabelle (.csv)</button></div>
-      <p class="small muted">Leg die Datei z. B. in iCloud Drive oder Google Drive. Mit „Sicherung laden“ holst du alles auf ein neues Gerät.</p>
+      <p class="small muted">Leg die Datei z. B. in iCloud Drive oder Google Drive. Mit „Sicherung laden“ holst du alles auf ein neues Gerät. Eine CSV-Tabelle (Datum;Stand) wird in den Zähler geladen, der gerade ausgewählt ist${multi() ? ` (${esc(zLabel(app.Z))})` : ''}.</p>
       ${app.storageOk ? '' : '<p class="msg err">Dieser Browser erlaubt kein dauerhaftes Speichern (z. B. privates Fenster). Speichere unbedingt eine Sicherung.</p>'}</div>
     <div class="card"><div class="card-head"><h2>Darstellung &amp; Hilfe</h2></div>
       <div class="field"><span class="lbl" id="lbTheme">Erscheinungsbild</span><div class="seg" role="group" aria-labelledby="lbTheme">
         <button type="button" data-theme-set="system" aria-pressed="${theme === 'system'}">Automatisch</button><button type="button" data-theme-set="light" aria-pressed="${theme === 'light'}">Hell</button><button type="button" data-theme-set="dark" aria-pressed="${theme === 'dark'}">Dunkel</button></div></div>
-      <div class="btns"><button class="btn soft" type="button" data-act="help">${icon('help', 18)}Anleitung ansehen</button></div></div>
-    ${app.demo ? '' : `<div class="card"><div class="card-head"><h2>Alles löschen</h2></div><p class="small muted">Löscht alle Ablesungen, Verträge und Einstellungen von diesem Gerät. Sicherungsdateien bleiben erhalten.</p>
+      <div class="btns"><button class="btn soft" type="button" data-act="help">${icon('help', 18)}Anleitung ansehen</button><button class="btn" type="button" data-act="news">${icon('spark', 18)}Was ist neu</button></div>
+      <span class="version">Zählerbuch Version ${VERSION}</span></div>
+    ${app.demo ? '' : `<div class="card"><div class="card-head"><h2>Alles löschen</h2></div><p class="small muted">Löscht alle Haushalte, Zähler, Ablesungen und Verträge von diesem Gerät. Sicherungsdateien bleiben erhalten.</p>
       <div id="resetZone"><button class="btn danger sm" type="button" data-act="reset">Alle Daten löschen</button></div></div>`}
   </div></div>`;
 }
 
+// ================= Haushalte & Zähler verwalten =================
+const me = { mode: 'z', isNew: false, draft: null, confirmDel: false };
+function openMeterEditor(mode, id, hhId) {
+  if (app.demo) { toast('In den Beispieldaten nicht änderbar.'); return; }
+  const s = app.state;
+  me.mode = mode; me.confirmDel = false; me.isNew = !id;
+  if (mode === 'hh') me.draft = id ? { ...s.haushalte.find(h => h.id === id) } : { id: uid(), name: '', personen: 2, wohnform: 'wohnung' };
+  else if (id) { const z = s.zaehler.find(x => x.id === id); me.draft = { id: z.id, haushaltId: z.haushaltId, name: z.name, art: z.art, zweitarif: z.zweitarif, faktor: z.faktor, zaehlernr: z.zaehlernr, ziel: z.ziel }; }
+  else me.draft = { id: uid(), haushaltId: hhId || s.haushalte[0].id, neuHH: '', name: '', art: 'strom', zweitarif: false, faktor: 10.5, zaehlernr: '', ziel: null,
+    anbieter: '', beginn: todayStr().slice(0, 8) + '01', ap: '', apnt: '', gp: '', ab: '', datum: todayStr(), stand: '', standnt: '' };
+  renderMeterEditor();
+  if (!$('meterDlg').open) $('meterDlg').showModal();
+}
+function renderMeterEditor() {
+  const d = me.draft, s = app.state;
+  if (me.mode === 'hh') {
+    $('mtTitle').textContent = me.isNew ? 'Neuer Haushalt' : 'Haushalt';
+    const n = s.zaehler.filter(z => z.haushaltId === d.id).length;
+    $('mtBody').innerHTML = `<div class="form-section"><h3>Haushalt</h3>
+      <div class="field"><label for="mh-name">Name</label><input id="mh-name" class="input" type="text" maxlength="40" placeholder="z. B. Eltern, Oma, Wohnung oben" value="${esc(d.name)}"></div>
+      <div class="field"><span class="lbl" id="mhPers">Personen im Haushalt</span><div class="seg" role="group" aria-labelledby="mhPers">${[1, 2, 3, 4, 5].map(x => `<button type="button" data-mh-pers="${x}" aria-pressed="${d.personen === x}">${x === 5 ? '5+' : x}</button>`).join('')}</div></div>
+      <div class="field"><span class="lbl" id="mhWohn">Wohnform</span><div class="seg" role="group" aria-labelledby="mhWohn"><button type="button" data-mh-wohn="wohnung" aria-pressed="${d.wohnform !== 'haus'}">Wohnung</button><button type="button" data-mh-wohn="haus" aria-pressed="${d.wohnform === 'haus'}">Haus</button></div><span class="help">Für den Vergleich mit ähnlichen Haushalten beim Strom.</span></div></div>
+      ${me.isNew ? '<p class="small muted">Nach dem Anlegen fügst du unter „Mehr“ die Zähler dieses Haushalts hinzu.</p>' : ''}
+      ${!me.isNew && s.haushalte.length > 1 ? `<div>${me.confirmDel ? `<div class="confirm"><span>Haushalt mit ${n} Zähler${n === 1 ? '' : 'n'} und allen Ablesungen löschen?</span><span class="btns"><button class="btn danger sm" type="button" data-me="del-yes">Löschen</button><button class="btn sm" type="button" data-me="del-no">Behalten</button></span></div>` : `<button class="btn danger sm" type="button" data-me="del">Haushalt löschen</button>`}</div>` : ''}
+      <p id="mtMsg" class="msg" hidden></p>`;
+    $('mtFoot').innerHTML = `<button class="btn primary block" type="button" data-me="save">${me.isNew ? 'Haushalt anlegen' : 'Speichern'}</button>`;
+    return;
+  }
+  const isGas = d.art === 'gas', two = !isGas && d.zweitarif, u = isGas ? 'm³' : 'kWh';
+  $('mtTitle').textContent = me.isNew ? 'Neuer Zähler' : 'Zähler';
+  const hhOpts = s.haushalte.map(h => `<option value="${h.id}" ${d.haushaltId === h.id ? 'selected' : ''}>${esc(h.name)}</option>`).join('') + (me.isNew ? `<option value="__neu" ${d.haushaltId === '__neu' ? 'selected' : ''}>Neuer Haushalt …</option>` : '');
+  $('mtBody').innerHTML = `
+    <div class="form-section"><h3>Zähler</h3>
+      <div class="field"><span class="lbl" id="mzArt">Art</span><div class="seg" role="group" aria-labelledby="mzArt">${Object.entries(ARTEN).map(([k, a]) => `<button type="button" data-mz-art="${k}" aria-pressed="${d.art === k}" ${!me.isNew ? 'disabled' : ''}>${a.name}</button>`).join('')}</div>${!me.isNew ? '<span class="help">Die Art lässt sich nachträglich nicht ändern.</span>' : ''}</div>
+      ${!isGas ? `<div class="field"><span class="lbl" id="mzTwo">Zählwerke</span><div class="seg" role="group" aria-labelledby="mzTwo"><button type="button" data-mz-two="0" aria-pressed="${!two}" ${!me.isNew ? 'disabled' : ''}>Eins</button><button type="button" data-mz-two="1" aria-pressed="${two}" ${!me.isNew ? 'disabled' : ''}>Zwei (HT/NT)</button></div><span class="help">Zwei Zählwerke haben Zähler mit Tag- und Nachttarif, oft bei Nachtspeicherheizungen.</span></div>` : ''}
+      <div class="field"><label for="mz-hh">Haushalt</label><select id="mz-hh" class="input">${hhOpts}</select></div>
+      ${d.haushaltId === '__neu' ? `<div class="field"><label for="mz-neuhh">Name des neuen Haushalts</label><input id="mz-neuhh" class="input" type="text" maxlength="40" placeholder="z. B. Oma" value="${esc(d.neuHH)}"></div>` : ''}
+      <div class="field"><label for="mz-name">Name des Zählers</label><input id="mz-name" class="input" type="text" maxlength="40" placeholder="${d.art === 'heizstrom' ? 'z. B. Nachtspeicher' : ARTEN[d.art].name}" value="${esc(d.name)}"></div>
+      ${isGas ? `<div class="field"><label for="mz-faktor">Umrechnungsfaktor</label><div class="unit"><input id="mz-faktor" class="input" type="text" inputmode="decimal" value="${fmtN(d.faktor, 4).replace(/0+$/, '').replace(/,$/, '')}"><span>kWh pro m³</span></div><span class="help">Brennwert × Zustandszahl. Steht auf der Gasrechnung, meist zwischen 9,5 und 11,5.</span></div>` : ''}
+      <div class="field"><label for="mz-nr">Zählernummer <span class="muted">(optional)</span></label><input id="mz-nr" class="input" type="text" maxlength="40" value="${esc(d.zaehlernr)}"></div>
+      <div class="field"><label for="mz-ziel">Sparziel pro Jahr <span class="muted">(optional)</span></label><div class="unit"><input id="mz-ziel" class="input" type="text" inputmode="decimal" placeholder="kein Ziel" value="${d.ziel ? fmtN(d.ziel) : ''}"><span>kWh</span></div></div>
+    </div>
+    ${me.isNew ? `<div class="form-section"><h3>Vertrag</h3>
+      <div class="field"><label for="mz-anbieter">Anbieter</label><input id="mz-anbieter" class="input" type="text" maxlength="60" value="${esc(d.anbieter)}"></div>
+      <div class="field"><label for="mz-beginn">Lieferbeginn bzw. Beginn des Abrechnungsjahres</label><input id="mz-beginn" class="input" type="date" value="${d.beginn}"></div>
+      <div class="grid2 wrap">
+        <div class="field"><label for="mz-ap">Arbeitspreis${two ? ' HT' : ''}</label><div class="unit"><input id="mz-ap" class="input" type="text" inputmode="decimal" placeholder="z. B. ${isGas ? '10,90' : '33,13'}" value="${esc(d.ap)}"><span>ct/kWh</span></div></div>
+        ${two ? `<div class="field"><label for="mz-apnt">Arbeitspreis NT</label><div class="unit"><input id="mz-apnt" class="input" type="text" inputmode="decimal" placeholder="z. B. 26,50" value="${esc(d.apnt)}"><span>ct/kWh</span></div></div>` : ''}
+      </div>
+      <div class="grid2 wrap">
+        <div class="field"><label for="mz-gp">Grundpreis</label><div class="unit"><input id="mz-gp" class="input" type="text" inputmode="decimal" value="${esc(d.gp)}"><span>€/Monat</span></div></div>
+        <div class="field"><label for="mz-ab">Abschlag</label><div class="unit"><input id="mz-ab" class="input" type="text" inputmode="decimal" value="${esc(d.ab)}"><span>€/Monat</span></div></div>
+      </div><span class="help">Laufzeit, Kündigungsfrist und Bonus trägst du danach unter „Verträge“ ein.</span></div>
+    <div class="form-section"><h3>Erster Zählerstand</h3>
+      <div class="grid2 wrap">
+        <div class="field"><label for="mz-stand">${two ? 'Stand HT' : 'Zählerstand'}</label><div class="unit"><input id="mz-stand" class="input" type="text" inputmode="decimal" value="${esc(d.stand)}"><span>${u}</span></div></div>
+        ${two ? `<div class="field"><label for="mz-standnt">Stand NT</label><div class="unit"><input id="mz-standnt" class="input" type="text" inputmode="decimal" value="${esc(d.standnt)}"><span>${u}</span></div></div>` : ''}
+      </div>
+      <div class="field"><label for="mz-datum">Abgelesen am</label><input id="mz-datum" class="input" type="date" value="${d.datum}" max="${todayStr()}"></div></div>` : ''}
+    ${!me.isNew && s.zaehler.length > 1 ? `<div>${me.confirmDel ? `<div class="confirm"><span>Zähler mit allen Ablesungen und Verträgen löschen?</span><span class="btns"><button class="btn danger sm" type="button" data-me="del-yes">Löschen</button><button class="btn sm" type="button" data-me="del-no">Behalten</button></span></div>` : `<button class="btn danger sm" type="button" data-me="del">Zähler löschen</button>`}</div>` : ''}
+    <p id="mtMsg" class="msg" hidden></p>`;
+  $('mtFoot').innerHTML = `<button class="btn primary block" type="button" data-me="save">${me.isNew ? 'Zähler anlegen' : 'Speichern'}</button>`;
+}
+function readMeterEditor() {
+  const d = me.draft, v = id => ($(id) ? $(id).value : undefined), set = (k, id) => { const x = v(id); if (x !== undefined) d[k] = x; };
+  if (me.mode === 'hh') { set('name', 'mh-name'); return; }
+  set('haushaltId', 'mz-hh'); set('neuHH', 'mz-neuhh'); set('name', 'mz-name'); set('zaehlernr', 'mz-nr');
+  if ($('mz-faktor')) d.faktor = parseNum(v('mz-faktor'));
+  if ($('mz-ziel')) d.ziel = v('mz-ziel').trim() ? parseNum(v('mz-ziel')) : null;
+  ['anbieter', 'beginn', 'ap', 'apnt', 'gp', 'ab', 'datum', 'stand', 'standnt'].forEach(k => set(k, 'mz-' + k));
+}
+function saveMeterEditor() {
+  const d = me.draft, s = app.state, msg = $('mtMsg'), bad = t => { showMsg(msg, t, 'err'); msg.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  if (me.mode === 'hh') {
+    const h = cleanHaushalt({ ...d, name: d.name.trim() || 'Haushalt' });
+    const haushalte = me.isNew ? [...s.haushalte, h] : s.haushalte.map(x => x.id === h.id ? h : x);
+    if (me.isNew) {
+      // Ein Haushalt ohne Zähler wird nicht gespeichert, daher direkt den ersten Zähler anlegen
+      app.state = { ...s, haushalte }; openMeterEditor('z', null, h.id); toast('Jetzt den ersten Zähler anlegen'); return;
+    }
+    $('meterDlg').close(); commit({ ...s, haushalte }, 'Haushalt gespeichert'); return;
+  }
+  const isGas = d.art === 'gas', two = !isGas && d.zweitarif;
+  if (isGas && !(d.faktor > 5 && d.faktor < 15)) return bad('Bitte den Umrechnungsfaktor eintragen, z. B. 10,5. Er steht auf der Gasrechnung.');
+  if (d.ziel != null && !(d.ziel > 0)) return bad('Bitte das Sparziel als Zahl in kWh eintragen oder leer lassen.');
+  let haushalte = s.haushalte, hhId = d.haushaltId;
+  if (hhId === '__neu') { if (!d.neuHH.trim()) return bad('Bitte einen Namen für den neuen Haushalt eintragen.'); const h = cleanHaushalt({ name: d.neuHH }); haushalte = [...haushalte, h]; hhId = h.id; }
+  const name = d.name.trim() || (d.art === 'heizstrom' ? 'Heizstrom' : ARTEN[d.art].name);
+  if (me.isNew) {
+    const ap = parseNum(d.ap), apnt = two ? parseNum(d.apnt) : null, gp = parseNum(d.gp), ab = parseNum(d.ab), st = parseNum(d.stand), stnt = two ? parseNum(d.standnt) : null;
+    if (!isDate(d.beginn)) return bad('Bitte den Lieferbeginn eintragen.');
+    if (!(ap >= 1 && ap <= 200) || (two && !(apnt >= 1 && apnt <= 200))) return bad('Bitte den Arbeitspreis in Cent pro kWh eintragen, z. B. 33,13.');
+    if (!(gp >= 0) || !(ab >= 0)) return bad('Bitte Grundpreis und Abschlag als Zahlen eintragen.');
+    if (!(st >= 0) || (two && !(stnt >= 0))) return bad(two ? 'Bitte beide Zählerstände (HT und NT) eintragen.' : 'Bitte den ersten Zählerstand eintragen.');
+    if (!isDate(d.datum) || d.datum > todayStr()) return bad('Bitte ein Datum für die Ablesung wählen, nicht in der Zukunft.');
+    const beginn = d.beginn < d.datum ? d.beginn : d.datum;
+    const z = cleanZaehler({ id: d.id, haushaltId: hhId, name, art: d.art, zweitarif: two, faktor: d.faktor, zaehlernr: d.zaehlernr, ziel: d.ziel,
+      vertraege: [{ anbieter: d.anbieter, beginn, preise: [{ ab: beginn, arbeitspreis: ap, arbeitspreisNT: apnt, grundpreis: gp, abschlag: ab }] }],
+      readings: [two ? { datum: d.datum, stand: st, standNT: stnt } : { datum: d.datum, stand: st }] }, haushalte.map(h => h.id));
+    $('meterDlg').close();
+    app.zid = z.id; app.period = null; app.detail = false; app.tab = 'home';
+    commit(sanitize({ ...s, haushalte, zaehler: [...s.zaehler, z] }), `${name} angelegt`);
+    return;
+  }
+  $('meterDlg').close();
+  commit(sanitize({ ...s, haushalte, zaehler: s.zaehler.map(z => z.id === d.id ? { ...z, haushaltId: hhId, name, faktor: isGas ? d.faktor : z.faktor, zaehlernr: d.zaehlernr.trim(), ziel: d.ziel } : z) }), 'Zähler gespeichert');
+}
+$('meterDlg').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-me], [data-mz-art], [data-mz-two], [data-mh-pers], [data-mh-wohn]'); if (!b) return;
+  readMeterEditor();
+  const d = me.draft;
+  if (b.dataset.mzArt) { d.art = b.dataset.mzArt; if (d.art === 'gas') d.zweitarif = false; renderMeterEditor(); return; }
+  if (b.dataset.mzTwo) { d.zweitarif = b.dataset.mzTwo === '1'; renderMeterEditor(); return; }
+  if (b.dataset.mhPers) { d.personen = +b.dataset.mhPers; renderMeterEditor(); return; }
+  if (b.dataset.mhWohn) { d.wohnform = b.dataset.mhWohn; renderMeterEditor(); return; }
+  const a = b.dataset.me, s = app.state;
+  if (a === 'save') saveMeterEditor();
+  else if (a === 'del') { me.confirmDel = true; renderMeterEditor(); }
+  else if (a === 'del-no') { me.confirmDel = false; renderMeterEditor(); }
+  else if (a === 'del-yes') {
+    $('meterDlg').close();
+    if (me.mode === 'hh') commit(sanitize({ ...s, haushalte: s.haushalte.filter(h => h.id !== d.id), zaehler: s.zaehler.filter(z => z.haushaltId !== d.id) }), 'Haushalt gelöscht');
+    else commit(sanitize({ ...s, zaehler: s.zaehler.filter(z => z.id !== d.id) }), 'Zähler gelöscht');
+  }
+});
+$('meterDlg').addEventListener('change', ev => { if (ev.target.id === 'mz-hh') { readMeterEditor(); renderMeterEditor(); } });
+$('meterDlg').addEventListener('close', () => { if (me.mode === 'z' && me.isNew) app.state = { ...app.state, haushalte: app.state.haushalte.filter(h => app.state.zaehler.some(z => z.haushaltId === h.id)) }; });
+
 // ================= Vertrags-Editor =================
-const ed = { draft: null, isNew: false };
+const ed = { draft: null, isNew: false, zid: null };
 function openContract(id) {
   if (app.demo && id === undefined) { toast('Leg zuerst dein eigenes Zählerbuch an.'); openGuide('setup', 1); return; }
-  const s = app.state;
-  if (id) { ed.draft = JSON.parse(JSON.stringify(s.vertraege.find(c => c.id === id))); ed.isNew = false; }
+  const z = app.Z;
+  ed.zid = z.id;
+  if (id) { ed.draft = JSON.parse(JSON.stringify(z.vertraege.find(c => c.id === id))); ed.isNew = false; }
   else {
-    const last = s.vertraege[s.vertraege.length - 1];
+    const last = z.vertraege[z.vertraege.length - 1];
     const beginn = last.ende ? ds(dn(last.ende) + 1) : addMonths(last.beginn, 12) > todayStr() ? addMonths(last.beginn, 12) : todayStr();
-    ed.draft = cleanContract({ beginn, zaehlernr: last.zaehlernr, frist: { wert: null, einheit: 'wochen' }, preise: [{ ...last.preise[last.preise.length - 1], ab: beginn }] });
-    ed.draft.anbieter = '';
-    ed.isNew = true;
+    ed.draft = cleanContract({ beginn, zaehlernr: last.zaehlernr || z.zaehlernr, frist: { wert: null, einheit: 'wochen' }, preise: [{ ...last.preise[last.preise.length - 1], ab: beginn }] });
+    ed.draft.anbieter = ''; ed.isNew = true;
   }
   ed.confirmDel = false;
   renderContractEditor();
   if (!$('contractDlg').open) $('contractDlg').showModal();
 }
 function renderContractEditor() {
-  const c = ed.draft, n = app.state.vertraege.length;
-  $('ctTitle').textContent = ed.isNew ? 'Neuer Vertrag' : 'Vertragsakte';
+  const c = ed.draft, z = app.state.zaehler.find(x => x.id === ed.zid), two = z.zweitarif;
+  $('ctTitle').textContent = (ed.isNew ? 'Neuer Vertrag' : 'Vertragsakte') + (multi() ? ' · ' + zLabel(z) : '');
   const priceRows = c.preise.map((p, i) => `<div class="price-row"><div class="price-row-head"><b>${i === 0 ? 'Preise ab Vertragsbeginn' : 'Preisänderung'}</b>${i > 0 ? `<button class="icon-btn danger" type="button" data-ce="del-price" data-i="${i}" aria-label="Preisänderung löschen">${icon('trash', 17)}</button>` : ''}</div>
     ${i > 0 ? `<div class="field"><label for="ce-ab-${i}">Gültig ab</label><input id="ce-ab-${i}" class="input" type="date" value="${p.ab}"></div>` : ''}
     <div class="grid3">
-      <div class="field"><label for="ce-ap-${i}">Arbeitspreis</label><div class="unit"><input id="ce-ap-${i}" class="input" type="text" inputmode="decimal" value="${fmtN(p.arbeitspreis, 2)}"><span>ct/kWh</span></div></div>
+      <div class="field"><label for="ce-ap-${i}">Arbeitspreis${two ? ' HT' : ''}</label><div class="unit"><input id="ce-ap-${i}" class="input" type="text" inputmode="decimal" value="${fmtN(p.arbeitspreis, 2)}"><span>ct/kWh</span></div></div>
+      ${two ? `<div class="field"><label for="ce-apnt-${i}">Arbeitspreis NT</label><div class="unit"><input id="ce-apnt-${i}" class="input" type="text" inputmode="decimal" value="${fmtN(p.arbeitspreisNT ?? p.arbeitspreis, 2)}"><span>ct/kWh</span></div></div>` : ''}
       <div class="field"><label for="ce-gp-${i}">Grundpreis</label><div class="unit"><input id="ce-gp-${i}" class="input" type="text" inputmode="decimal" value="${fmtN(p.grundpreis, 2)}"><span>€/Monat</span></div></div>
       <div class="field"><label for="ce-as-${i}">Abschlag</label><div class="unit"><input id="ce-as-${i}" class="input" type="text" inputmode="decimal" value="${fmtN(p.abschlag, 2)}"><span>€/Monat</span></div></div>
     </div></div>`).join('');
@@ -1392,7 +1693,7 @@ function renderContractEditor() {
     </div>
     <div class="form-section"><h3>Preise</h3>${priceRows}
       <button class="btn sm" type="button" data-ce="add-price" style="justify-self:start">${icon('plus', 16)}Preisänderung hinzufügen</button>
-      <span class="help">Erhöht der Anbieter die Preise, füge eine Änderung mit Datum hinzu. Bei einer Preiserhöhung hast du meist ein Sonderkündigungsrecht.</span></div>
+      <span class="help">${z.art === 'gas' ? 'Gaspreise stehen in ct pro kWh auf der Rechnung. ' : ''}Erhöht der Anbieter die Preise, füge eine Änderung mit Datum hinzu. Bei einer Preiserhöhung hast du meist ein Sonderkündigungsrecht.</span></div>
     <div class="form-section"><h3>Bonus</h3>
       <div class="grid2 wrap">
         <div class="field"><label for="ce-bsofort">Sofortbonus</label><div class="unit"><input id="ce-bsofort" class="input" type="text" inputmode="decimal" placeholder="0" value="${c.bonus.sofort.betrag ? fmtN(c.bonus.sofort.betrag, 2) : ''}"><span>€</span></div><span class="help">Wird kurz nach Lieferbeginn ausgezahlt.</span></div>
@@ -1409,7 +1710,7 @@ function renderContractEditor() {
         <div class="field"><label for="ce-kundennr">Kundennummer</label><input id="ce-kundennr" class="input" type="text" maxlength="40" value="${esc(c.kundennr)}"></div>
         <div class="field"><label for="ce-vertragsnr">Vertragsnummer</label><input id="ce-vertragsnr" class="input" type="text" maxlength="40" value="${esc(c.vertragsnr)}"></div>
       </div>
-      <div class="field"><label for="ce-zaehlernr">Zählernummer</label><input id="ce-zaehlernr" class="input" type="text" maxlength="40" value="${esc(c.zaehlernr)}"><span class="help">Steht auf dem Zähler, oft mit „1ESY“ oder ähnlich am Anfang.</span></div>
+      <div class="field"><label for="ce-zaehlernr">Zählernummer</label><input id="ce-zaehlernr" class="input" type="text" maxlength="40" value="${esc(c.zaehlernr || z.zaehlernr)}"></div>
       <div class="field"><label for="ce-web">Kundenportal / Website</label><input id="ce-web" class="input" type="url" inputmode="url" maxlength="200" placeholder="https://" value="${esc(c.kontakt.web)}"></div>
       <div class="grid2 wrap">
         <div class="field"><label for="ce-tel">Telefon</label><input id="ce-tel" class="input" type="tel" maxlength="40" value="${esc(c.kontakt.tel)}"></div>
@@ -1417,26 +1718,25 @@ function renderContractEditor() {
       </div>
     </div>
     <div class="form-section"><h3>Notizen</h3>
-      <div class="field"><label for="ce-notiz" class="sr">Notizen</label><textarea id="ce-notiz" class="input" maxlength="1000" placeholder="z. B. Kündigung per E-Mail an …, Bonusbedingungen">${esc(c.notiz)}</textarea></div>
+      <div class="field"><textarea id="ce-notiz" class="input" maxlength="1000" aria-label="Notizen" placeholder="z. B. Kündigung per E-Mail an …, Bonusbedingungen">${esc(c.notiz)}</textarea></div>
     </div>
-    ${!ed.isNew && n > 1 ? `<div id="ceDelZone">${ed.confirmDel ? `<div class="confirm"><span>Diesen Vertrag löschen? Ablesungen bleiben erhalten.</span><span class="btns"><button class="btn danger sm" type="button" data-ce="del-yes">Löschen</button><button class="btn sm" type="button" data-ce="del-no">Behalten</button></span></div>` : `<button class="btn danger sm" type="button" data-ce="del">Vertrag löschen</button>`}</div>` : ''}
+    ${!ed.isNew && z.vertraege.length > 1 ? `<div id="ceDelZone">${ed.confirmDel ? `<div class="confirm"><span>Diesen Vertrag löschen? Ablesungen bleiben erhalten.</span><span class="btns"><button class="btn danger sm" type="button" data-ce="del-yes">Löschen</button><button class="btn sm" type="button" data-ce="del-no">Behalten</button></span></div>` : `<button class="btn danger sm" type="button" data-ce="del">Vertrag löschen</button>`}</div>` : ''}
     <p id="ceMsg" class="msg" hidden></p>`;
   $('ctFoot').innerHTML = `<button class="btn primary block" type="button" data-ce="save">${ed.isNew ? 'Vertrag anlegen' : 'Speichern'}</button>`;
 }
 function readContractEditor() {
-  const c = ed.draft, v = id => ($(id) ? $(id).value : '');
+  const c = ed.draft, v = id => ($(id) ? $(id).value : ''), bn = id => v(id).trim() ? parseNum(v(id)) : 0;
   c.anbieter = v('ce-anbieter').trim(); c.tarif = v('ce-tarif').trim();
   c.beginn = v('ce-beginn'); c.ende = v('ce-ende') || null; c.preisgarantie = v('ce-garantie') || null;
   const fw = v('ce-fwert').trim(); c.frist = { wert: fw === '' ? null : parseInt(fw, 10), einheit: v('ce-feinheit') };
-  const bn = id => v(id).trim() ? parseNum(v(id)) : 0;
   c.bonus = { sofort: { betrag: bn('ce-bsofort'), erhalten: v('ce-bsofortd') || null }, neukunde: { betrag: bn('ce-bneu'), erhalten: v('ce-bneud') || null } };
   c.kundennr = v('ce-kundennr').trim(); c.vertragsnr = v('ce-vertragsnr').trim(); c.zaehlernr = v('ce-zaehlernr').trim();
   c.kontakt = { web: v('ce-web').trim(), tel: v('ce-tel').trim(), mail: v('ce-mail').trim() };
   c.notiz = v('ce-notiz');
-  c.preise = c.preise.map((p, i) => ({ ab: i === 0 ? c.beginn : v('ce-ab-' + i), arbeitspreis: parseNum(v('ce-ap-' + i)), grundpreis: parseNum(v('ce-gp-' + i)), abschlag: parseNum(v('ce-as-' + i)) }));
+  c.preise = c.preise.map((p, i) => ({ ab: i === 0 ? c.beginn : v('ce-ab-' + i), arbeitspreis: parseNum(v('ce-ap-' + i)), arbeitspreisNT: $('ce-apnt-' + i) ? parseNum(v('ce-apnt-' + i)) : null, grundpreis: parseNum(v('ce-gp-' + i)), abschlag: parseNum(v('ce-as-' + i)) }));
 }
 function validateContract() {
-  const c = ed.draft, others = app.state.vertraege.filter(x => x.id !== c.id);
+  const c = ed.draft, z = app.state.zaehler.find(x => x.id === ed.zid), others = z.vertraege.filter(x => x.id !== c.id);
   if (!isDate(c.beginn)) return 'Bitte den Lieferbeginn eintragen.';
   if (others.some(x => x.beginn === c.beginn)) return 'An diesem Tag beginnt schon ein anderer Vertrag.';
   if (c.ende && c.ende <= c.beginn) return 'Das Laufzeitende muss nach dem Lieferbeginn liegen.';
@@ -1444,7 +1744,7 @@ function validateContract() {
   if (!(c.bonus.sofort.betrag >= 0) || !(c.bonus.neukunde.betrag >= 0)) return 'Bitte den Bonus als Zahl eintragen, z. B. 100.';
   for (const [i, p] of c.preise.entries()) {
     if (i > 0 && (!isDate(p.ab) || p.ab <= c.beginn)) return 'Eine Preisänderung braucht ein Datum nach dem Lieferbeginn.';
-    if (!(p.arbeitspreis >= 1 && p.arbeitspreis <= 200)) return 'Bitte den Arbeitspreis in Cent pro kWh eintragen, z. B. 33,13.';
+    if (!(p.arbeitspreis >= 1 && p.arbeitspreis <= 200) || (z.zweitarif && !(p.arbeitspreisNT >= 1 && p.arbeitspreisNT <= 200))) return 'Bitte den Arbeitspreis in Cent pro kWh eintragen, z. B. 33,13.';
     if (!(p.grundpreis >= 0) || !(p.abschlag >= 0)) return 'Bitte Grundpreis und Abschlag als Zahlen eintragen.';
   }
   if (new Set(c.preise.map(p => p.ab)).size !== c.preise.length) return 'Zwei Preiszeilen haben dasselbe Datum.';
@@ -1454,20 +1754,19 @@ $('contractDlg').addEventListener('click', ev => {
   const b = ev.target.closest('[data-ce]'); if (!b) return;
   readContractEditor();
   const a = b.dataset.ce, c = ed.draft;
-  if (a === 'add-price') { const lp = c.preise[c.preise.length - 1]; let ab = todayStr() > c.beginn ? todayStr().slice(0, 8) + '01' : addMonths(c.beginn, 1); if (ab <= c.beginn) ab = addMonths(c.beginn, 1); while (c.preise.some(p => p.ab === ab)) ab = addMonths(ab, 1); c.preise.push({ ...lp, ab }); renderContractEditor(); $('ctBody').scrollTop = $('ctBody').scrollHeight / 2; }
+  if (a === 'add-price') { const lp = c.preise[c.preise.length - 1]; let ab = todayStr() > c.beginn ? todayStr().slice(0, 8) + '01' : addMonths(c.beginn, 1); if (ab <= c.beginn) ab = addMonths(c.beginn, 1); while (c.preise.some(p => p.ab === ab)) ab = addMonths(ab, 1); c.preise.push({ ...lp, ab }); renderContractEditor(); }
   else if (a === 'del-price') { c.preise.splice(+b.dataset.i, 1); renderContractEditor(); }
   else if (a === 'del') { ed.confirmDel = true; renderContractEditor(); $('ceDelZone').scrollIntoView({ block: 'center' }); }
   else if (a === 'del-no') { ed.confirmDel = false; renderContractEditor(); }
-  else if (a === 'del-yes') { $('contractDlg').close(); commit({ ...app.state, vertraege: app.state.vertraege.filter(x => x.id !== c.id) }, 'Vertrag gelöscht'); }
+  else if (a === 'del-yes') { $('contractDlg').close(); setZ(ed.zid, z => ({ vertraege: z.vertraege.filter(x => x.id !== c.id) }), 'Vertrag gelöscht'); }
   else if (a === 'save') {
     if (app.demo) { toast('In den Beispieldaten nicht änderbar.'); return; }
     const err = validateContract();
     if (err) { showMsg($('ceMsg'), err, 'err'); $('ceMsg').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     c.preise.sort((x, y) => x.ab < y.ab ? -1 : 1);
     const clean = cleanContract(c);
-    const list = app.state.vertraege.filter(x => x.id !== c.id).concat(clean).sort((x, y) => x.beginn < y.beginn ? -1 : 1);
     $('contractDlg').close(); app.period = null;
-    commit({ ...app.state, vertraege: list }, ed.isNew ? 'Vertrag angelegt' : 'Vertrag gespeichert');
+    setZ(ed.zid, z => ({ vertraege: z.vertraege.filter(x => x.id !== c.id).concat(clean).sort((x, y) => x.beginn < y.beginn ? -1 : 1) }), ed.isNew ? 'Vertrag angelegt' : 'Vertrag gespeichert');
   }
 });
 
@@ -1498,15 +1797,13 @@ let hatchN = 0;
 // Jedes Diagramm bekommt ein eigenes Muster, damit doppelte IDs nicht kollidieren
 function hatchDef() { const id = 'hatch' + (++hatchN); return { id, def: `<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--accent-soft)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--accent)" stroke-opacity=".55" stroke-width="2.4"/></pattern></defs>` }; }
 function barPath(x, y0, y1, w, r) { const h = y0 - y1; if (h <= 0.5) return ''; const rr = Math.min(r, h, w / 2); return `M${x},${y0} V${y1 + rr} Q${x},${y1} ${x + rr},${y1} H${x + w - rr} Q${x + w},${y1} ${x + w},${y1 + rr} V${y0} Z`; }
-
 function monthChart(el, c, prev) {
   if (c.noForecast && c.kwhKnown === 0) { el.innerHTML = `<div class="empty">${icon('chart', 28)}<span>Ab der zweiten Ablesung siehst du hier deinen Verbrauch pro Monat.</span></div>`; return; }
-  const W = cw(el), H = 220, m = { l: 40, r: 4, t: 16, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const W = cw(el), H = 220, m = { l: 44, r: 4, t: 16, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
   const pm = new Map(); if (prev) prev.months.forEach(x => { if (x.knownDays === x.days) pm.set(x.key, x.known); });
   const rows = c.months.map(x => ({ ...x, prev: pm.get(String(+x.key.slice(0, 4) - 1) + x.key.slice(4)) ?? null }));
   const max = niceMax(Math.max(...rows.map(r => Math.max(r.known + r.est, r.prev || 0))) * 1.05);
-  const y = v => m.t + ih - v / max * ih, band = iw / rows.length, bw = Math.min(28, band * 0.62);
-  const H1 = hatchDef();
+  const y = v => m.t + ih - v / max * ih, band = iw / rows.length, bw = Math.min(28, band * 0.62), H1 = hatchDef();
   let g = H1.def + yAxis(m, W, y, max, 'kWh');
   rows.forEach((r, i) => {
     const cx = m.l + band * i + band / 2, x = cx - bw / 2, y0 = y(0), yk = y(r.known), yt = y(r.known + r.est);
@@ -1526,7 +1823,7 @@ function monthChart(el, c, prev) {
 }
 function cumChart(el, c, M) {
   if (c.noForecast) { el.innerHTML = `<div class="empty">${icon('receipt', 28)}<span>Ab der zweiten Ablesung siehst du hier, ob deine Abschläge reichen.</span></div>`; return; }
-  const W = cw(el), H = 220, m = { l: 44, r: 6, t: 16, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = c.totalDays;
+  const W = cw(el), H = 220, m = { l: 48, r: 6, t: 16, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = c.totalDays;
   const max = niceMax(Math.max(c.cost, c.abschlaege) * 1.04);
   const x = d => m.l + (d - c.s) / n * iw, y = v => m.t + ih - v / max * ih;
   let g = yAxis(m, W, y, max, '€');
@@ -1543,7 +1840,7 @@ function cumChart(el, c, M) {
   if (Math.abs(yc - ya) < 16) { if (yc < ya) { yc -= 8; ya += 8; } else { yc += 8; ya -= 8; } }
   g += `<text class="val halo" x="${W - m.r}" y="${yc - 7}" text-anchor="end">${fmtEur(c.cost, 0)}</text><text class="halo" x="${W - m.r}" y="${ya + (ya > yc ? 16 : -7)}" text-anchor="end">${fmtEur(c.abschlaege, 0)}</text>`;
   g += `<line class="cross" y1="${m.t}" y2="${y(0)}" stroke="var(--fg-2)" visibility="hidden"/><circle class="dc" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/><circle class="da" r="5" fill="var(--series-2)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Aufsummierte Stromkosten gegen gezahlte Abschläge">${g}</svg>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Aufsummierte Kosten gegen gezahlte Abschläge">${g}</svg>`;
   const svg = el.querySelector('svg'), cross = svg.querySelector('.cross'), dc = svg.querySelector('.dc'), da = svg.querySelector('.da');
   const abAt = d => { let s = 0; for (const st of c.abschlagSteps) if (st.d <= d) s = st.sum; return s; };
   attachTip(el, svg, W, px => {
@@ -1576,7 +1873,7 @@ function yoyChart(el, rows) {
   });
 }
 function trendChart(el, pts) {
-  const W = cw(el), H = 190, m = { l: 48, r: 10, t: 18, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const W = cw(el), H = 190, m = { l: 52, r: 10, t: 18, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
   const lo = Math.min(...pts.map(p => p.kwh)), hi = Math.max(...pts.map(p => p.kwh));
   const pad = Math.max(50, (hi - lo) * 0.3), min = Math.max(0, Math.floor((lo - pad) / 100) * 100), max = Math.ceil((hi + pad) / 100) * 100;
   const x = i => m.l + (pts.length === 1 ? iw / 2 : i / (pts.length - 1) * iw), y = v => m.t + ih - (v - min) / (max - min) * ih;
@@ -1599,7 +1896,7 @@ function trendChart(el, pts) {
   });
 }
 function yearsChart(el, yrs) {
-  const W = cw(el), rowH = 40, m = { l: 52, r: 78, t: 4, b: 4 }, H = m.t + m.b + yrs.length * rowH, iw = W - m.l - m.r;
+  const W = cw(el), rowH = 40, m = { l: 52, r: 86, t: 4, b: 4 }, H = m.t + m.b + yrs.length * rowH, iw = W - m.l - m.r;
   const max = Math.max(...yrs.map(c => c.kwh)) * 1.02, H1 = hatchDef();
   let g = H1.def;
   yrs.forEach((c, i) => {
@@ -1627,59 +1924,91 @@ function heatmap(wrap, M) {
   wrap.scrollLeft = wrap.scrollWidth;
 }
 
-// ================= Ablesen =================
-function openEntry(editDatum) {
+// ================= Ablesen (ein oder mehrere Zähler) =================
+const entry = { zids: [], edit: null };
+function openEntry(zids, editDatum) {
   if (app.demo) { toast('Leg zuerst dein eigenes Zählerbuch an.'); openGuide('setup', 1); return; }
-  const M = app.M, last = M.R[M.R.length - 1];
+  const s = app.state;
+  entry.zids = zids || s.zaehler.map(z => z.id); entry.edit = editDatum || null;
   $('editDatum').value = editDatum || '';
-  const r = editDatum ? app.state.readings.find(x => x.datum === editDatum) : null;
-  $('enDatum').value = r ? r.datum : todayStr(); $('enDatum').max = todayStr();
-  $('enStand').value = r ? String(r.stand).replace('.', ',') : '';
-  $('entryTitle').textContent = r ? 'Ablesung ändern' : 'Zähler ablesen';
-  $('enSubmit').textContent = r ? 'Änderung speichern' : 'Speichern';
-  $('enLast').textContent = last ? `Zuletzt ${standFmt(last.stand)} kWh am ${fmtD(last.datum)}. Nur die schwarzen Ziffern.` : 'Nur die schwarzen Ziffern, ohne rote Nachkommastelle.';
+  $('enDatum').value = editDatum || todayStr(); $('enDatum').max = todayStr();
+  const many = entry.zids.length > 1;
+  $('entryTitle').textContent = editDatum ? 'Ablesung ändern' : many ? 'Zähler ablesen' : 'Zähler ablesen';
+  $('enSubmit').textContent = editDatum ? 'Änderung speichern' : 'Speichern';
+  let lastHH = null;
+  $('enRows').innerHTML = (many ? '<p class="small muted">Trag ein, was du abgelesen hast. Leere Felder werden übersprungen. Nur die schwarzen Ziffern, ohne rote Nachkommastelle.</p>' : '') + entry.zids.map(id => {
+    const z = s.zaehler.find(x => x.id === id), M = buildModel(z), last = M.R[M.R.length - 1], u = unitOf(z);
+    const r = editDatum ? z.readings.find(x => x.datum === editDatum) : null;
+    const hh = many && s.haushalte.length > 1 && hhOf(z).id !== lastHH ? `<b class="eyebrow" style="margin-top:4px">${esc(hhOf(z).name)}</b>` : '';
+    lastHH = hhOf(z).id;
+    const val = x => x == null ? '' : String(x).replace('.', ',');
+    const inp = (suffix, label, v) => `<div class="field"><label for="en-${id}${suffix}">${label}</label><div class="unit"><input id="en-${id}${suffix}" data-zin="${id}" class="input big" type="text" inputmode="decimal" autocomplete="off" value="${val(v)}"><span>${u}</span></div></div>`;
+    return `${hh}<div class="me-row" id="row-${id}"><div class="hd">${mic(z, 'sm')}<div style="display:grid"><b>${esc(z.name)}</b><span>${last ? `Zuletzt ${standText(last, z)} am ${fmtDs(last.datum)}` : 'Noch keine Ablesung'}</span></div></div>
+      ${z.zweitarif ? `<div class="grid2">${inp('', 'HT (Tag)', r?.stand)}${inp('-nt', 'NT (Nacht)', r?.standNT)}</div>` : inp('', many ? 'Zählerstand' : 'Zählerstand', r?.stand)}
+      <p class="preview" id="pv-${id}"></p><p class="msg" id="msg-${id}" hidden></p></div>`;
+  }).join('');
   app.pendingWarn = null; showMsg($('enMsg'), ''); updatePreview();
   $('entrySheet').showModal();
-  setTimeout(() => $('enStand').focus(), 60);
+  setTimeout(() => { const f = $('enRows').querySelector('input'); if (f) f.focus(); }, 60);
 }
-function checkEntry() {
-  const M = app.M, datum = $('enDatum').value, raw = $('enStand').value, stand = parseNum(raw), skip = $('editDatum').value;
-  if (!isDate(datum)) return { err: 'Bitte ein Datum wählen.', field: 'enDatum' };
-  if (datum > todayStr()) return { err: 'Das Datum liegt in der Zukunft.', field: 'enDatum' };
-  if (!raw.trim()) return { empty: true };
-  if (!isFinite(stand) || stand < 0) return { err: 'Bitte nur die Zahl eintragen, zum Beispiel 22812.', field: 'enStand' };
-  if (M.R.some(r => r.datum === datum && r.datum !== skip)) return { err: `Für den ${fmtD(datum)} gibt es schon eine Ablesung. Ändere sie unter „Verlauf“.`, field: 'enDatum' };
+function checkEntryFor(z, datum, raw, rawNT, skip) {
+  const M = buildModel(z), u = unitOf(z);
+  if (!raw.trim() && (!z.zweitarif || !rawNT.trim())) return { empty: true };
+  if (z.zweitarif && (!raw.trim() || !rawNT.trim())) return { err: 'Bitte beide Zählwerke eintragen, HT und NT.' };
+  const stand = parseNum(raw), standNT = z.zweitarif ? parseNum(rawNT) : null;
+  if (!isFinite(stand) || stand < 0 || (z.zweitarif && (!isFinite(standNT) || standNT < 0))) return { err: 'Bitte nur die Zahl eintragen, zum Beispiel 22812.' };
+  if (M.R.some(r => r.datum === datum && r.datum !== skip)) return { err: `Für den ${fmtD(datum)} gibt es schon eine Ablesung. Ändere sie unter „Verlauf“.` };
   const d = dn(datum);
   let before = null, after = null;
   for (const r of M.R) { if (r.datum === skip) continue; if (r.d < d) before = r; else if (r.d > d && !after) after = r; }
-  if (before && stand < before.stand) return { err: `Der Stand ist kleiner als am ${fmtD(before.datum)} (${standFmt(before.stand)}). Bitte noch einmal ablesen.`, field: 'enStand' };
-  if (after && stand > after.stand) return { err: `Der Stand ist größer als die spätere Ablesung am ${fmtD(after.datum)} (${standFmt(after.stand)}).`, field: 'enStand' };
+  const lbl = z.zweitarif ? (k => k === 'nt' ? 'NT-Stand' : 'HT-Stand') : () => 'Stand';
+  for (const [k, v] of [['stand', stand], ['standNT', standNT]]) {
+    if (v == null) continue;
+    if (before && v < before[k]) return { err: `Der ${lbl(k === 'standNT' ? 'nt' : 'ht')} ist kleiner als am ${fmtD(before.datum)} (${standFmt(before[k], z)}). Bitte noch einmal ablesen.` };
+    if (after && v > after[k]) return { err: `Der ${lbl(k === 'standNT' ? 'nt' : 'ht')} ist größer als die spätere Ablesung am ${fmtD(after.datum)} (${standFmt(after[k], z)}).` };
+  }
   let info = '', warn = '';
   if (before) {
-    const days = d - before.d, kwh = stand - before.stand, rate = kwh / days;
-    info = `+${fmtN(kwh, kwh % 1 ? 1 : 0)} kWh in ${days} ${days === 1 ? 'Tag' : 'Tagen'} · ${fmtN(rate, 1)} kWh pro Tag`;
-    if (M.avgRate && days >= 3 && (rate > M.avgRate * 2.5 || rate < M.avgRate * 0.3)) warn = `Das ist ${rate > M.avgRate ? 'viel mehr' : 'viel weniger'} als sonst (${fmtN(M.avgRate, 1)} kWh pro Tag). Stimmt die Zahl?`;
+    const days = d - before.d, f = z.einheit === 'm3' ? z.faktor : 1;
+    const raw2 = (stand - before.stand) + (z.zweitarif ? standNT - before.standNT : 0), kwh = raw2 * f, rate = kwh / days;
+    info = `${z.einheit === 'm3' ? `+${fmtN(raw2, 2)} m³ ≈ ${fmtN(kwh)} kWh` : `+${fmtN(kwh, kwh % 1 ? 1 : 0)} kWh`} in ${days} ${days === 1 ? 'Tag' : 'Tagen'} · ${fmtN(rate, 1)} kWh pro Tag`;
+    // Heizstrom und Gas schwanken mit den Jahreszeiten stark, dort nur bei extremen Ausreißern nachfragen
+    if (M.avgRate && days >= 3 && z.art === 'strom' && (rate > M.avgRate * 2.5 || rate < M.avgRate * 0.3)) warn = `${z.name}: ${rate > M.avgRate ? 'viel mehr' : 'viel weniger'} als sonst (${fmtN(M.avgRate, 1)} kWh pro Tag). Stimmt die Zahl?`;
+    if (M.avgRate && days >= 3 && z.art !== 'strom' && rate > M.avgRate * 4) warn = `${z.name}: deutlich mehr als sonst (${fmtN(M.avgRate, 1)} kWh pro Tag im Schnitt). Stimmt die Zahl?`;
   }
-  return { datum, stand, info, warn };
+  return { stand, standNT, info, warn };
 }
-function updatePreview() { const r = checkEntry(); $('enPreview').textContent = r.info || ''; ['enDatum', 'enStand'].forEach(id => $(id).removeAttribute('aria-invalid')); }
+function entryResults() {
+  const datum = $('enDatum').value, skip = $('editDatum').value;
+  return entry.zids.map(id => { const z = app.state.zaehler.find(x => x.id === id); return { z, res: checkEntryFor(z, datum, $('en-' + id)?.value || '', $('en-' + id + '-nt')?.value || '', skip) }; });
+}
+function updatePreview() { for (const { z, res } of entryResults()) { const pv = $('pv-' + z.id); if (pv) pv.textContent = res.info || ''; showMsg($('msg-' + z.id), ''); $('row-' + z.id)?.classList.remove('err'); } }
 $('enDatum').addEventListener('input', () => { app.pendingWarn = null; showMsg($('enMsg'), ''); updatePreview(); });
-$('enStand').addEventListener('input', () => { app.pendingWarn = null; showMsg($('enMsg'), ''); $('enSubmit').textContent = $('editDatum').value ? 'Änderung speichern' : 'Speichern'; updatePreview(); });
+$('enRows').addEventListener('input', () => { app.pendingWarn = null; showMsg($('enMsg'), ''); $('enSubmit').textContent = $('editDatum').value ? 'Änderung speichern' : 'Speichern'; updatePreview(); });
 $('entryForm').addEventListener('submit', ev => {
   ev.preventDefault();
-  const r = checkEntry(), msg = $('enMsg');
-  if (r.empty) { showMsg(msg, 'Bitte den Zählerstand eintragen.', 'err'); $('enStand').setAttribute('aria-invalid', 'true'); $('enStand').focus(); return; }
-  if (r.err) { showMsg(msg, r.err, 'err'); $(r.field).setAttribute('aria-invalid', 'true'); $(r.field).focus(); return; }
-  const key = r.datum + '|' + r.stand;
-  if (r.warn && app.pendingWarn !== key) { app.pendingWarn = key; showMsg(msg, r.warn, 'warn'); $('enSubmit').textContent = 'Ja, so speichern'; return; }
-  const s = app.state, skip = $('editDatum').value;
-  const readings = s.readings.filter(x => x.datum !== skip).concat({ datum: r.datum, stand: r.stand }).sort((a, b) => a.datum < b.datum ? -1 : 1);
+  const datum = $('enDatum').value, msg = $('enMsg');
+  if (!isDate(datum)) return showMsg(msg, 'Bitte ein Datum wählen.', 'err');
+  if (datum > todayStr()) return showMsg(msg, 'Das Datum liegt in der Zukunft.', 'err');
+  const results = entryResults();
+  let firstErr = null;
+  for (const { z, res } of results) if (res.err) { showMsg($('msg-' + z.id), res.err, 'err'); $('row-' + z.id).classList.add('err'); firstErr = firstErr || z.id; }
+  if (firstErr) { $('en-' + firstErr).focus(); return; }
+  const filled = results.filter(r => !r.res.empty);
+  if (!filled.length) { showMsg(msg, entry.zids.length > 1 ? 'Bitte mindestens einen Zählerstand eintragen.' : 'Bitte den Zählerstand eintragen.', 'err'); $('enRows').querySelector('input')?.focus(); return; }
+  const warns = filled.map(r => r.res.warn).filter(Boolean), key = datum + '|' + filled.map(r => r.z.id + ':' + r.res.stand + ':' + r.res.standNT).join(',');
+  if (warns.length && app.pendingWarn !== key) { app.pendingWarn = key; showMsg(msg, warns.join(' '), 'warn'); $('enSubmit').textContent = 'Ja, so speichern'; return; }
+  const skip = $('editDatum').value, byId = new Map(filled.map(r => [r.z.id, r.res]));
   $('entrySheet').close();
-  commit({ ...s, readings }, skip ? 'Ablesung geändert' : `Gespeichert: ${standFmt(r.stand)} kWh`);
+  commit({ ...app.state, zaehler: app.state.zaehler.map(z => {
+    const r = byId.get(z.id); if (!r) return z;
+    const reading = z.zweitarif ? { datum, stand: r.stand, standNT: r.standNT } : { datum, stand: r.stand };
+    return { ...z, readings: z.readings.filter(x => x.datum !== skip).concat(reading).sort((a, b) => a.datum < b.datum ? -1 : 1) };
+  }) }, skip ? 'Ablesung geändert' : filled.length > 1 ? `${filled.length} Zählerstände gespeichert` : `Gespeichert: ${standText(filled[0].z.zweitarif ? { stand: filled[0].res.stand, standNT: filled[0].res.standNT } : { stand: filled[0].res.stand }, filled[0].z)}`);
 });
 
 // ================= Sicherung & Dateien =================
-function backupJson() { return JSON.stringify({ ...app.state, meta: { ...app.state.meta, letzteSicherung: todayStr() }, app: 'Zählerbuch Strom' }, null, 2); }
+function backupJson() { return JSON.stringify({ ...app.state, meta: { ...app.state.meta, letzteSicherung: todayStr() }, app: 'Zählerbuch', appVersion: VERSION }, null, 2); }
 function downloadFile(name, text, type) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
@@ -1693,15 +2022,20 @@ async function doShare() {
   try { await navigator.share({ files: [file], title: 'Zählerbuch-Sicherung' }); markBackup(); toast('Sicherung geteilt'); }
   catch (e) { if (e && e.name !== 'AbortError') doBackup(); }
 }
-function parseCsv(text) {
+function csvExport() {
+  const s = app.state, rows = ['Haushalt;Zähler;Art;Datum;Stand;Stand NT;Einheit'];
+  for (const z of s.zaehler) for (const r of z.readings) rows.push([hhOf(z).name, z.name, ARTEN[z.art].name, fmtD(r.datum), String(r.stand).replace('.', ','), r.standNT != null ? String(r.standNT).replace('.', ',') : '', unitOf(z)].map(x => /[;"]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x).join(';'));
+  return '﻿' + rows.join('\r\n') + '\r\n';
+}
+function parseCsv(text, two) {
   const out = [];
   for (const line of text.split(/\r?\n/)) {
     const parts = line.split(/[;\t,](?=\s*[\d"])/).map(p => p.trim().replace(/^"|"$/g, ''));
     if (parts.length < 2) continue;
     let d = parts[0], mm;
     if ((mm = d.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/))) d = `${mm[3].length === 2 ? '20' + mm[3] : mm[3]}-${mm[2].padStart(2, '0')}-${mm[1].padStart(2, '0')}`;
-    const v = parseNum(parts[1]);
-    if (isDate(d) && isFinite(v) && v >= 0) out.push({ datum: d, stand: v });
+    const v = parseNum(parts[1]), vn = two ? parseNum(parts[2]) : null;
+    if (isDate(d) && isFinite(v) && v >= 0 && (!two || (isFinite(vn) && vn >= 0))) out.push(two ? { datum: d, stand: v, standNT: vn } : { datum: d, stand: v });
   }
   return out;
 }
@@ -1710,56 +2044,69 @@ async function importFile(file) {
   try {
     if (/^\s*\{/.test(text)) {
       const s = sanitize(JSON.parse(text));
-      app.demo = false; app.period = null;
+      app.demo = false; app.period = null; app.zid = null; app.detail = false;
       if ($('guide').open) $('guide').close();
-      commit(s, `Sicherung geladen: ${s.readings.length} Ablesungen`);
-      store.setPref('onboarded', true);
+      commit(s, `Sicherung geladen: ${s.zaehler.length} Zähler, ${s.zaehler.reduce((a, z) => a + z.readings.length, 0)} Ablesungen`);
+      store.setPref('onboarded', true); store.setPref('seenVersion', VERSION);
     } else {
-      const rows = parseCsv(text);
+      const z = app.Z, rows = parseCsv(text, z.zweitarif);
       if (!rows.length) throw new Error('In der Datei wurden keine Zeilen mit Datum und Zählerstand gefunden.');
       if (app.demo) { toast('Leg zuerst dein Zählerbuch an, dann kannst du die Tabelle laden.'); return; }
-      const map = new Map(app.state.readings.map(r => [r.datum, r]));
+      const map = new Map(z.readings.map(r => [r.datum, r]));
       rows.forEach(r => map.set(r.datum, r));
-      commit(sanitize({ ...app.state, readings: [...map.values()] }), `${rows.length} Ablesungen übernommen`);
+      setZ(z.id, () => ({ readings: cleanReadings([...map.values()], z.zweitarif) }), `${rows.length} Ablesungen in „${z.name}“ übernommen`);
     }
   } catch (e) { toast(e instanceof SyntaxError ? 'Die Datei ist keine Zählerbuch-Sicherung.' : e.message); }
 }
 const icsStamp = () => new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-const icsWrap = ev => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zaehlerbuch Strom//DE', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+const icsWrap = ev => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zaehlerbuch//DE', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
 function icsReading() {
   const due = nextDue(app.state, app.M).replace(/-/g, ''), iv = app.state.erinnerung.intervall;
   const rule = iv === 'woche' ? 'FREQ=WEEKLY' : iv === '2wochen' ? 'FREQ=WEEKLY;INTERVAL=2' : 'FREQ=MONTHLY;BYMONTHDAY=' + +due.slice(6, 8);
+  const what = multi() ? 'Zähler ablesen' : `${app.Z.name}zähler ablesen`;
   return icsWrap(['BEGIN:VEVENT', `UID:zaehlerbuch-ablesen-${Date.now()}@zaehlerbuch`, `DTSTAMP:${icsStamp()}`, `DTSTART:${due}T090000`, 'DURATION:PT10M', `RRULE:${rule}`,
-    'SUMMARY:Stromzähler ablesen', 'DESCRIPTION:Zählerstand ablesen und im Zählerbuch eintragen.', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Stromzähler ablesen', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT']);
+    `SUMMARY:${what}`, 'DESCRIPTION:Zählerstände ablesen und im Zählerbuch eintragen.', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${what}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT']);
 }
 function icsKuendigung(c) {
-  const dl = kuendigenBis(c), d = dl.replace(/-/g, ''), d2 = ds(dn(dl) + 1).replace(/-/g, '');
-  const name = contractName(c).replace(/[,;\\]/g, ' ');
+  const z = app.Z, dl = kuendigenBis(c), d = dl.replace(/-/g, ''), d2 = ds(dn(dl) + 1).replace(/-/g, '');
+  const name = contractName(c, z).replace(/[,;\\]/g, ' ');
   return icsWrap(['BEGIN:VEVENT', `UID:zaehlerbuch-kuendigung-${c.id}@zaehlerbuch`, `DTSTAMP:${icsStamp()}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${d2}`,
-    `SUMMARY:Letzter Tag: Stromvertrag ${name} kündigen`, `DESCRIPTION:Die Kündigung muss heute beim Anbieter sein. Vertragsende ${fmtD(c.ende)}.`,
-    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Stromvertrag bald kündigen', 'TRIGGER:-P21D', 'END:VALARM',
-    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Stromvertrag kündigen', 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT']);
+    `SUMMARY:Letzter Tag: ${ARTEN[z.art].name}vertrag ${name} kündigen`, `DESCRIPTION:Die Kündigung muss heute beim Anbieter sein. Vertragsende ${fmtD(c.ende)}.`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Vertrag bald kündigen', 'TRIGGER:-P21D', 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Vertrag kündigen', 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT']);
 }
+
+// ================= Neuigkeiten =================
+function openNews(all) {
+  const seen = store.prefs().seenVersion;
+  const list = all ? CHANGELOG : CHANGELOG.filter(x => !seen || x.v > seen);
+  $('newsBody').innerHTML = `<div class="card-head"><h2 id="newsTitle" style="font-size:1.4rem">${all ? 'Was ist neu' : 'Neu im Zählerbuch'}</h2><span class="pill accent">Version ${VERSION}</span></div>
+    ${list.map(rel => `<div class="news-list">${rel.items.map(([ic, art, t, d]) => `<div class="news-item"><span class="mic ${art} sm" aria-hidden="true">${icon(ic, 17)}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('')}</div>`).join('')}
+    <button class="btn primary block" type="button" data-act="close-news">Alles klar</button>`;
+  if (!$('newsDlg').open) $('newsDlg').showModal();
+}
+$('newsDlg').addEventListener('close', () => store.setPref('seenVersion', VERSION));
 
 // ================= Einführung & Anleitung =================
 const guide = { mode: 'setup', step: 0, draft: {} };
 const METER_ART = `<svg width="230" height="124" viewBox="0 0 230 124" aria-hidden="true"><rect x="12" y="8" width="206" height="108" rx="18" fill="var(--surface)"/><circle cx="196" cy="26" r="5" fill="var(--accent)" opacity=".5"/><rect x="30" y="34" width="170" height="40" rx="8" fill="#1c2321"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${36 + i * 25}" y="40" width="20" height="28" rx="3" fill="#333c39"/><text x="${46 + i * 25}" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#f2f5f4" font-family="system-ui">${'022812'[i]}</text>`).join('')}<rect x="186" y="40" width="9" height="28" rx="2" fill="#c93a2a"/><rect x="36" y="80" width="145" height="3" rx="1.5" fill="var(--accent)"/><text x="30" y="102" font-size="11" fill="var(--muted)" font-family="system-ui">diese Ziffern ablesen</text><text x="200" y="27" text-anchor="end" font-size="11" fill="var(--muted)" font-family="system-ui">kWh</text></svg>`;
 const ART = (id, s = 84) => `<div class="guide-art"><svg width="${s}" height="${s}" viewBox="0 0 24 24" style="color:var(--accent)"><use href="#i-${id}"/></svg></div>`;
-function guideSteps() { return guide.mode === 'help' ? ['hWelcome', 'hRead', 'hStats', 'hContracts', 'hSave', 'hInstall'] : ['welcome', 'need', 'household', 'contract', 'term', 'meter', 'done']; }
+function guideSteps() { return guide.mode === 'help' ? ['hWelcome', 'hRead', 'hStats', 'hContracts', 'hMeters', 'hSave', 'hInstall'] : ['welcome', 'need', 'household', 'contract', 'term', 'meter', 'done']; }
 function openGuide(mode = 'setup', step = 0) {
   guide.mode = mode; guide.step = step;
-  if (mode === 'setup' && !guide.draft.beginn && guide.draft.beginn !== '') guide.draft = { name: '', personen: 2, wohnform: 'wohnung', anbieter: '', beginn: '', ap: '', gp: '', ab: '', ende: '', fwert: '', feinheit: 'wochen', bsofort: '', bneu: '', datum: todayStr(), stand: '' };
+  if (mode === 'setup' && guide.draft.beginn === undefined) guide.draft = { name: '', personen: 2, wohnform: 'wohnung', anbieter: '', beginn: '', ap: '', gp: '', ab: '', ende: '', fwert: '', feinheit: 'wochen', bsofort: '', bneu: '', datum: todayStr(), stand: '' };
   renderGuide();
   if (!$('guide').open) $('guide').showModal();
 }
 const installHtml = () => `<div class="checks">
-  <div class="check"><div class="n">1</div><div><b>iPhone und iPad (Safari)</b><span>Unten auf das Teilen-Symbol tippen, dann „Zum Home-Bildschirm“. Wichtig: Nur so behält Safari deine Daten dauerhaft.</span></div></div>
+  <div class="check"><div class="n">1</div><div><b>iPhone und iPad (Safari)</b><span>Unten auf das Teilen-Symbol tippen, dann „Zum Home-Bildschirm“. Wichtig: Am besten <b>vor</b> dem Eintragen installieren, die App auf dem Home-Bildschirm hat einen eigenen Speicher.</span></div></div>
   <div class="check"><div class="n">2</div><div><b>Android (Chrome)</b><span>Oben rechts auf ⋮ tippen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</span></div></div>
-  <div class="check"><div class="n">3</div><div><b>Computer</b><span>Als Lesezeichen speichern. In Chrome und Edge geht auch „Installieren“ in der Adressleiste.</span></div></div></div>`;
+  <div class="check"><div class="n">3</div><div><b>Computer</b><span>Als Lesezeichen speichern. In Safari geht „Ablage → Zum Dock hinzufügen“, in Chrome „Installieren“ in der Adressleiste.</span></div></div></div>`;
 const saveHtml = () => `<div class="checks">
   <div class="check"><div class="n">${icon('check', 16)}</div><div><b>Automatisch auf diesem Gerät</b><span>Alles wird sofort hier gespeichert. Kein Konto, niemand außer dir sieht deine Daten.</span></div></div>
   <div class="check"><div class="n">${icon('save', 16)}</div><div><b>Sicherungsdatei ab und zu</b><span>Unter „Mehr → Sicherung speichern“. Leg sie z. B. in iCloud Drive oder Google Drive. Das Zählerbuch erinnert dich nach 30 Tagen.</span></div></div>
   <div class="check"><div class="n">${icon('swap', 16)}</div><div><b>Neues Gerät?</b><span>Zählerbuch dort öffnen, „Sicherung laden“ wählen, fertig.</span></div></div></div>`;
+const isIOSBrowser = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
 function renderGuide() {
   const steps = guideSteps(), id = steps[guide.step], g = guide.draft;
   $('guideDots').innerHTML = steps.map((_, i) => `<i class="${i === guide.step ? 'on' : ''}"></i>`).join('');
@@ -1769,17 +2116,18 @@ function renderGuide() {
   switch (id) {
     case 'welcome':
       body = `${ART('bolt')}<h2 id="guideTitle">Willkommen im Zählerbuch</h2>
-        <p>Hier trägst du regelmäßig deinen Stromzählerstand ein. Das Zählerbuch rechnet daraus Verbrauch und Kosten aus und sagt dir früh, ob eine <b>Nachzahlung</b> oder ein <b>Guthaben</b> kommt. Außerdem behältst du deine <b>Verträge und Kündigungsfristen</b> im Blick.</p>
+        <p>Hier trägst du regelmäßig deine Zählerstände ein. Das Zählerbuch rechnet daraus Verbrauch und Kosten aus und sagt dir früh, ob eine <b>Nachzahlung</b> oder ein <b>Guthaben</b> kommt. Außerdem behältst du <b>Verträge und Kündigungsfristen</b> im Blick. Strom, Heizstrom und Gas, auch für mehrere Haushalte.</p>
+        ${isIOSBrowser() ? `<div class="notice warn"><div class="ico">${icon('save', 22)}</div><div class="txt"><b>Erst auf den Home-Bildschirm</b><span>Tippe unten auf Teilen → „Zum Home-Bildschirm“ und öffne das Zählerbuch dann von dort. Daten, die du hier in Safari einträgst, sieht die installierte App nicht.</span></div></div>` : ''}
         <div class="checks"><div class="check"><div class="n">${icon('save', 18)}</div><div><b>Kein Konto, keine Anmeldung</b><span>Deine Daten bleiben auf diesem Gerät.</span></div></div>
         <div class="check"><div class="n">${icon('bell', 18)}</div><div><b>Einmal im Monat, eine Minute</b><span>Zähler ablesen, Zahl eintippen, fertig.</span></div></div></div>`;
       foot = `${next('Los geht’s')}<div class="btns" style="justify-content:center;gap:4px 18px"><button class="link-btn" type="button" data-g="demo">Erst ein Beispiel ansehen</button><button class="link-btn" type="button" data-act="import">Ich habe eine Sicherung</button></div>`;
       break;
     case 'need':
-      body = `<h2 id="guideTitle">Das brauchst du</h2><p>Leg dir für die nächsten zwei Minuten zwei Dinge bereit:</p>
+      body = `<h2 id="guideTitle">Das brauchst du</h2><p>Wir starten mit deinem Stromzähler. Leg dir für die nächsten zwei Minuten zwei Dinge bereit:</p>
         <div class="checks">
           <div class="check"><div class="n">1</div><div><b>Deinen Stromvertrag oder die letzte Rechnung</b><span>Daraus brauchst du: <b>Lieferbeginn</b>, <b>Arbeitspreis</b> in Cent pro kWh, <b>Grundpreis</b> pro Monat und deinen <b>monatlichen Abschlag</b>. Laufzeit, Kündigungsfrist und Bonus kannst du auch später ergänzen.</span></div></div>
           <div class="check"><div class="n">2</div><div><b>Den aktuellen Zählerstand</b><span>Geh zum Stromzähler und lies die Zahl in kWh ab. Bei digitalen Zählern steht sie neben „1.8.0“.</span></div></div>
-        </div><p class="small muted">Gerade nicht zur Hand? Trag ungefähre Werte ein und korrigiere sie später unter „Verträge“.</p>`;
+        </div><p class="small muted">Gas, Heizstrom oder weitere Haushalte fügst du danach unter „Mehr → Haushalte &amp; Zähler“ hinzu.</p>`;
       foot = `<div class="btns">${back}${next('Weiter')}</div>`;
       break;
     case 'household':
@@ -1820,25 +2168,27 @@ function renderGuide() {
       foot = `<div class="btns">${back}${next('Zählerbuch anlegen', 'create')}</div>`;
       break;
     case 'done':
-      body = `${ART('check')}<h2 id="guideTitle">Fertig. So speicherst du</h2>${saveHtml()}<h3>Als App auf den Startbildschirm</h3>${installHtml()}`;
+      body = `${ART('check')}<h2 id="guideTitle">Fertig. So speicherst du</h2>${saveHtml()}
+        <div class="check"><div class="n">${icon('house', 16)}</div><div><b>Gas, Heizstrom, weitere Haushalte</b><span>Unter „Mehr → Haushalte &amp; Zähler“ fügst du weitere Zähler hinzu. Dann zeigt die Übersicht alle auf einen Blick.</span></div></div>
+        <h3>Als App auf den Startbildschirm</h3>${installHtml()}`;
       foot = next('Zum Zählerbuch', 'finish');
       break;
     case 'hWelcome':
-      body = `${ART('help')}<h2 id="guideTitle">So funktioniert das Zählerbuch</h2><p>Eine kurze Tour in fünf Schritten: ablesen, verstehen, Verträge, sichern, installieren.</p>`;
+      body = `${ART('help')}<h2 id="guideTitle">So funktioniert das Zählerbuch</h2><p>Eine kurze Tour: ablesen, verstehen, Verträge, mehrere Zähler, sichern, installieren.</p>`;
       foot = next('Weiter');
       break;
     case 'hRead':
       body = `<h2 id="guideTitle">1. Zähler ablesen</h2><div class="guide-art" style="height:auto;padding:16px">${METER_ART}</div>
-        <p>Tippe auf <b>„Ablesen“</b> und trag die schwarzen Ziffern ein. Das Datum ist automatisch heute, du kannst es ändern, um alte Werte nachzutragen.</p>
-        <p>Ist die Zahl kleiner als beim letzten Mal oder ungewöhnlich hoch, fragt das Zählerbuch nach. Falsche Einträge änderst du unter <b>„Verlauf“</b>.</p>`;
+        <p>Tippe auf <b>„Ablesen“</b> und trag die schwarzen Ziffern ein. Hast du mehrere Zähler, stehen alle untereinander. Leere Felder werden übersprungen. Das Datum ist automatisch heute, du kannst es ändern, um alte Werte nachzutragen.</p>
+        <p>Ist eine Zahl kleiner als beim letzten Mal oder ungewöhnlich hoch, fragt das Zählerbuch nach. Falsche Einträge änderst du unter <b>„Verlauf“</b>.</p>`;
       foot = `<div class="btns">${back}${next('Weiter')}</div>`;
       break;
     case 'hStats':
       body = `<h2 id="guideTitle">2. Ergebnisse verstehen</h2>
         <div class="checks">
-          <div class="check"><div class="n">${icon('home', 18)}</div><div><b>Übersicht</b><span>Nachzahlung oder Guthaben. Am Anfang eines Jahres siehst du eine Spanne, die mit jeder Ablesung schmaler wird.</span></div></div>
+          <div class="check"><div class="n">${icon('home', 18)}</div><div><b>Übersicht</b><span>Nachzahlung oder Guthaben für dein Abrechnungsjahr. Am Anfang eines Jahres siehst du eine Spanne, die mit jeder Ablesung schmaler wird.</span></div></div>
           <div class="check"><div class="n">${icon('chart', 18)}</div><div><b>Verlauf</b><span>Verbrauch pro Monat, Kosten gegen Abschläge, alle Ablesungen.</span></div></div>
-          <div class="check"><div class="n">${icon('stats', 18)}</div><div><b>Statistik</b><span>Vergleich mit ähnlichen Haushalten, CO₂, Vorjahr, Sommer und Winter, Kalender.</span></div></div>
+          <div class="check"><div class="n">${icon('stats', 18)}</div><div><b>Statistik</b><span>Vorjahr, Trend, Sommer und Winter, Rekorde, Kalender, Vergleich mit ähnlichen Haushalten, CO₂.</span></div></div>
         </div><p class="small muted">Geschätzte Teile sind schraffiert. Grundlage ist dein Vorjahr oder dein Durchschnitt.</p>`;
       foot = `<div class="btns">${back}${next('Weiter')}</div>`;
       break;
@@ -1847,16 +2197,25 @@ function renderGuide() {
         <div class="checks">
           <div class="check"><div class="n">${icon('doc', 18)}</div><div><b>Vertragsakte</b><span>Anbieter, Preise, Kunden- und Zählernummer, Kontakt, alles an einem Ort.</span></div></div>
           <div class="check"><div class="n">${icon('clock', 18)}</div><div><b>Kündigungs-Countdown</b><span>Zeigt, bis wann du kündigen musst, und trägt die Frist auf Wunsch in deinen Kalender ein.</span></div></div>
-          <div class="check"><div class="n">${icon('swap', 18)}</div><div><b>Anbieter wechseln</b><span>Neuen Vertrag anlegen, eine Checkliste begleitet dich durch den Wechsel. Bonus wird eingerechnet.</span></div></div>
+          <div class="check"><div class="n">${icon('swap', 18)}</div><div><b>Anbieter wechseln</b><span>Neuen Vertrag anlegen, eine Checkliste begleitet dich durch den Wechsel. Boni werden eingerechnet.</span></div></div>
+        </div>`;
+      foot = `<div class="btns">${back}${next('Weiter')}</div>`;
+      break;
+    case 'hMeters':
+      body = `${ART('house', 72)}<h2 id="guideTitle">4. Mehrere Zähler und Haushalte</h2>
+        <div class="checks">
+          <div class="check"><div class="n">${icon('flame', 18)}</div><div><b>Strom, Heizstrom, Gas</b><span>Unter „Mehr → Haushalte &amp; Zähler“ legst du weitere Zähler an. Gas liest du in m³ ab, das Zählerbuch rechnet in kWh um.</span></div></div>
+          <div class="check"><div class="n">${icon('moon', 18)}</div><div><b>Zwei Zählwerke</b><span>Für Nachtspeicher mit Tag- und Nachttarif: zwei Stände, zwei Preise.</span></div></div>
+          <div class="check"><div class="n">${icon('house', 18)}</div><div><b>Mehrere Haushalte</b><span>Zum Beispiel Eltern und Oma. Die Übersicht zeigt alle Zähler, gruppiert nach Haushalt. Antippen öffnet die Details.</span></div></div>
         </div>`;
       foot = `<div class="btns">${back}${next('Weiter')}</div>`;
       break;
     case 'hSave':
-      body = `<h2 id="guideTitle">4. Speichern und sichern</h2>${saveHtml()}`;
+      body = `<h2 id="guideTitle">5. Speichern und sichern</h2>${saveHtml()}`;
       foot = `<div class="btns">${back}${next('Weiter')}</div>`;
       break;
     case 'hInstall':
-      body = `<h2 id="guideTitle">5. Als App installieren</h2><p>Dann öffnest du das Zählerbuch wie jede andere App, auch ohne Internet.</p>${installHtml()}`;
+      body = `<h2 id="guideTitle">6. Als App installieren</h2><p>Dann öffnest du das Zählerbuch wie jede andere App, auch ohne Internet.</p>${installHtml()}`;
       foot = `<div class="btns">${back}${next('Fertig', 'finish')}</div>`;
       break;
   }
@@ -1903,16 +2262,16 @@ $('guide').addEventListener('click', ev => {
   const act = b.dataset.g;
   if (act === 'back') { guide.step--; renderGuide(); }
   else if (act === 'next') { if (!guideValidate(id)) return; guide.step++; renderGuide(); }
-  else if (act === 'demo') { app.demo = true; app.state = sampleState(); app.period = null; $('guide').close(); render(); toast('Beispieldaten. Nichts wird gespeichert.'); }
+  else if (act === 'demo') { app.demo = true; app.state = sampleState(); app.period = null; app.zid = null; app.detail = false; $('guide').close(); store.setPref('seenVersion', VERSION); render(); toast('Beispieldaten. Nichts wird gespeichert.'); }
   else if (act === 'create') {
     if (!guideValidate(id)) return;
     const g = guide.draft, beginn = g.beginn < g.datum ? g.beginn : g.datum;
-    const s = sanitize({ profil: { name: g.name, personen: g.personen, wohnform: g.wohnform },
-      vertraege: [{ anbieter: g.anbieter, beginn, ende: g.ende || null, frist: { wert: g.fwert.trim() ? parseInt(g.fwert, 10) : null, einheit: g.feinheit },
+    const s = sanitize({ profil: { name: g.name }, haushalte: [{ id: 'h1', name: 'Zuhause', personen: g.personen, wohnform: g.wohnform }],
+      zaehler: [{ haushaltId: 'h1', name: 'Strom', art: 'strom', vertraege: [{ anbieter: g.anbieter, beginn, ende: g.ende || null, frist: { wert: g.fwert.trim() ? parseInt(g.fwert, 10) : null, einheit: g.feinheit },
         bonus: { sofort: { betrag: g.bsofort.trim() ? parseNum(g.bsofort) : 0 }, neukunde: { betrag: g.bneu.trim() ? parseNum(g.bneu) : 0 } }, preise: [{ ab: beginn, arbeitspreis: parseNum(g.ap), grundpreis: parseNum(g.gp), abschlag: parseNum(g.ab) }] }],
-      readings: [{ datum: g.datum, stand: parseNum(g.stand) }] });
-    app.demo = false; app.period = null; app.tab = 'home';
-    commit(s); store.setPref('onboarded', true);
+        readings: [{ datum: g.datum, stand: parseNum(g.stand) }] }] });
+    app.demo = false; app.period = null; app.zid = null; app.tab = 'home';
+    commit(s); store.setPref('onboarded', true); store.setPref('seenVersion', VERSION);
     guide.step++; renderGuide();
   }
   else if (act === 'finish') { $('guide').close(); store.setPref('onboarded', true); }
@@ -1921,66 +2280,80 @@ $('guide').addEventListener('cancel', ev => { if (guide.mode === 'setup' && !app
 
 // ================= Ereignisse =================
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-tab], [data-goto], [data-period], [data-act], [data-pers], [data-wohn], [data-int], [data-theme-set]');
-  if (!t || (t.closest('#guide') && !t.dataset.act) || t.closest('#contractDlg') && !t.dataset.act) return;
-  if (t.dataset.tab || t.dataset.goto) { app.tab = t.dataset.tab || t.dataset.goto; app.confirmDel = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  if (t.dataset.period) { app.period = t.dataset.period; render(); return; }
-  const s = app.state;
-  if (t.dataset.pers || t.dataset.wohn || t.dataset.int) {
-    if (app.demo) { toast('In den Beispieldaten nicht änderbar.'); return; }
-    if (t.dataset.pers) commit({ ...s, profil: { ...s.profil, personen: +t.dataset.pers } });
-    if (t.dataset.wohn) commit({ ...s, profil: { ...s.profil, wohnform: t.dataset.wohn } });
-    if (t.dataset.int) commit({ ...s, erinnerung: { intervall: t.dataset.int } });
-    return;
+  const t = ev.target.closest('[data-tab], [data-goto], [data-period], [data-act], [data-int], [data-theme-set], [data-zid], [data-open-z]');
+  if (!t || ((t.closest('#guide') || t.closest('#contractDlg') || t.closest('#meterDlg')) && !t.dataset.act)) return;
+  if (t.dataset.openZ) { app.zid = t.dataset.openZ; app.detail = true; app.period = null; app.tab = 'home'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (t.dataset.zid) { app.zid = t.dataset.zid; app.period = null; app.confirmDel = null; render(); return; }
+  if (t.dataset.tab || t.dataset.goto) {
+    if (t.dataset.gotoZ) { app.zid = t.dataset.gotoZ; app.period = null; }
+    if (t.dataset.tab === 'home' && multi()) app.detail = false;
+    app.tab = t.dataset.tab || t.dataset.goto; app.confirmDel = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
   }
+  if (t.dataset.period) { app.period = t.dataset.period; render(); return; }
+  const s = app.state, z = app.Z;
+  if (t.dataset.int) { if (app.demo) { toast('In den Beispieldaten nicht änderbar.'); return; } commit({ ...s, erinnerung: { intervall: t.dataset.int } }); return; }
   if (t.dataset.themeSet) { store.setPref('theme', t.dataset.themeSet); applyTheme(); render(); return; }
   const act = t.dataset.act;
-  if (act === 'read') openEntry();
+  if (act === 'read') openEntry(multi() && !(app.tab === 'home' && app.detail) ? null : [z.id]);
+  else if (act === 'read-one') openEntry([z.id]);
+  else if (act === 'overview') { app.detail = false; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (act === 'close-entry') $('entrySheet').close();
   else if (act === 'close-contract') $('contractDlg').close();
+  else if (act === 'close-meter') $('meterDlg').close();
+  else if (act === 'close-news') $('newsDlg').close();
+  else if (act === 'news') openNews(true);
   else if (act === 'help') openGuide('help', 0);
-  else if (act === 'close-guide') { if (guide.mode === 'setup' && !app.demo && !store.load()) { app.demo = true; app.state = sampleState(); app.period = null; render(); } $('guide').close(); }
+  else if (act === 'close-guide') { if (guide.mode === 'setup' && !app.demo && !store.load()) { app.demo = true; app.state = sampleState(); app.period = null; store.setPref('seenVersion', VERSION); render(); } $('guide').close(); }
   else if (act === 'setup') openGuide('setup', 1);
   else if (act === 'import') { $('fileIn').value = ''; $('fileIn').click(); }
-  else if (act === 'edit') openEntry(t.dataset.d);
+  else if (act === 'edit') openEntry([z.id], t.dataset.d);
   else if (act === 'del') { app.confirmDel = t.dataset.d; render(); }
   else if (act === 'del-no') { app.confirmDel = null; render(); }
-  else if (act === 'del-yes') { app.confirmDel = null; commit({ ...s, readings: s.readings.filter(r => r.datum !== t.dataset.d) }, 'Ablesung gelöscht'); }
+  else if (act === 'del-yes') { app.confirmDel = null; setZ(z.id, x => ({ readings: x.readings.filter(r => r.datum !== t.dataset.d) }), 'Ablesung gelöscht'); }
   else if (act === 'edit-contract') openContract(t.dataset.id);
   else if (act === 'new-contract') openContract();
+  else if (act === 'edit-z') openMeterEditor('z', t.dataset.id);
+  else if (act === 'new-z') openMeterEditor('z', null, t.dataset.hh);
+  else if (act === 'edit-hh') openMeterEditor('hh', t.dataset.id);
+  else if (act === 'new-hh') openMeterEditor('hh');
   else if (act === 'ck-toggle') { app.ckOpen = app.ckOpen === t.dataset.id ? null : t.dataset.id; render(); }
   else if (act === 'check') {
     if (app.demo) { toast('In den Beispieldaten nicht änderbar.'); return; }
     const k = t.dataset.k;
-    const vertraege = s.vertraege.map(c => { if (c.id !== t.dataset.id) return c; const checks = { ...c.checks }; const which = k === 'sofortbonus' ? 'sofort' : k === 'neubonus' ? 'neukunde' : null; const wasDone = !!checks[k] || !!(which && c.bonus[which].erhalten); if (wasDone) delete checks[k]; else checks[k] = todayStr(); const bonus = which ? { ...c.bonus, [which]: { ...c.bonus[which], erhalten: wasDone ? null : todayStr() } } : c.bonus; return { ...c, checks, bonus }; });
-    commit({ ...s, vertraege });
+    setZ(z.id, x => ({ vertraege: x.vertraege.map(c => {
+      if (c.id !== t.dataset.id) return c;
+      const checks = { ...c.checks }, which = k === 'sofortbonus' ? 'sofort' : k === 'neubonus' ? 'neukunde' : null;
+      const wasDone = !!checks[k] || !!(which && c.bonus[which].erhalten);
+      if (wasDone) delete checks[k]; else checks[k] = todayStr();
+      const bonus = which ? { ...c.bonus, [which]: { ...c.bonus[which], erhalten: wasDone ? null : todayStr() } } : c.bonus;
+      return { ...c, checks, bonus };
+    }) }));
   }
   else if (act === 'copy') { const v = t.dataset.v; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Kopiert'), () => toast(v)); }
   else if (act === 'backup') doBackup();
   else if (act === 'share') doShare();
-  else if (act === 'csv') downloadFile(`zaehlerbuch-${todayStr()}.csv`, '﻿Datum;Zählerstand (kWh)\r\n' + s.readings.map(r => `${fmtD(r.datum)};${String(r.stand).replace('.', ',')}`).join('\r\n') + '\r\n', 'text/csv');
+  else if (act === 'csv') downloadFile(`zaehlerbuch-${todayStr()}.csv`, csvExport(), 'text/csv');
   else if (act === 'ics') { downloadFile('zaehler-ablesen.ics', icsReading(), 'text/calendar'); toast('Kalenderdatei geladen. Öffne sie zum Eintragen.'); }
-  else if (act === 'ics-kuendigung') { const c = s.vertraege.find(x => x.id === t.dataset.id); downloadFile('kuendigungsfrist.ics', icsKuendigung(c), 'text/calendar'); toast('Frist als Kalenderdatei geladen'); }
-  else if (act === 'goal-suggest') { if (app.demo) return; commit({ ...s, ziel: { kwh: +t.dataset.v } }, 'Sparziel gesetzt'); }
-  else if (act === 'goto-goal') { app.tab = 'einstellungen'; render(); setTimeout(() => { $('goalSettings').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('stZiel').focus({ preventScroll: true }); }, 50); }
+  else if (act === 'ics-kuendigung') { const c = z.vertraege.find(x => x.id === t.dataset.id); downloadFile('kuendigungsfrist.ics', icsKuendigung(c), 'text/calendar'); toast('Frist als Kalenderdatei geladen'); }
+  else if (act === 'goal-suggest') { if (app.demo) return; setZ(z.id, () => ({ ziel: +t.dataset.v }), 'Sparziel gesetzt'); }
+  else if (act === 'goto-goal') { openMeterEditor('z', z.id); setTimeout(() => $('mz-ziel')?.focus(), 80); }
   else if (act === 'reset') $('resetZone').innerHTML = `<div class="confirm"><span>Wirklich alle Daten von diesem Gerät löschen?</span><span class="btns"><button class="btn danger sm" type="button" data-act="reset-yes">Ja, löschen</button><button class="btn sm" type="button" data-act="reset-no">Abbrechen</button></span></div>`;
   else if (act === 'reset-no') render();
-  else if (act === 'reset-yes') { store.clear(); store.setPref('onboarded', false); app.state = sampleState(); app.demo = true; app.period = null; app.tab = 'home'; render(); guide.draft = {}; openGuide('setup', 0); }
+  else if (act === 'reset-yes') { store.clear(); store.setPref('onboarded', false); app.state = sampleState(); app.demo = true; app.period = null; app.zid = null; app.detail = false; app.tab = 'home'; render(); guide.draft = {}; openGuide('setup', 0); }
 });
 document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.card[data-goto]')) { ev.preventDefault(); ev.target.click(); } });
 document.addEventListener('change', ev => {
   const inp = ev.target, s = app.state;
   if (inp.id === 'fileIn') { const f = inp.files[0]; if (f) importFile(f); return; }
-  if (!inp.closest('[data-panel="einstellungen"]')) return;
+  if (!inp.closest('[data-panel="einstellungen"]') || !inp.dataset.set) return;
   if (app.demo) { toast('In den Beispieldaten nicht änderbar.'); render(); return; }
   const k = inp.dataset.set;
   if (k === 'name') return commit({ ...s, profil: { ...s.profil, name: inp.value.trim().slice(0, 40) } }, 'Gespeichert');
   if (k === 'co2') { const v = parseNum(inp.value); if (isFinite(v) && v >= 0) return commit({ ...s, profil: { ...s.profil, co2: v } }, 'Gespeichert'); return toast('Bitte eine Zahl eintragen.'); }
-  if (k === 'ziel') { const v = inp.value.trim() ? parseNum(inp.value) : null; if (v === null || (isFinite(v) && v > 0)) return commit({ ...s, ziel: { kwh: v } }, v ? 'Sparziel gespeichert' : 'Sparziel entfernt'); return toast('Bitte eine Zahl in kWh eintragen.'); }
 });
 function applyTheme() { const t = store.prefs().theme; if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
 let rz;
-new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (app.state && (app.tab === 'verlauf' || app.tab === 'statistik')) { app.lastTab = app.tab; render(); } }, 150); }).observe(document.querySelector('main'));
+new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (app.state && (app.tab === 'verlauf' || app.tab === 'statistik')) render(); }, 150); }).observe(document.querySelector('main'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && app.state) renderHeader(); });
 
 // ================= Start =================
@@ -1990,9 +2363,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ap
   if (saved) { app.state = saved; app.demo = false; store.save(saved); }
   else { app.state = sampleState(); app.demo = true; }
   render();
-  if (!saved && !store.prefs().onboarded) openGuide('setup', 0);
+  const prefs = store.prefs();
+  if (!saved && !prefs.onboarded) openGuide('setup', 0);
+  else if (saved && prefs.seenVersion !== VERSION) openNews(false);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
+
 </script>
 </body>
 </html>
