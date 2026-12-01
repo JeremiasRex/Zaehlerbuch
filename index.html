@@ -408,6 +408,32 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
 @media (hover: hover) { .card.hov { transition: transform .2s var(--ease), box-shadow .2s; } .card.hov:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
+
+/* Weihnachten: nur im Dezember aktiv (Klasse .xmas auf html) */
+:root { --snow: rgb(150 178 204 / 0.55); --gold: #d4a21f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --snow: rgb(255 255 255 / 0.7); --gold: #f2c94c; } }
+:root[data-theme="dark"] { --snow: rgb(255 255 255 / 0.7); --gold: #f2c94c; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.app { position: relative; z-index: 1; }
+.garland { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 30px; display: flex; justify-content: center; pointer-events: none; z-index: 3; overflow: hidden; }
+.garland .seg { width: 44px; height: 30px; position: relative; flex: none; }
+.garland .seg svg { position: absolute; inset: 0; }
+.garland .bulb { position: absolute; left: 18px; top: 12px; width: 8px; height: 13px; border-radius: 50% 50% 45% 45%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: twinkle 2.4s ease-in-out infinite alternate; animation-delay: var(--d); }
+.garland .bulb::before { content: ""; position: absolute; top: -3px; left: 2px; width: 4px; height: 4px; border-radius: 1px; background: #5b6b66; }
+@keyframes twinkle { 0% { opacity: .4; box-shadow: 0 0 2px 0 var(--c); } 100% { opacity: 1; box-shadow: 0 0 12px 3px var(--c); } }
+.xmas .app { padding-top: calc(max(14px, env(safe-area-inset-top)) + 22px); }
+@media (min-width: 900px) { .xmas .app { padding-top: 44px; } }
+.wreath { display: inline-block; vertical-align: -11px; margin: 0 4px 0 2px; }
+.wreath .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.3s ease-in-out infinite alternate; }
+.wreath .flame:nth-of-type(2n) { animation-duration: 1.05s; animation-delay: -.4s; }
+@keyframes flicker { 0% { transform: scale(.82, .9) rotate(-4deg); opacity: .85; } 50% { transform: scale(1, 1.08) rotate(2deg); opacity: 1; } 100% { transform: scale(.9, 1) rotate(5deg); opacity: .9; } }
+.xmas .card.hero { padding-top: 30px; }
+.xmas .card.hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18' preserveAspectRatio='none'%3E%3Cpath d='M0 0H120V6Q113 13 106 7Q98 2 90 8Q84 15 78 8Q70 2 60 7Q52 12 45 6Q36 1 28 8Q22 14 15 7Q8 2 0 6Z' fill='%23ffffff'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 16px; filter: drop-shadow(0 1.5px 0 rgb(120 150 175 / 0.35)); pointer-events: none; z-index: 1; }
+.xmas .fab::before, .xmas .btn.read-top::before { content: ""; position: absolute; left: -9px; top: -17px; width: 36px; height: 31px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M6 26 C10 12 20 4 30 6 C35 7 37 13 36 20 L33 26 Z' fill='%23d6342f'/%3E%3Cpath d='M30 6 C34 7 36 12 35 18' fill='none' stroke='%23a8221f' stroke-width='2'/%3E%3Crect x='3' y='24' width='33' height='8' rx='4' fill='%23ffffff'/%3E%3Ccircle cx='35' cy='20' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat center / contain; transform: rotate(-18deg); pointer-events: none; }
+.xmas .btn.read-top { position: relative; }
+.xmas .tab[aria-selected="true"]::after { content: "★"; position: absolute; top: -3px; left: 50%; transform: translateX(-50%); font-size: 10px; line-height: 1; color: var(--gold); animation: star 1.8s ease-in-out infinite alternate; }
+.xmas .toptabs .tab[aria-selected="true"]::after { top: -5px; }
+@keyframes star { from { opacity: .45; transform: translateX(-50%) scale(.8); } to { opacity: 1; transform: translateX(-50%) scale(1.15); } }
 /* Mehrere Zähler */
 .hh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; padding: 10px 4px 0; }
 .hh-head h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
@@ -484,9 +510,11 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M16 4v3M14.5 5.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2.5l4.5 5.5h-2.6l3.9 4.8h-2.6L19 18H5l3.8-5.2H6.2L10.1 8H7.5L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 18v3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6.5L20.5 12 14 14l-2 7-2-7-6.5-2L10 9.5 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </svg>
 
+<canvas id="snow" aria-hidden="true" hidden></canvas>
 <div class="app">
   <header class="appbar">
     <div class="hello">
@@ -572,6 +600,11 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
   <div class="full-foot" id="mtFoot"></div>
 </dialog>
 
+<dialog class="sheet" id="billDlg" aria-labelledby="billTitle">
+  <div class="grab"></div>
+  <form id="billForm" novalidate style="display:grid;gap:14px"></form>
+</dialog>
+
 <dialog class="sheet" id="newsDlg" aria-labelledby="newsTitle">
   <div class="grab"></div>
   <div style="display:grid;gap:18px" id="newsBody"></div>
@@ -582,9 +615,14 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
 
 <script>
 'use strict';
-const VERSION = '1.1';
+const VERSION = '1.2';
 // Neuigkeiten, die nach einem Update einmalig angezeigt werden (neueste zuerst)
 const CHANGELOG = [
+  { v: '1.2', datum: '2026-12-01', items: [
+    ['tree', 'strom', 'Frohe Weihnachten', 'Im Dezember schneit es im Zählerbuch: Lichterkette, Adventskranz und ein Countdown bis Heiligabend. Im Januar ist alles wieder wie gewohnt. Unter „Mehr“ lässt es sich abschalten.'],
+    ['receipt', 'strom', 'Jahresrechnung eintragen', 'Ist die Rechnung da, trag Ergebnis, abgerechneten Verbrauch und Kosten ein. Das Zählerbuch vergleicht sie mit seiner Berechnung und zeigt Abweichungen.'],
+    ['check', 'strom', 'Aufgeräumte Übersicht', 'Mit eingetragener Rechnung verschwindet der Hinweis „Rechnung sollte bald kommen“. Verlauf und Anbieter-Historie zeigen dann das echte Ergebnis.'],
+  ] },
   { v: '1.1', datum: '2026-11-03', items: [
     ['house', 'strom', 'Mehrere Haushalte und Zähler', 'Zum Beispiel Eltern und Oma im selben Haus. Jeder Zähler hat eigene Verträge und Auswertungen, die Übersicht zeigt alles auf einen Blick.'],
     ['flame', 'gas', 'Gas', 'Gaszähler in m³ ablesen, das Zählerbuch rechnet mit deinem Umrechnungsfaktor in kWh und Kosten um.'],
@@ -659,6 +697,15 @@ function cleanReadings(list, zweitarif) {
     .map(r => zweitarif ? { datum: r.datum, stand: r.stand, standNT: r.standNT } : { datum: r.datum, stand: r.stand })
     .sort((a, b) => a.datum < b.datum ? -1 : 1);
 }
+// Eingetragene Jahresrechnungen, eine pro Abrechnungsjahr (Schlüssel: Beginn des Abrechnungsjahres)
+function cleanBills(list) {
+  const seen = new Set(), num = v => typeof v === 'number' && isFinite(v) ? v : null;
+  return (Array.isArray(list) ? list : [])
+    .filter(r => r && isDate(r.S) && num(r.betrag) != null && !seen.has(r.S) && seen.add(r.S))
+    .map(r => ({ id: isId(r.id) ? r.id : uid(), S: r.S, cid: isId(r.cid) ? r.cid : null, datum: isDate(r.datum) ? r.datum : null, betrag: r.betrag,
+      kosten: okNum(r.kosten) ? r.kosten : null, kwh: okNum(r.kwh) ? r.kwh : null, notiz: str(r.notiz, 500) }));
+}
+const billFor = (z, S) => (z.rechnungen || []).find(r => r.S === S) || null;
 function cleanZaehler(z, hhIds) {
   const art = ARTEN[z.art] ? z.art : 'strom';
   const zweitarif = art !== 'gas' && !!z.zweitarif;
@@ -674,7 +721,7 @@ function cleanZaehler(z, hhIds) {
     faktor: art === 'gas' ? (okNum(z.faktor) && z.faktor > 0 && z.faktor < 20 ? z.faktor : 10.5) : 1,
     zaehlernr: str(z.zaehlernr, 40),
     ziel: okNum(z.ziel) && z.ziel > 0 ? z.ziel : null,
-    vertraege, readings: cleanReadings(z.readings, zweitarif),
+    vertraege, readings: cleanReadings(z.readings, zweitarif), rechnungen: cleanBills(z.rechnungen),
   };
 }
 function cleanHaushalt(h) {
@@ -904,6 +951,7 @@ function checklistFor(M, c) {
   const items = CHECKS.filter(x => !x.bonus || c.bonus[x.bonus].betrag > 0).map(x => {
     let done = !!c.checks[x.k], auto = false;
     if (x.k === 'ablesung' && !done) { const hit = M.R.find(r => Math.abs(r.d - c.d) <= 3); if (hit) { done = true; auto = true; } }
+    if (x.k === 'schluss' && !done) { const i = M.C.findIndex(k => k.id === c.id), before = M.C[i - 1]; if (before && (M.z.rechnungen || []).some(r => r.cid === before.id)) { done = true; auto = true; } }
     if (x.bonus && !done && c.bonus[x.bonus].erhalten) done = true;
     return { ...x, done, auto };
   });
@@ -1047,12 +1095,76 @@ function render() {
   countUp();
 }
 function renderHeader() {
-  const s = app.state, h = new Date().getHours();
-  const greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
+  const s = app.state, t = new Date(), h = t.getHours(), d = t.getDate();
+  let greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
+  const xm = xmasOn();
+  if (xm && d >= 24 && d <= 26) greet = 'Frohe Weihnachten';
+  else if (xm && d === 31) greet = 'Guten Rutsch';
   $('hello').textContent = s.profil.name ? `${greet}, ${s.profil.name}` : greet;
-  const t = new Date();
-  $('helloSub').textContent = `${WTAG[t.getDay()]}, ${t.getDate()}. ${MONL[t.getMonth()]}`;
+  const date = `${WTAG[t.getDay()]}, ${d}. ${MONL[t.getMonth()]}`;
+  if (!xm) { $('helloSub').textContent = date; return; }
+  const n = adventCount(t), left = 24 - d;
+  const extra = left > 1 ? `noch ${left} Tage bis Heiligabend` : left === 1 ? 'morgen ist Heiligabend' : left === 0 ? 'heute ist Heiligabend' : d <= 26 ? 'schöne Feiertage' : 'bald ist Silvester';
+  $('helloSub').innerHTML = `${esc(date)} · ${wreathSvg(n)}${n ? `${n}. Advent · ` : ''}${extra}`;
 }
+// ---------- Weihnachten (nur im Dezember) ----------
+const isXmasSeason = () => new Date().getMonth() === 11;
+const xmasOn = () => isXmasSeason() && store.prefs().xmas !== false;
+// Anzahl der Adventssonntage bis heute; der 4. Advent ist der Sonntag vor dem 25.12.
+function adventCount(now) {
+  const y = now.getFullYear(), xmas = new Date(y, 11, 25), fourth = new Date(y, 11, 25 - (xmas.getDay() || 7));
+  let n = 0;
+  for (let k = 3; k >= 0; k--) { const a = new Date(fourth); a.setDate(fourth.getDate() - 7 * k); if (now >= a) n++; }
+  return n;
+}
+function wreathSvg(lit) {
+  const xs = [14, 26, 38, 50];
+  const candles = xs.map((x, i) => `<rect x="${x - 3}" y="${12 + (i % 2) * 2}" width="6" height="${16 - (i % 2) * 2}" rx="1.5" fill="#c8312b"/>` + (i < lit ? `<path class="flame" d="M${x} ${3 + (i % 2) * 2} C${x + 3} ${7 + (i % 2) * 2} ${x + 2.5} ${10.5 + (i % 2) * 2} ${x} ${11 + (i % 2) * 2} C${x - 2.5} ${10.5 + (i % 2) * 2} ${x - 3} ${7 + (i % 2) * 2} ${x} ${3 + (i % 2) * 2}Z" fill="#f6b73c"/>` : '')).join('');
+  return `<svg class="wreath" width="48" height="30" viewBox="0 0 64 40" role="img" aria-label="Adventskranz mit ${lit} brennenden Kerzen">${candles}<ellipse cx="32" cy="31" rx="29" ry="7" fill="#2e7d4f"/><ellipse cx="32" cy="29.5" rx="22" ry="4" fill="#3f9a63"/><circle cx="10" cy="31" r="2.2" fill="#d6342f"/><circle cx="24" cy="35" r="2.2" fill="#d6342f"/><circle cx="41" cy="35" r="2.2" fill="#d6342f"/><circle cx="55" cy="31" r="2.2" fill="#d6342f"/></svg>`;
+}
+function buildGarland() {
+  let g = $('garland');
+  if (!g) { g = document.createElement('div'); g.id = 'garland'; g.className = 'garland'; g.setAttribute('aria-hidden', 'true'); document.querySelector('.app').prepend(g); }
+  const n = Math.ceil(window.innerWidth / 44) + 1, cols = ['#e23b3b', '#f4c430', '#2fa86b', '#3a8dde'];
+  g.innerHTML = Array.from({ length: n }, (_, i) => `<div class="seg"><svg viewBox="0 0 44 30" width="44" height="30"><path d="M0 3 Q22 18 44 3" fill="none" stroke="#5b6b66" stroke-width="1.4"/></svg><i class="bulb" style="--c:${cols[i % 4]};--d:${-((i * 0.7) % 2.4).toFixed(2)}s"></i></div>`).join('');
+}
+const snow = { raf: 0, flakes: [], ctx: null, w: 0, h: 0 };
+function sizeSnow() {
+  const c = $('snow'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  snow.w = window.innerWidth; snow.h = window.innerHeight;
+  c.width = snow.w * dpr; c.height = snow.h * dpr; snow.ctx = c.getContext('2d'); snow.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const want = Math.min(110, Math.round(snow.w * snow.h / 13000));
+  while (snow.flakes.length < want) snow.flakes.push({ x: Math.random() * snow.w, y: Math.random() * snow.h, r: 1 + Math.random() * 2.4, v: 0.25 + Math.random() * 0.75, p: Math.random() * 6.28 });
+  snow.flakes.length = want;
+}
+function startSnow() {
+  if (snow.raf || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('snow'); c.hidden = false; sizeSnow();
+  const color = () => getComputedStyle(document.documentElement).getPropertyValue('--snow').trim() || 'rgba(255,255,255,.7)';
+  let col = color(), tick = 0;
+  const step = () => {
+    snow.raf = requestAnimationFrame(step);
+    if (document.hidden) return;
+    if (++tick % 120 === 0) col = color();
+    const ctx = snow.ctx; ctx.clearRect(0, 0, snow.w, snow.h); ctx.fillStyle = col; ctx.beginPath();
+    for (const f of snow.flakes) {
+      f.y += f.v; f.p += 0.012; f.x += Math.sin(f.p) * 0.35;
+      if (f.y > snow.h + 4) { f.y = -4; f.x = Math.random() * snow.w; }
+      if (f.x > snow.w + 4) f.x = -4; else if (f.x < -4) f.x = snow.w + 4;
+      ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+    }
+    ctx.fill();
+  };
+  step();
+}
+function stopSnow() { cancelAnimationFrame(snow.raf); snow.raf = 0; const c = $('snow'); if (c) { c.hidden = true; c.getContext('2d').clearRect(0, 0, c.width, c.height); } }
+function applySeason() {
+  const on = xmasOn();
+  document.documentElement.classList.toggle('xmas', on);
+  if (on) { buildGarland(); startSnow(); } else { stopSnow(); $('garland')?.remove(); }
+}
+let seasonRz;
+window.addEventListener('resize', () => { clearTimeout(seasonRz); seasonRz = setTimeout(() => { if (!xmasOn()) return; buildGarland(); if (snow.raf) sizeSnow(); }, 200); });
 function countUp() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('[data-count]').forEach(el => {
@@ -1101,7 +1213,7 @@ function meterCard(P) {
   foot.push(`Abschlag ${fmtEur(M.tarifAt(dn(today)).abschlag, 0)}`);
   const dl = kuendigenBis(cur);
   if (dl && !upcomingContract(M)) { const n = daysBetween(today, dl); if (n >= 0 && n <= 60) foot.push(`<span class="warn">Kündigen bis ${fmtDs(dl)}</span>`); }
-  if (prev && prev.complete && daysBetween(ds(prev.e), today) <= 150 && c.knownDays < 90) foot.push(`${periodLabel(prev)}: ${signEur(prev.diff)} (Rechnung kommt)`);
+  if (prev && prev.complete && daysBetween(ds(prev.e), today) <= 150 && c.knownDays < 90) { const b = billFor(z, prev.S); foot.push(b ? `${periodLabel(prev)}: ${signEur(b.betrag)} laut Rechnung` : `${periodLabel(prev)}: ${signEur(prev.diff)} (Rechnung kommt)`); }
   return `<button type="button" class="card hov meter-card" data-open-z="${z.id}" aria-label="${esc(z.name)} öffnen">
     <div class="meter-top">${mic(z)}<div class="t"><b>${esc(z.name)}</b><span>${esc(contractName(cur, z))}${z.zweitarif ? ' · HT/NT' : ''}</span></div><div class="meter-amt">${amt}</div></div>
     ${spark}<div class="meter-foot">${foot.map(f => `<span>${f}</span>`).join('')}</div></button>`;
@@ -1127,7 +1239,7 @@ function renderHome() {
   if (multi()) out.push(`<div class="detail-head"><button class="btn sm" type="button" data-act="overview">${icon('back', 16)}Alle Zähler</button>${mic(z, 'sm')}<div class="t"><b>${esc(z.name)}</b><span>${esc(hhOf(z).name)}${z.zweitarif ? ' · Zweitarif' : ''}</span></div></div>`);
   out.push(noticesHtml(M));
   const today = todayStr();
-  const showBill = prev && prev.complete && daysBetween(ds(prev.e), today) <= 150 && c.knownDays < 90;
+  const showBill = prev && prev.complete && daysBetween(ds(prev.e), today) <= 150 && c.knownDays < 90 && !billFor(z, prev.S);
   if (showBill) out.push(`<div class="cols wide"><div class="stack">${billHero(prev)}</div><div class="stack">${forecastCard(c, M, true)}</div></div>`);
   else out.push(forecastCard(c, M, false));
   if (!c.noForecast) {
@@ -1179,8 +1291,23 @@ function billHero(p) {
       <div><span class="k">Kosten</span><span class="v">${fmtEur(p.cost, 0)}</span></div>
       <div><span class="k">Abschläge${p.bonusInBill ? ' + Bonus' : ''}</span><span class="v">${fmtEur(p.abschlaege + p.bonusInBill, 0)}</span></div>
     </div>
-    <p class="small muted">Komplett gemessen, ${fmtN(p.cost / p.kwh * 100, 1)} ct pro kWh inklusive Grundpreis. Kommt die Rechnung mit einem anderen Betrag, lohnt ein genauer Blick.</p>
+    <p class="small muted">Komplett gemessen, ${fmtN(p.cost / p.kwh * 100, 1)} ct pro kWh inklusive Grundpreis. Ist die Rechnung da, trag sie ein. Das Zählerbuch zeigt dir dann, ob alles stimmt.</p>
+    <button class="btn primary" type="button" data-act="bill" data-s="${p.S}" style="justify-self:start">${icon('receipt', 18)}Rechnung ist da: eintragen</button>
   </div>`;
+}
+// Vergleich: eingetragene Rechnung gegen die Berechnung des Zählerbuchs
+function billCompare(c, b) {
+  const d = b.betrag - c.diff, tol = Math.max(15, c.cost * 0.03), ok = Math.abs(d) <= tol;
+  const kwhD = b.kwh != null ? b.kwh - c.kwh : null, kwhOk = kwhD == null || Math.abs(kwhD) <= Math.max(30, c.kwh * 0.03);
+  let text;
+  if (ok && kwhOk) text = 'Rechnung und Zählerbuch passen zusammen.';
+  else if (!kwhOk) text = `Der abgerechnete Verbrauch weicht um ${fmtKwh(Math.abs(kwhD))} ab. Prüf, ob der Anbieter deine Zählerstände verwendet oder geschätzt hat.`;
+  else text = `Die Rechnung weicht um ${fmtEur(Math.abs(d), 0)} von der Berechnung ab. Häufige Gründe: geschätzte Zählerstände, Preisänderungen, die hier fehlen, oder ein Bonus, der (noch) nicht verrechnet ist.`;
+  return `<div class="breakdown">
+      <div><span class="k">Laut Rechnung</span><span class="v ${b.betrag >= 0 ? 'pos' : 'neg'}">${signEur(b.betrag)}</span><span class="k">${b.betrag >= 0 ? 'Guthaben' : 'Nachzahlung'}${b.datum ? ' · ' + fmtDs(b.datum) : ''}</span></div>
+      <div><span class="k">Zählerbuch</span><span class="v">${signEur(c.diff)}</span><span class="k">${ok ? 'passt' : 'Abweichung ' + signEur(d)}</span></div>
+      <div><span class="k">Verbrauch</span><span class="v">${fmtKwh(b.kwh ?? c.kwh)}</span><span class="k">${b.kwh == null ? 'laut Zählerbuch' : kwhOk ? 'wie gemessen' : 'gemessen ' + fmtKwh(c.kwh)}</span></div></div>
+    <p class="small" style="color:var(--${ok && kwhOk ? 'good' : 'warn'})">${text}</p>`;
 }
 function bandHtml(c) {
   const ext = Math.max(Math.abs(c.lo), Math.abs(c.hi), 20) * 1.25, x = v => 50 + v / ext * 50;
@@ -1302,12 +1429,15 @@ function renderVerlauf() {
   const ivBy = new Map(M.iv.map(x => [x.to.datum, x]));
   const seg = `<div class="seg" role="group" aria-label="Abrechnungsjahr">${app.periods.map(p => `<button type="button" data-period="${p.S}" aria-pressed="${p.S === app.period}">${periodLabel(p)}</button>`).join('')}</div>`;
   let summary = '';
-  if (!c.noForecast) {
+  const bill = billFor(z, c.S), ended = dn(todayStr()) >= c.e;
+  if (bill && !c.noForecast) summary = billCompare(c, bill) + `<div class="btns"><button class="btn sm" type="button" data-act="bill" data-s="${c.S}">${icon('edit', 16)}Rechnung ändern</button></div>`;
+  else if (!c.noForecast) {
     const pos = c.diff >= 0;
     summary = `<div class="breakdown">
       <div><span class="k">Verbrauch</span><span class="v">${fmtKwh(c.kwh)}</span><span class="k">${z.zweitarif ? `davon NT ${fmtKwh(c.kwhNT)}` : c.complete ? 'gemessen' : fmtKwh(c.kwhKnown) + ' gemessen'}</span></div>
       <div><span class="k">Kosten${c.bonus ? ' nach Bonus' : ''}</span><span class="v">${fmtEur(c.netCost, 0)}</span><span class="k">${fmtN(c.netCost / c.kwh * 100, 1)} ct/kWh effektiv</span></div>
       <div><span class="k">${c.complete ? 'Ergebnis' : 'Prognose'}</span><span class="v ${pos ? 'pos' : 'neg'}">${c.complete ? '' : '≈ '}${signEur(c.diff)}</span><span class="k">${fmtEur(c.abschlaege, 0)} Abschläge</span></div></div>`;
+    if (ended) summary += `<div class="btns"><button class="btn soft sm" type="button" data-act="bill" data-s="${c.S}">${icon('receipt', 16)}Jahresrechnung eintragen</button></div>`;
   }
   document.querySelector('[data-panel="verlauf"]').innerHTML = `${meterBar()}
     <div class="card">
@@ -1395,14 +1525,15 @@ function checklistCard(c, M) {
   return `<div class="card"><div class="ck-head"><div class="who">${ring}<div><h2>Wechsel-Checkliste</h2><span class="small muted">${next ? 'Offen: ' + esc(next.t) : 'Alles erledigt'}</span></div></div>
       <button class="btn sm" type="button" data-act="ck-toggle" data-id="${c.id}" aria-expanded="${open}">${open ? 'Einklappen' : 'Anzeigen'}</button></div>
     ${open ? `<div class="checklist">${cl.items.map(i => `<button type="button" class="ck" role="checkbox" aria-checked="${i.done}" data-act="check" data-id="${c.id}" data-k="${i.k}" ${i.auto ? 'disabled style="cursor:default"' : ''}>
-      <span class="box">${icon('check', 16)}</span><span class="t"><b>${esc(i.t)}</b><span>${i.auto ? 'Automatisch erkannt' : c.checks[i.k] ? 'Erledigt am ' + fmtD(c.checks[i.k]) : i.bonus && c.bonus[i.bonus].erhalten ? 'Erhalten am ' + fmtD(c.bonus[i.bonus].erhalten) : esc(i.h)}</span></span></button>`).join('')}</div>` : ''}</div>`;
+      <span class="box">${icon('check', 16)}</span><span class="t"><b>${esc(i.t)}</b><span>${i.auto ? (i.k === 'schluss' ? 'Rechnung ist eingetragen' : 'Automatisch erkannt') : c.checks[i.k] ? 'Erledigt am ' + fmtD(c.checks[i.k]) : i.bonus && c.bonus[i.bonus].erhalten ? 'Erhalten am ' + fmtD(c.bonus[i.bonus].erhalten) : esc(i.h)}</span></span></button>`).join('')}</div>` : ''}</div>`;
 }
 function historyHtml(M) {
   const z = app.Z;
   const rows = M.C.slice().reverse().map(c => {
     const pers = app.calcs.filter(p => p.cid === c.id && !p.noForecast);
-    const kwh = pers.reduce((a, p) => a + p.kwh, 0), net = pers.reduce((a, p) => a + p.netCost, 0), diff = pers.reduce((a, p) => a + p.diff, 0);
-    return { c, pers, kwh, net, diff, eff: kwh ? net / kwh * 100 : null, allDone: pers.length && pers.every(p => p.complete) };
+    const bills = pers.map(p => billFor(z, p.S));
+    const kwh = pers.reduce((a, p) => a + p.kwh, 0), net = pers.reduce((a, p) => a + p.netCost, 0), diff = pers.reduce((a, p, i) => a + (bills[i] ? bills[i].betrag : p.diff), 0);
+    return { c, pers, kwh, net, diff, eff: kwh ? net / kwh * 100 : null, allDone: pers.length && pers.every((p, i) => p.complete || bills[i]), billed: pers.length && bills.every(Boolean) };
   });
   const effs = rows.filter(r => r.eff != null), maxEff = Math.max(...effs.map(r => r.eff), 1), today = dn(todayStr());
   return `<h2 class="section-title">Anbieter-Historie</h2><p class="section-sub">Alle Verträge dieses Zählers und was sie dich wirklich gekostet haben.</p>
@@ -1410,7 +1541,7 @@ function historyHtml(M) {
     <div class="card"><div class="timeline">${rows.map(r => {
       const c = r.c, future = c.d > today;
       return `<div class="tl">${avatar(c)}<div class="body">
-        <div class="row1"><b>${esc(contractName(c, z))}</b>${future ? '<span class="pill accent">kommt</span>' : r.pers.length ? `<span class="pill ${r.diff >= 0 ? 'good' : 'bad'}">${r.allDone ? '' : '≈ '}${signEur(r.diff)}</span>` : ''}</div>
+        <div class="row1"><b>${esc(contractName(c, z))}</b>${future ? '<span class="pill accent">kommt</span>' : r.pers.length ? `<span class="pill ${r.diff >= 0 ? 'good' : 'bad'}">${r.allDone ? '' : '≈ '}${signEur(r.diff)}${r.billed ? ' · Rechnung' : ''}</span>` : ''}</div>
         <span class="meta">${esc(c.tarif ? c.tarif + ' · ' : '')}${fmtDs(c.beginn)} – ${c.ende ? fmtDs(c.ende) : 'offen'}</span>
         <div class="stats">${r.eff != null ? `<span>${fmtN(r.eff, 1)} ct/kWh effektiv</span><span>${fmtKwh(r.kwh)}</span><span>${fmtEur(r.net, 0)}${bonusTotal(c) ? ' nach Bonus' : ''}</span>` : `<span>${fmtN(c.preise[0].arbeitspreis, 2)} ct/kWh</span>`}${bonusTotal(c) ? `<span>${icon('gift', 12)} ${fmtEur(bonusTotal(c), 0)} Bonus</span>` : ''}</div>
         <button class="link-btn" type="button" data-act="edit-contract" data-id="${c.id}" style="justify-self:start">Vertragsakte ${icon('arrow', 14)}</button>
@@ -1512,6 +1643,7 @@ function renderSettings() {
     <div class="card"><div class="card-head"><h2>Darstellung &amp; Hilfe</h2></div>
       <div class="field"><span class="lbl" id="lbTheme">Erscheinungsbild</span><div class="seg" role="group" aria-labelledby="lbTheme">
         <button type="button" data-theme-set="system" aria-pressed="${theme === 'system'}">Automatisch</button><button type="button" data-theme-set="light" aria-pressed="${theme === 'light'}">Hell</button><button type="button" data-theme-set="dark" aria-pressed="${theme === 'dark'}">Dunkel</button></div></div>
+      ${isXmasSeason() ? `<div class="field"><span class="lbl" id="lbXmas">Weihnachts-Design</span><div class="seg" role="group" aria-labelledby="lbXmas"><button type="button" data-xmas-set="on" aria-pressed="${xmasOn()}">An</button><button type="button" data-xmas-set="off" aria-pressed="${!xmasOn()}">Aus</button></div><span class="help">Schnee, Lichterkette und Adventskranz. Nur im Dezember, im Januar ist alles wieder wie gewohnt.</span></div>` : ''}
       <div class="btns"><button class="btn soft" type="button" data-act="help">${icon('help', 18)}Anleitung ansehen</button><button class="btn" type="button" data-act="news">${icon('spark', 18)}Was ist neu</button></div>
       <span class="version">Zählerbuch Version ${VERSION}</span></div>
     ${app.demo ? '' : `<div class="card"><div class="card-head"><h2>Alles löschen</h2></div><p class="small muted">Löscht alle Haushalte, Zähler, Ablesungen und Verträge von diesem Gerät. Sicherungsdateien bleiben erhalten.</p>
@@ -2076,10 +2208,56 @@ function icsKuendigung(c) {
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Vertrag kündigen', 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT']);
 }
 
+// ================= Jahresrechnung eintragen =================
+const billEd = { S: null, art: 'guthaben', confirmDel: false };
+function openBill(S) {
+  if (app.demo) { toast('In den Beispieldaten nicht änderbar.'); return; }
+  const b = billFor(app.Z, S), c = app.calcs.find(x => x.S === S);
+  billEd.S = S; billEd.confirmDel = false; billEd.art = b ? (b.betrag >= 0 ? 'guthaben' : 'nachzahlung') : (c.diff >= 0 ? 'guthaben' : 'nachzahlung');
+  renderBill();
+  $('billDlg').showModal();
+  setTimeout(() => $('bl-betrag')?.focus(), 60);
+}
+function renderBill() {
+  const z = app.Z, S = billEd.S, b = billFor(z, S), c = app.calcs.find(x => x.S === S), val = v => v == null ? '' : fmtN(v, v % 1 ? 2 : 0);
+  $('billForm').innerHTML = `<div class="card-head"><h2 id="billTitle" style="font-size:1.35rem">Jahresrechnung ${periodLabel(c)}</h2><button class="icon-btn" type="button" data-act="close-bill" aria-label="Schließen">${icon('close', 20)}</button></div>
+    <p class="small muted">${esc(contractName(c.contract, z))} · ${fmtD(c.S)} – ${fmtD(ds(c.e - 1))}${multi() ? ' · ' + esc(zLabel(z)) : ''}</p>
+    <div class="field"><span class="lbl" id="blArt">Ergebnis der Rechnung</span><div class="seg" role="group" aria-labelledby="blArt">
+      <button type="button" data-bl-art="guthaben" aria-pressed="${billEd.art === 'guthaben'}">Guthaben</button><button type="button" data-bl-art="nachzahlung" aria-pressed="${billEd.art === 'nachzahlung'}">Nachzahlung</button></div></div>
+    <div class="field"><label for="bl-betrag">Betrag</label><div class="unit"><input id="bl-betrag" class="input big" type="text" inputmode="decimal" placeholder="0,00" value="${b ? val(Math.abs(b.betrag)) : ''}"><span>€</span></div>
+      <span class="help">Das Zählerbuch hatte ${signEur(c.diff)} berechnet.</span></div>
+    <div class="grid2 wrap">
+      <div class="field"><label for="bl-kwh">Abgerechneter Verbrauch <span class="muted">(optional)</span></label><div class="unit"><input id="bl-kwh" class="input" type="text" inputmode="decimal" placeholder="${fmtN(c.kwh)}" value="${b ? val(b.kwh) : ''}"><span>kWh</span></div></div>
+      <div class="field"><label for="bl-kosten">Gesamtkosten <span class="muted">(optional)</span></label><div class="unit"><input id="bl-kosten" class="input" type="text" inputmode="decimal" placeholder="${fmtN(c.cost, 0)}" value="${b ? val(b.kosten) : ''}"><span>€</span></div></div>
+    </div>
+    <div class="field"><label for="bl-datum">Rechnungsdatum <span class="muted">(optional)</span></label><input id="bl-datum" class="input" type="date" value="${b?.datum || todayStr()}" max="${todayStr()}"></div>
+    <div class="field"><label for="bl-notiz">Notiz <span class="muted">(optional)</span></label><input id="bl-notiz" class="input" type="text" maxlength="500" placeholder="z. B. Neukundenbonus verrechnet, Erstattung kommt per Überweisung" value="${esc(b?.notiz || '')}"></div>
+    <p id="blMsg" class="msg" hidden></p>
+    ${b ? (billEd.confirmDel ? `<div class="confirm"><span>Eingetragene Rechnung löschen?</span><span class="btns"><button class="btn danger sm" type="button" data-act="bill-del-yes">Löschen</button><button class="btn sm" type="button" data-act="bill-del-no">Behalten</button></span></div>` : `<button class="btn danger sm" type="button" data-act="bill-del" style="justify-self:start">Rechnung löschen</button>`) : ''}
+    <button class="btn primary block" type="submit">${b ? 'Änderung speichern' : 'Rechnung speichern'}</button>`;
+}
+$('billForm').addEventListener('click', ev => {
+  const t = ev.target.closest('[data-bl-art]');
+  if (t) { billEd.art = t.dataset.blArt; $('billForm').querySelectorAll('[data-bl-art]').forEach(x => x.setAttribute('aria-pressed', String(x === t))); }
+});
+$('billForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.trim(), msg = $('blMsg');
+  const betrag = parseNum(v('bl-betrag')), kwh = v('bl-kwh') ? parseNum(v('bl-kwh')) : null, kosten = v('bl-kosten') ? parseNum(v('bl-kosten')) : null;
+  if (!(betrag >= 0)) return showMsg(msg, 'Bitte den Betrag aus der Rechnung eintragen, z. B. 62,40.', 'err');
+  if (kwh != null && !(kwh >= 0)) return showMsg(msg, 'Bitte den Verbrauch als Zahl in kWh eintragen oder leer lassen.', 'err');
+  if (kosten != null && !(kosten >= 0)) return showMsg(msg, 'Bitte die Gesamtkosten als Zahl eintragen oder leer lassen.', 'err');
+  const z = app.Z, c = app.calcs.find(x => x.S === billEd.S), old = billFor(z, billEd.S);
+  const rec = { id: old?.id || uid(), S: billEd.S, cid: c.cid, datum: isDate(v('bl-datum')) ? v('bl-datum') : null, betrag: billEd.art === 'nachzahlung' ? -betrag : betrag, kosten, kwh, notiz: v('bl-notiz') };
+  $('billDlg').close();
+  setZ(z.id, x => ({ rechnungen: cleanBills((x.rechnungen || []).filter(r => r.S !== rec.S).concat(rec)) }), old ? 'Rechnung geändert' : 'Rechnung gespeichert');
+});
+
 // ================= Neuigkeiten =================
 function openNews(all) {
   const seen = store.prefs().seenVersion;
-  const list = all ? CHANGELOG : CHANGELOG.filter(x => !seen || x.v > seen);
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1]; };
+  const list = all ? CHANGELOG : CHANGELOG.filter(x => !seen || newer(x.v, seen) > 0);
   $('newsBody').innerHTML = `<div class="card-head"><h2 id="newsTitle" style="font-size:1.4rem">${all ? 'Was ist neu' : 'Neu im Zählerbuch'}</h2><span class="pill accent">Version ${VERSION}</span></div>
     ${list.map(rel => `<div class="news-list">${rel.items.map(([ic, art, t, d]) => `<div class="news-item"><span class="mic ${art} sm" aria-hidden="true">${icon(ic, 17)}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('')}</div>`).join('')}
     <button class="btn primary block" type="button" data-act="close-news">Alles klar</button>`;
@@ -2280,7 +2458,7 @@ $('guide').addEventListener('cancel', ev => { if (guide.mode === 'setup' && !app
 
 // ================= Ereignisse =================
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-tab], [data-goto], [data-period], [data-act], [data-int], [data-theme-set], [data-zid], [data-open-z]');
+  const t = ev.target.closest('[data-tab], [data-goto], [data-period], [data-act], [data-int], [data-theme-set], [data-xmas-set], [data-zid], [data-open-z]');
   if (!t || ((t.closest('#guide') || t.closest('#contractDlg') || t.closest('#meterDlg')) && !t.dataset.act)) return;
   if (t.dataset.openZ) { app.zid = t.dataset.openZ; app.detail = true; app.period = null; app.tab = 'home'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (t.dataset.zid) { app.zid = t.dataset.zid; app.period = null; app.confirmDel = null; render(); return; }
@@ -2293,6 +2471,7 @@ document.addEventListener('click', ev => {
   const s = app.state, z = app.Z;
   if (t.dataset.int) { if (app.demo) { toast('In den Beispieldaten nicht änderbar.'); return; } commit({ ...s, erinnerung: { intervall: t.dataset.int } }); return; }
   if (t.dataset.themeSet) { store.setPref('theme', t.dataset.themeSet); applyTheme(); render(); return; }
+  if (t.dataset.xmasSet) { store.setPref('xmas', t.dataset.xmasSet === 'on'); applySeason(); render(); return; }
   const act = t.dataset.act;
   if (act === 'read') openEntry(multi() && !(app.tab === 'home' && app.detail) ? null : [z.id]);
   else if (act === 'read-one') openEntry([z.id]);
@@ -2302,6 +2481,11 @@ document.addEventListener('click', ev => {
   else if (act === 'close-meter') $('meterDlg').close();
   else if (act === 'close-news') $('newsDlg').close();
   else if (act === 'news') openNews(true);
+  else if (act === 'bill') openBill(t.dataset.s);
+  else if (act === 'close-bill') $('billDlg').close();
+  else if (act === 'bill-del') { billEd.confirmDel = true; renderBill(); }
+  else if (act === 'bill-del-no') { billEd.confirmDel = false; renderBill(); }
+  else if (act === 'bill-del-yes') { const S = billEd.S; $('billDlg').close(); setZ(z.id, x => ({ rechnungen: (x.rechnungen || []).filter(r => r.S !== S) }), 'Rechnung gelöscht'); }
   else if (act === 'help') openGuide('help', 0);
   else if (act === 'close-guide') { if (guide.mode === 'setup' && !app.demo && !store.load()) { app.demo = true; app.state = sampleState(); app.period = null; store.setPref('seenVersion', VERSION); render(); } $('guide').close(); }
   else if (act === 'setup') openGuide('setup', 1);
@@ -2359,6 +2543,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ap
 // ================= Start =================
 (function boot() {
   applyTheme();
+  applySeason();
   const saved = store.load();
   if (saved) { app.state = saved; app.demo = false; store.save(saved); }
   else { app.state = sampleState(); app.demo = true; }

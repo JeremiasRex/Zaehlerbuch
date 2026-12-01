@@ -2,7 +2,7 @@
 
 Eine kleine Web-App zum Ablesen von Strom-, Heizstrom- und Gaszählern, auch für mehrere Haushalte. Sie braucht kein Konto, keinen Server und kein Claude. Alle Daten bleiben auf dem Gerät der jeweiligen Person.
 
-Aktuelle Version: **1.1**
+Aktuelle Version: **1.2**
 
 ## Inhalt dieses Ordners
 
@@ -31,6 +31,7 @@ Bei jedem Update mit neuen Funktionen in `index.html` die Konstante `VERSION` er
 
 - **Jede Person hat ihre eigenen Daten.** Auch wenn alle denselben Link nutzen, sieht niemand die Daten der anderen.
 - **Mehrere Zähler:** Unter *Mehr → Haushalte & Zähler* lassen sich Strom, Heizstrom (auch mit zwei Zählwerken HT/NT) und Gas anlegen, gruppiert nach Haushalten.
+- **Jahresrechnung:** Im Verlauf (oder direkt auf der Übersicht) lässt sich die echte Rechnung eintragen. Das Zählerbuch vergleicht sie mit seiner Berechnung.
 - **Gas:** Abgelesen wird in m³, gerechnet in kWh. Der Umrechnungsfaktor (Brennwert × Zustandszahl) steht auf der Gasrechnung.
 - **Sicherung:** In der App unter *Mehr → Sicherung speichern*. Mit dieser Datei zieht man auf ein neues Gerät um.
 - **iPhone:** Die App **vor** dem Eintragen über *Teilen → Zum Home-Bildschirm* installieren. Die installierte App hat einen eigenen Speicher, getrennt von Safari.
