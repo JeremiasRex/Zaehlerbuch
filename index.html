@@ -347,7 +347,22 @@ button.card:active { transform: scale(.985); }
 .hero-amt .per { font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--fg2); margin-left: 2px; }
 .hero-amt.sm { font-size: 30px; }
 .hero-sub { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
-.bil-row.ab .cur { font-size: 14px; color: var(--fg2); text-align: right; white-space: nowrap; }
+.bil-row.ab, .bil-head { grid-template-columns: minmax(0, 1fr) 76px 76px; }
+.bil-row.ab .cur { color: var(--fg2); text-align: right; white-space: nowrap; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.bil-row.ab .v { min-width: 0; }
+.bil-head { display: grid; gap: 12px; padding: 0 0 2px; font-size: 12px; font-weight: 600; color: var(--fg2); text-transform: uppercase; letter-spacing: .04em; }
+.bil-head span { text-align: right; }
+.bil-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--fg2); }
+.bil-foot b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 17px; }
+.abtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-top: 4px; }
+.abtiles > div { background: var(--fill); border-radius: 14px; padding: 10px 11px; display: grid; gap: 2px; min-width: 0; align-content: start; }
+.abtiles .k { font-size: 13px; line-height: 1.25; color: var(--fg2); }
+.abtiles .v { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; white-space: nowrap; }
+.abtiles .pos { background: var(--good-soft); } .abtiles .pos .k, .abtiles .pos .v { color: var(--good); }
+.abtiles .neg { background: var(--bad-soft); } .abtiles .neg .k, .abtiles .neg .v { color: var(--bad); }
+.mcard .abm .hero-row { gap: 6px 12px; }
+.mcard .abm .pill { font-size: 12px; padding: 3px 9px; }
+@container (min-width: 560px) { .hero-grid.ab-grid { align-items: start; } .ab-grid .hero-sub { border-top: 0; padding-top: 0; border-left: 1px solid var(--line); padding-left: 32px; } }
 
 /* Bilanz aller Zähler */
 .bil { display: grid; gap: 4px; }
@@ -1667,10 +1682,10 @@ const amtHtml = (c, key) => { const pos = c.diff >= 0; return `${c.complete ? ''
 // Nötiger Abschlag im Vergleich zum aktuellen. Ist das Abrechnungsjahr fast vorbei, gilt der Wert fürs nächste Jahr.
 function abInfo(c, M) {
   if (c.noForecast) return null;
-  const cur = M.tarifAt(dn(todayStr())).abschlag, next = c.needAb == null, v = next ? c.nextAb : c.needAb, d = v - cur, ok = d <= 0;
+  const cur = M.tarifAt(dn(todayStr())).abschlag, next = c.needAb == null, v = next ? c.nextAb : c.needAb, d = v - cur, ok = d <= 2, near = Math.abs(d) <= 2;
   return { v, cur, next, d, ok, label: next ? 'Abschlag fürs nächste Jahr' : 'Nötiger Abschlag',
-    status: d === 0 ? 'passt genau' : ok ? `${fmtEur(-d, 0)} mehr als nötig` : `${fmtEur(d, 0)} zu wenig`,
-    pill: ok ? 'Reicht' : `${fmtEur(d, 0)} zu wenig` };
+    status: near ? 'passt' : ok ? `${fmtEur(-d, 0)} mehr als nötig` : `${fmtEur(d, 0)} zu wenig`,
+    pill: near ? 'Passt' : ok ? 'Reicht' : `${fmtEur(d, 0)} zu wenig` };
 }
 // Monatsbalken: dunkler Teil gemessen, heller Teil geschätzt
 function monthBars(c, mini) {
@@ -1691,18 +1706,18 @@ function renderOverview() {
   const fc = items.filter(x => !x.c.noForecast);
   const sum = fc.reduce((a, x) => a + x.c.diff, 0), allDone = fc.length > 0 && fc.every(x => x.c.complete);
   const abs = new Map(fc.map(x => [x.z.id, abInfo(x.c, x.P.M)]));
-  const need = fc.reduce((a, x) => a + abs.get(x.z.id).v, 0), paysNow = fc.reduce((a, x) => a + abs.get(x.z.id).cur, 0), dAll = need - paysNow, okAll = dAll <= 0;
+  const need = fc.reduce((a, x) => a + abs.get(x.z.id).v, 0), low = fc.filter(x => !abs.get(x.z.id).ok);
   const rows = items.map(({ z }) => { const ab = abs.get(z.id); return `<button class="bil-row ab c-${z.art}" type="button" data-open-z="${z.id}" aria-label="${esc(zLabel(z))} öffnen">
       <span class="who"><span class="ico sm">${icon(ARTEN[z.art].icon, 15)}</span><span><b>${esc(z.name)}</b>${s.haushalte.length > 1 ? `<small>${esc(hhOf(z).name)}</small>` : ''}</span></span>
-      <span class="cur">${ab ? `du zahlst ${fmtEur(ab.cur, 0)}` : ''}</span>
+      <span class="cur">${ab ? fmtEur(ab.cur, 0) : ''}</span>
       <span class="v ${!ab ? 'muted' : ab.ok ? 'pos' : 'neg'}">${ab ? fmtEur(ab.v, 0) : '–'}</span></button>`; }).join('');
   const pos = sum >= 0;
-  out.push(`<div class="card hero s8 ${fc.length ? (okAll ? 'good' : 'bad') : ''}">
-    ${hdr('c-geld', 'euro', 'Abschläge aller Zähler', 'ab jetzt pro Monat')}
-    ${fc.length ? `<div class="hero-row"><div class="hero-amt"><span data-count="${need}" data-key="ovab" data-suffix=" €">${fmtEur(need, 0)}</span><small class="per">im Monat</small></div><span class="pill ${okAll ? 'good' : 'bad'}"><span class="dot"></span>${okAll ? 'Reicht' : fmtEur(dAll, 0) + ' zu wenig'}</span></div>
-    <p class="hero-text">So viel brauchst du ab jetzt monatlich, damit deine Abrechnungsjahre aufgehen. Du zahlst <b>${fmtEur(paysNow, 0)}</b>${dAll < 0 ? `, also ${fmtEur(-dAll, 0)} mehr als nötig` : ''}.</p>` : '<p class="hero-text">Ab der zweiten Ablesung je Zähler rechnet das Zählerbuch aus, welcher Abschlag nötig ist.</p>'}
-    <div class="bil">${rows}</div>
-    ${fc.length ? `<p class="cap">Am Jahresende: <b class="${pos ? 'pos' : 'neg'}">${allDone ? '' : '≈ '}${signEur(sum)}</b> ${pos ? 'Guthaben' : 'Nachzahlung'} insgesamt. Antippen öffnet die Details.</p>` : ''}</div>`);
+  const pillT = !low.length ? 'Reicht bei allen' : low.length === 1 ? `${esc(low[0].z.name)} zu niedrig` : `${low.length} Zähler zu niedrig`;
+  out.push(`<div class="card hero s8 ${fc.length ? (low.length ? 'bad' : 'good') : ''}">
+    ${hdr('c-geld', 'euro', 'Nötige Abschläge', 'ab jetzt')}
+    ${fc.length ? `<div class="hero-row"><div class="hero-amt"><span data-count="${need}" data-key="ovab" data-suffix=" €">${fmtEur(need, 0)}</span><small class="per">im Monat</small></div><span class="pill ${low.length ? 'bad' : 'good'}"><span class="dot"></span>${pillT}</span></div>` : '<p class="hero-text">Ab der zweiten Ablesung je Zähler rechnet das Zählerbuch aus, welcher Abschlag nötig ist.</p>'}
+    <div class="bil"><div class="bil-head" aria-hidden="true"><span></span><span>du zahlst</span><span>nötig</span></div>${rows}</div>
+    ${fc.length ? `<div class="bil-foot"><span>Am Jahresende</span><span><b class="${pos ? 'pos' : 'neg'}">${allDone ? '' : '≈ '}${signEur(sum)}</b> ${pos ? 'Guthaben' : 'Nachzahlung'}</span></div>` : ''}</div>`);
   out.push(`<div class="s4 stack">${todoGroup(multiTodos())}</div>`);
   for (const h of s.haushalte) {
     const zs = s.zaehler.filter(z => z.haushaltId === h.id);
@@ -1724,7 +1739,7 @@ function meterCard(P) {
   return `<button type="button" class="card hov mcard m4 c-${z.art}" data-open-z="${z.id}" aria-label="${esc(zLabel(z))} öffnen">
     ${hdr('', ARTEN[z.art].icon, esc(z.name), `<span>${esc(contractName(cur, z))}${z.zweitarif ? ' · HT/NT' : ''}</span>${CHEV}`)}
     ${c.noForecast ? '<div class="val muted">–</div><div class="cap">Noch keine Prognose, ab der zweiten Ablesung</div>'
-      : (ab => `<div class="abm"><div class="lab">${ab.label}</div><div class="val">${fmtN(ab.v)}<small>€ im Monat</small></div><div class="cap"><span class="${ab.ok ? 'pos' : 'neg'}">du zahlst ${fmtEur(ab.cur, 0)} · ${ab.status}</span></div><div class="cap sm"><span class="${pos ? 'pos' : 'neg'}">${c.complete ? '' : '≈ '}${signEur(c.diff)}</span> ${pos ? 'Guthaben' : 'Nachzahlung'}${c.complete ? '' : ' erwartet'} · Abrechnung ${periodLabel(c)}</div></div>${monthBars(c, true)}`)(abInfo(c, M))}
+      : (ab => `<div class="abm"><div class="lab">${ab.label}</div><div class="hero-row"><div class="val">${fmtN(ab.v)}<small>€ im Monat</small></div><span class="pill ${ab.ok ? 'good' : 'bad'}"><span class="dot"></span>${ab.pill}</span></div><div class="cap">Du zahlst ${fmtEur(ab.cur, 0)} · Jahresende <b class="${pos ? 'pos' : 'neg'}">${c.complete ? '' : '≈ '}${signEur(c.diff)}</b></div></div>${monthBars(c, true)}`)(abInfo(c, M))}
     <div class="mfoot">${foot.map(f => `<span>${f}</span>`).join('')}</div></button>`;
 }
 // „Als Nächstes“: Hinweise als Zeilen mit farbigem Symbol
@@ -1846,30 +1861,26 @@ function forecastCard(c, M, compact) {
   const label = c.complete ? (pos ? 'Guthaben' : 'Nachzahlung') : c.sicherheit === 'niedrig' ? 'Erste Einschätzung' : crosses ? 'Noch offen' : (pos ? 'Guthaben' : 'Nachzahlung') + (c.sicherheit === 'hoch' ? ' wahrscheinlich' : ' erwartet');
   const tone = c.complete || (!crosses && c.sicherheit !== 'niedrig') ? (pos ? 'good' : 'bad') : 'accent';
   const pct = c.knownDays / c.totalDays * 100;
-  const basis = c.how === 'vorjahr' ? 'deinem Verbrauch im Vorjahr' : c.how === 'mix' ? 'Vorjahr und Durchschnitt' : `deinem Durchschnitt von ${fmtN(M.avgRate, 1)} kWh pro Tag`;
-  let text;
-  if (c.complete) text = pos ? `Deine Abschläge waren höher als die Kosten. Du bekommst etwa <b>${fmtEur(c.diff, 0)}</b> zurück.` : `Deine Abschläge haben nicht gereicht. Rechne mit etwa <b>${fmtEur(-c.diff, 0)}</b> Nachzahlung.`;
-  else {
-    text = crosses ? `Noch offen: irgendwo zwischen <b>${fmtEur(-c.lo, 0)} Nachzahlung</b> und <b>${fmtEur(c.hi, 0)} Guthaben</b>.` : `Wahrscheinlich zwischen <b>${signEur(c.lo)}</b> und <b>${signEur(c.hi)}</b>.`;
-    if (c.knownDays === 0) text += ` Noch kein Tag gemessen, Grundlage ist ${basis}.`;
-  }
-  const amt = `<div class="hero-amt sm">${amtHtml(c, 'fc' + z.id + c.S)}</div>`;
-  const ab = abInfo(c, M);
-  const safe = !ab.next && c.needAbSafe > ab.v + 1 ? ` Mit <b>${fmtEur(c.needAbSafe, 0)}</b> bist du auch bei etwas höherem Verbrauch auf der sicheren Seite.` : '';
-  const abText = ab.next ? `Dein Abrechnungsjahr ist fast vorbei. Fürs nächste Jahr passen bei deinem Verbrauch etwa <b>${fmtEur(ab.v, 0)}</b> im Monat. Du zahlst ${fmtEur(ab.cur, 0)}.`
-    : `Damit dein Abrechnungsjahr aufgeht, brauchst du für ${c.abRest === 1 ? 'den letzten Monat' : `die restlichen ${c.abRest} Monate`} je <b>${fmtEur(ab.v, 0)}</b>. Du zahlst ${fmtEur(ab.cur, 0)}${ab.d < 0 ? `, also ${fmtEur(-ab.d, 0)} mehr als nötig` : ''}.${safe}${c.abRest <= 3 && Math.abs(c.nextAb - ab.v) > 5 ? ` Fürs nächste Abrechnungsjahr passen bei deinem Verbrauch etwa <b>${fmtEur(c.nextAb, 0)}</b>.` : ''}`;
-  const tcls = compact ? 'cap' : 'hero-text';
-  const abBlock = `<div class="ab-top"><span class="lab">${ab.label}${ab.next ? '' : ' ab jetzt'}</span><div class="hero-row"><div class="hero-amt${compact ? ' mid' : ''}"><span data-count="${ab.v}" data-key="ab${z.id}${c.S}" data-suffix=" €">${fmtEur(ab.v, 0)}</span><small class="per">im Monat</small></div><span class="pill ${ab.ok ? 'good' : 'bad'}"><span class="dot"></span>${ab.pill}</span></div><p class="${tcls}">${abText}</p></div>`;
-  const pill = `<span class="pill ${tone}"><span class="dot"></span>${label}</span>`;
-  const foot = c.complete ? '' : `<div class="hero-foot"><div class="prog"><i style="width:${pct}%"></i></div><span class="cap">${fmtN(pct)} % des Jahres gemessen${c.how ? `, der Rest geschätzt aus ${basis}` : ''}. Wird mit jeder Ablesung genauer.</span></div>`;
-  const sub = `<div class="hero-sub"><span class="lab">Am Jahresende</span><div class="hero-row">${amt}${pill}</div>${c.complete ? '' : bandHtml(c)}<p class="${tcls}">${text}</p></div>`;
-  if (compact) return `<div class="card hero ${tone === 'accent' ? '' : tone}">${hdr('c-geld', 'euro', `Neues Jahr ${periodLabel(c)}`)}${abBlock}${sub}${foot}</div>`;
-  return `<div class="card hero s8 ${tone === 'accent' ? '' : tone}">
+  const basis = c.how === 'vorjahr' ? 'dem Vorjahr' : c.how === 'mix' ? 'Vorjahr und Durchschnitt' : 'deinem Durchschnitt';
+  const ab = abInfo(c, M), big = compact ? ' mid' : '';
+  const tile = (k, v, cls = '') => `<div class="${cls}"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  const tiles = [tile('Du zahlst', fmtEur(ab.cur, 0), ab.ok ? 'pos' : 'neg')];
+  if (!ab.next && c.needAbSafe > ab.v + 1) tiles.push(tile('Mit Polster', fmtEur(c.needAbSafe, 0)));
+  if (!ab.next && c.abRest <= 3 && Math.abs(c.nextAb - ab.v) > 5) tiles.push(tile(`Ab ${MONL[+ds(c.e).slice(5, 7) - 1]}`, '≈ ' + fmtEur(c.nextAb, 0)));
+  const when = ab.next ? '' : ` · ${c.abRest === 1 ? 'letzter Monat' : `noch ${c.abRest} Monate`}`;
+  const abBlock = `<div class="ab-top"><span class="lab">${ab.label}${when}</span>
+      <div class="hero-row"><div class="hero-amt${big}"><span data-count="${ab.v}" data-key="ab${z.id}${c.S}" data-suffix=" €">${fmtEur(ab.v, 0)}</span><small class="per">im Monat</small></div><span class="pill ${ab.ok ? 'good' : 'bad'}"><span class="dot"></span>${ab.pill}</span></div>
+      <div class="abtiles">${tiles.join('')}</div></div>`;
+  const spanne = c.complete ? '' : bandHtml(c);
+  const sub = `<div class="hero-sub"><span class="lab">Am Jahresende</span><div class="hero-row"><div class="hero-amt sm">${amtHtml(c, 'fc' + z.id + c.S)}</div><span class="pill ${tone}"><span class="dot"></span>${label}</span></div>${spanne}</div>`;
+  const foot = c.complete ? '' : `<div class="hero-foot"><div class="prog"><i style="width:${pct}%"></i></div><span class="cap">${fmtN(pct)} % gemessen${c.how ? ` · Rest geschätzt aus ${basis}` : ''}</span></div>`;
+  const cls = tone === 'accent' ? '' : tone;
+  if (compact) return `<div class="card hero ${cls}">${hdr('c-geld', 'euro', `Neues Jahr ${periodLabel(c)}`)}${abBlock}${sub}${foot}</div>`;
+  return `<div class="card hero s8 ${cls}">
     ${hdr('c-geld', 'euro', `Abrechnung ${periodLabel(c)}`, range)}
-    <div class="hero-grid">
-      <div class="hero-main">${abBlock}${sub}</div>
-      <div class="hero-chart c-${z.art}"><div class="legend"><span><i class="sw"></i>gemessen</span><span><i class="sw est"></i>geschätzt</span><span class="tot num">${fmtKwh(c.kwh)}</span></div>${monthBars(c)}</div>
-    </div>${foot}
+    <div class="hero-grid ab-grid">${abBlock}${sub}</div>
+    <div class="hero-chart c-${z.art}"><div class="legend"><span><i class="sw"></i>gemessen</span><span><i class="sw est"></i>geschätzt</span><span class="tot num">${fmtKwh(c.kwh)}</span></div>${monthBars(c)}</div>
+    ${foot}
   </div>`;
 }
 function contractTile(M) {
