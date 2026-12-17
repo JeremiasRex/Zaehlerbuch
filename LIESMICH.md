@@ -2,7 +2,7 @@
 
 Eine kleine Web-App zum Ablesen von Strom-, Heizstrom- und Gaszählern, auch für mehrere Haushalte. Sie braucht kein Konto, keinen Server und kein Claude. Alle Daten bleiben auf dem Gerät der jeweiligen Person.
 
-Aktuelle Version: **2.0** (neues Design und Geräte-Sync)
+Aktuelle Version: **2.1** (nötiger Abschlag im Vordergrund)
 
 ## Inhalt dieses Ordners
 

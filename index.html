@@ -339,6 +339,16 @@ button.card:active { transform: scale(.985); }
 .sw.line { height: 3px; width: 14px; border-radius: 2px; }
 .sw.dash { height: 0; width: 14px; border-radius: 0; background: none; border-top: 2px dashed var(--fg2); }
 
+/* Nötiger Abschlag */
+.lab { font-size: 13px; font-weight: 600; color: var(--fg2); }
+.cap.sm { font-size: 13px; }
+.abm { display: grid; gap: 2px; }
+.ab-top { display: grid; gap: 8px; }
+.hero-amt .per { font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--fg2); margin-left: 2px; }
+.hero-amt.sm { font-size: 30px; }
+.hero-sub { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.bil-row.ab .cur { font-size: 14px; color: var(--fg2); text-align: right; white-space: nowrap; }
+
 /* Bilanz aller Zähler */
 .bil { display: grid; gap: 4px; }
 .bil-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; border: 0; background: none; padding: 8px 8px; margin: 0 -8px; border-radius: 12px; cursor: pointer; text-align: left; font: inherit; color: inherit; transition: background .15s; }
@@ -833,9 +843,14 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
 
 <script>
 'use strict';
-const VERSION = '2.0';
+const VERSION = '2.1';
 // Neuigkeiten, die nach einem Update einmalig angezeigt werden (neueste zuerst)
 const CHANGELOG = [
+  { v: '2.1', datum: '2026-12-17', items: [
+    ['euro', 'geld', 'Der Abschlag steht vorne', 'Groß oben siehst du jetzt, welcher Abschlag ab jetzt nötig ist, damit dein Abrechnungsjahr aufgeht. Eingerechnet sind dein Verbrauch, Arbeits- und Grundpreis, Preisänderungen, ein Bonus und was du schon gezahlt hast. Guthaben oder Nachzahlung stehen darunter.'],
+    ['target', 'geld', 'Mit Polster und Blick aufs nächste Jahr', 'Beim Zähler steht zusätzlich ein Betrag mit Polster für etwas höheren Verbrauch. Kurz vor Jahresende siehst du auch, was fürs nächste Abrechnungsjahr passt.'],
+    ['receipt', 'geld', 'Jahreskosten auf einen Blick', 'Unter „Highlights“ stehen jetzt die erwarteten Kosten fürs ganze Abrechnungsjahr.'],
+  ] },
   { v: '2.0', datum: '2026-12-03', intro: true, items: [
     ['spark', 'brand', 'Ganz neues Design', 'Klarer, ruhiger und mit mehr Platz für das Wichtige. Auf dem Handy wie eine richtige App, am Computer mit Seitenleiste und allen Zählern auf einen Blick. Hell und dunkel.'],
     ['sync', 'brand', 'Geräte synchronisieren', 'Auf Wunsch gleicht das Zählerbuch deine Daten zwischen Handy und Computer ab. Ohne Konto, Ende-zu-Ende-verschlüsselt. Unter „Mehr → Mehrere Geräte“.'],
@@ -1074,13 +1089,15 @@ function calcPeriod(M, per) {
     }
     cum.push({ d, cost: costEnergy + costGrund, known });
   }
-  let abschlaege = 0;
-  const abschlagSteps = [];
+  let abschlaege = 0, abPaid = 0, abRest = 0;
+  const abschlagSteps = [], tday = dn(todayStr());
   for (let m = 0; m < 12; m++) {
     const md = addMonths(S, m);
     if (md >= E) break;
-    abschlaege += M.tarifAt(dn(md)).abschlag;
+    const a = M.tarifAt(dn(md)).abschlag;
+    abschlaege += a;
     abschlagSteps.push({ d: dn(md), sum: abschlaege });
+    if (dn(md) < tday) abPaid += a; else abRest++;
   }
   // Bonus zählt im ersten Abrechnungsjahr eines Vertrags. Neukundenbonus wird mit der Rechnung verrechnet, Sofortbonus separat ausgezahlt.
   const firstYear = contract && contract.beginn === S;
@@ -1094,6 +1111,11 @@ function calcPeriod(M, per) {
     kwhKnown, kwhEst, kwh: kwhKnown + kwhEst, kwhNT, costEnergy, costGrund, cost, bonus, bonusInBill,
     netCost: cost - bonus, abschlaege, diff, unsicher: estCost, lo: diff - estCost, hi: diff + estCost,
     fitAbschlag: Math.ceil(Math.max(0, cost - bonusInBill) / Math.max(1, abschlagSteps.length)),
+    // Nötiger Abschlag ab jetzt: erwartete Kosten (Verbrauch, Arbeits- und Grundpreis, Preisänderungen, Bonus)
+    // minus schon gezahlte Abschläge, verteilt auf die restlichen Monate. Mit Polster: zusätzlich die Schätz-Unsicherheit.
+    needAb: abRest ? Math.max(0, Math.ceil((cost - bonusInBill - abPaid) / abRest)) : null,
+    needAbSafe: abRest ? Math.max(0, Math.ceil((cost + estCost - bonusInBill - abPaid) / abRest)) : null,
+    nextAb: Math.ceil(cost / Math.max(1, abschlagSteps.length)), abPaid, abRest,
     months: [...months.values()], cum, abschlagSteps,
     how: hows.has('vorjahr') && hows.has('schnitt') ? 'mix' : hows.has('vorjahr') ? 'vorjahr' : hows.has('schnitt') ? 'schnitt' : null,
     noForecast: missing || M.iv.length === 0,
@@ -1642,6 +1664,14 @@ function meterBar() {
 const secH = (title, goto, label = 'Alle anzeigen') => `<div class="sec"><h2>${title}</h2>${goto ? `<button class="sec-a" type="button" data-goto="${goto}">${label}</button>` : ''}</div>`;
 const hdr = (cls, ic, title, right = '') => `<div class="ch"><span class="t ${cls}"><span class="ico">${icon(ic)}</span><span class="clip">${title}</span></span>${right ? `<span class="r">${right}</span>` : ''}</div>`;
 const amtHtml = (c, key) => { const pos = c.diff >= 0; return `${c.complete ? '' : '<span class="approx">≈</span>'}<span data-count="${Math.round(Math.abs(c.diff))}" data-key="${key}" data-prefix="${pos ? '+' : '−'}" data-suffix=" €">${signEur(c.diff)}</span>`; };
+// Nötiger Abschlag im Vergleich zum aktuellen. Ist das Abrechnungsjahr fast vorbei, gilt der Wert fürs nächste Jahr.
+function abInfo(c, M) {
+  if (c.noForecast) return null;
+  const cur = M.tarifAt(dn(todayStr())).abschlag, next = c.needAb == null, v = next ? c.nextAb : c.needAb, d = v - cur, ok = d <= 0;
+  return { v, cur, next, d, ok, label: next ? 'Abschlag fürs nächste Jahr' : 'Nötiger Abschlag',
+    status: d === 0 ? 'passt genau' : ok ? `${fmtEur(-d, 0)} mehr als nötig` : `${fmtEur(d, 0)} zu wenig`,
+    pill: ok ? 'Reicht' : `${fmtEur(d, 0)} zu wenig` };
+}
 // Monatsbalken: dunkler Teil gemessen, heller Teil geschätzt
 function monthBars(c, mini) {
   const max = Math.max(...c.months.map(m => m.known + m.est), 1), now = todayStr().slice(0, 7);
@@ -1660,17 +1690,19 @@ function renderOverview() {
   const items = s.zaehler.map(z => { const P = app.preps.get(z.id); return { z, P, c: P.calcs[P.curIdx] }; });
   const fc = items.filter(x => !x.c.noForecast);
   const sum = fc.reduce((a, x) => a + x.c.diff, 0), allDone = fc.length > 0 && fc.every(x => x.c.complete);
-  const ext = Math.max(20, ...fc.map(x => Math.abs(x.c.diff))) * 1.08;
-  const rows = items.map(({ z, c }, i) => `<button class="bil-row c-${z.art}" type="button" data-open-z="${z.id}" aria-label="${esc(zLabel(z))} öffnen">
+  const abs = new Map(fc.map(x => [x.z.id, abInfo(x.c, x.P.M)]));
+  const need = fc.reduce((a, x) => a + abs.get(x.z.id).v, 0), paysNow = fc.reduce((a, x) => a + abs.get(x.z.id).cur, 0), dAll = need - paysNow, okAll = dAll <= 0;
+  const rows = items.map(({ z }) => { const ab = abs.get(z.id); return `<button class="bil-row ab c-${z.art}" type="button" data-open-z="${z.id}" aria-label="${esc(zLabel(z))} öffnen">
       <span class="who"><span class="ico sm">${icon(ARTEN[z.art].icon, 15)}</span><span><b>${esc(z.name)}</b>${s.haushalte.length > 1 ? `<small>${esc(hhOf(z).name)}</small>` : ''}</span></span>
-      <span class="bil-bar">${c.noForecast ? '' : `<i class="${c.diff >= 0 ? 'p' : 'n'}" style="width:${Math.max(1, Math.abs(c.diff) / ext * 50)}%;--i:${i}"></i>`}</span>
-      <span class="v ${c.noForecast ? 'muted' : c.diff >= 0 ? 'pos' : 'neg'}">${c.noForecast ? '–' : (c.complete ? '' : '≈ ') + signEur(c.diff)}</span></button>`).join('');
+      <span class="cur">${ab ? `du zahlst ${fmtEur(ab.cur, 0)}` : ''}</span>
+      <span class="v ${!ab ? 'muted' : ab.ok ? 'pos' : 'neg'}">${ab ? fmtEur(ab.v, 0) : '–'}</span></button>`; }).join('');
   const pos = sum >= 0;
-  out.push(`<div class="card hero s8 ${fc.length ? (pos ? 'good' : 'bad') : ''}">
-    ${hdr('c-geld', 'euro', 'Bilanz aller Zähler', 'laufende Abrechnungsjahre')}
-    ${fc.length ? `<div class="hero-row"><div class="hero-amt">${allDone ? '' : '<span class="approx">≈</span>'}<span data-count="${Math.round(Math.abs(sum))}" data-key="ovsum" data-prefix="${pos ? '+' : '−'}" data-suffix=" €">${signEur(sum)}</span></div><span class="pill ${pos ? 'good' : 'bad'}"><span class="dot"></span>${pos ? 'Guthaben' : 'Nachzahlung'} insgesamt</span></div>` : '<p class="hero-text">Ab der zweiten Ablesung je Zähler rechnet das Zählerbuch aus, ob insgesamt ein Guthaben oder eine Nachzahlung kommt.</p>'}
+  out.push(`<div class="card hero s8 ${fc.length ? (okAll ? 'good' : 'bad') : ''}">
+    ${hdr('c-geld', 'euro', 'Abschläge aller Zähler', 'ab jetzt pro Monat')}
+    ${fc.length ? `<div class="hero-row"><div class="hero-amt"><span data-count="${need}" data-key="ovab" data-suffix=" €">${fmtEur(need, 0)}</span><small class="per">im Monat</small></div><span class="pill ${okAll ? 'good' : 'bad'}"><span class="dot"></span>${okAll ? 'Reicht' : fmtEur(dAll, 0) + ' zu wenig'}</span></div>
+    <p class="hero-text">So viel brauchst du ab jetzt monatlich, damit deine Abrechnungsjahre aufgehen. Du zahlst <b>${fmtEur(paysNow, 0)}</b>${dAll < 0 ? `, also ${fmtEur(-dAll, 0)} mehr als nötig` : ''}.</p>` : '<p class="hero-text">Ab der zweiten Ablesung je Zähler rechnet das Zählerbuch aus, welcher Abschlag nötig ist.</p>'}
     <div class="bil">${rows}</div>
-    <p class="cap">Summe der Prognosen für die laufenden Abrechnungsjahre. Antippen öffnet die Details.</p></div>`);
+    ${fc.length ? `<p class="cap">Am Jahresende: <b class="${pos ? 'pos' : 'neg'}">${allDone ? '' : '≈ '}${signEur(sum)}</b> ${pos ? 'Guthaben' : 'Nachzahlung'} insgesamt. Antippen öffnet die Details.</p>` : ''}</div>`);
   out.push(`<div class="s4 stack">${todoGroup(multiTodos())}</div>`);
   for (const h of s.haushalte) {
     const zs = s.zaehler.filter(z => z.haushaltId === h.id);
@@ -1686,14 +1718,13 @@ function meterCard(P) {
   const z = P.z, c = P.calcs[P.curIdx], prev = P.calcs[P.curIdx - 1], M = P.M, cur = currentContract(M), today = todayStr(), pos = c.diff >= 0;
   const foot = [];
   if (!c.noForecast) foot.push(`${fmtN(c.kwh / c.totalDays, 1)} kWh/Tag`);
-  foot.push(`Abschlag ${fmtEur(M.tarifAt(dn(today)).abschlag, 0)}`);
   const dl = kuendigenBis(cur);
   if (dl && !upcomingContract(M)) { const n = daysBetween(today, dl); if (n >= 0 && n <= 60) foot.push(`<span class="warn">Kündigen bis ${fmtDs(dl)}</span>`); }
   if (prev && prev.complete && daysBetween(ds(prev.e), today) <= 150 && c.knownDays < 90) { const b = billFor(z, prev.S); foot.push(b ? `${periodLabel(prev)}: ${signEur(b.betrag)} laut Rechnung` : `${periodLabel(prev)}: ${signEur(prev.diff)}, Rechnung kommt`); }
   return `<button type="button" class="card hov mcard m4 c-${z.art}" data-open-z="${z.id}" aria-label="${esc(zLabel(z))} öffnen">
     ${hdr('', ARTEN[z.art].icon, esc(z.name), `<span>${esc(contractName(cur, z))}${z.zweitarif ? ' · HT/NT' : ''}</span>${CHEV}`)}
     ${c.noForecast ? '<div class="val muted">–</div><div class="cap">Noch keine Prognose, ab der zweiten Ablesung</div>'
-      : `<div><div class="val">${c.complete ? '' : '≈ '}${signEur(c.diff)}</div><div class="cap"><span class="${pos ? 'pos' : 'neg'}">${pos ? 'Guthaben' : 'Nachzahlung'}${c.complete ? '' : ' erwartet'}</span> · Abrechnung ${periodLabel(c)}</div></div>${monthBars(c, true)}`}
+      : (ab => `<div class="abm"><div class="lab">${ab.label}</div><div class="val">${fmtN(ab.v)}<small>€ im Monat</small></div><div class="cap"><span class="${ab.ok ? 'pos' : 'neg'}">du zahlst ${fmtEur(ab.cur, 0)} · ${ab.status}</span></div><div class="cap sm"><span class="${pos ? 'pos' : 'neg'}">${c.complete ? '' : '≈ '}${signEur(c.diff)}</span> ${pos ? 'Guthaben' : 'Nachzahlung'}${c.complete ? '' : ' erwartet'} · Abrechnung ${periodLabel(c)}</div></div>${monthBars(c, true)}`)(abInfo(c, M))}
     <div class="mfoot">${foot.map(f => `<span>${f}</span>`).join('')}</div></button>`;
 }
 // „Als Nächstes“: Hinweise als Zeilen mit farbigem Symbol
@@ -1756,16 +1787,15 @@ function renderHome() {
   document.querySelector('[data-panel="home"]').innerHTML = `<div class="dash">${out.join('')}</div>`;
 }
 function kpiTiles(c, prev, M, z) {
-  const today = todayStr(), perDay = c.kwh / c.totalDays, curAb = M.tarifAt(dn(today)).abschlag;
+  const perDay = c.kwh / c.totalDays;
   const pd = prev && !prev.noForecast ? prev.kwh / prev.totalDays : null;
   let trend = z.einheit === 'm3' ? `≈ ${fmtN(perDay / z.faktor, 2)} m³ pro Tag` : 'im Schnitt dieses Jahr';
   if (pd) { const d = Math.round((perDay / pd - 1) * 100); trend = d === 0 ? 'genau wie im Vorjahr' : `<span class="${d < 0 ? 'pos' : 'neg'}">${d < 0 ? '▼' : '▲'} ${Math.abs(d)} %</span> zum Vorjahr`; }
-  const ok = c.fitAbschlag <= curAb + 2;
   const tile = (cls, ic, t, v, cap) => `<div class="card kpi s3 ${cls}"><div class="ch"><span class="t"><span class="ico sm">${icon(ic, 15)}</span>${t}</span></div><div class="val">${v}</div><div class="cap">${cap}</div></div>`;
   return tile(`c-${z.art}`, ARTEN[z.art].icon, 'Verbrauch', `${fmtN(perDay, 1)}<small>kWh/Tag</small>`, trend)
     + tile('c-geld', 'euro', 'Kosten', `${fmtN(c.cost / c.totalDays, 2)}<small>€/Tag</small>`, `${fmtN(c.cost / c.kwh * 100, 1)} ct/kWh effektiv`)
     + tile(`c-${z.art}`, 'chart', 'Im Jahr', `${fmtN(c.kwh)}<small>kWh</small>`, c.complete ? 'im Abrechnungsjahr' : `erwartet bis ${fmtDs(ds(c.e - 1))}`)
-    + tile('c-vertrag', 'target', 'Abschlag', `${fmtN(c.fitAbschlag)}<small>€</small>`, `<span class="${ok ? 'pos' : 'neg'}">${ok ? 'passt' : 'zu niedrig'}</span> · jetzt ${fmtEur(curAb, 0)}`);
+    + tile('c-vertrag', 'receipt', 'Jahreskosten', `${fmtN(c.cost)}<small>€</small>`, c.complete ? 'im Abrechnungsjahr' : `erwartet${c.bonusInBill ? ', vor Bonus' : ''}`);
 }
 function billHero(p) {
   const pos = p.diff >= 0, c = p.contract, z = app.Z;
@@ -1815,7 +1845,6 @@ function forecastCard(c, M, compact) {
   const pos = c.diff >= 0, crosses = c.lo < 0 && c.hi > 0;
   const label = c.complete ? (pos ? 'Guthaben' : 'Nachzahlung') : c.sicherheit === 'niedrig' ? 'Erste Einschätzung' : crosses ? 'Noch offen' : (pos ? 'Guthaben' : 'Nachzahlung') + (c.sicherheit === 'hoch' ? ' wahrscheinlich' : ' erwartet');
   const tone = c.complete || (!crosses && c.sicherheit !== 'niedrig') ? (pos ? 'good' : 'bad') : 'accent';
-  const big = c.complete || c.sicherheit !== 'niedrig';
   const pct = c.knownDays / c.totalDays * 100;
   const basis = c.how === 'vorjahr' ? 'deinem Verbrauch im Vorjahr' : c.how === 'mix' ? 'Vorjahr und Durchschnitt' : `deinem Durchschnitt von ${fmtN(M.avgRate, 1)} kWh pro Tag`;
   let text;
@@ -1823,17 +1852,22 @@ function forecastCard(c, M, compact) {
   else {
     text = crosses ? `Noch offen: irgendwo zwischen <b>${fmtEur(-c.lo, 0)} Nachzahlung</b> und <b>${fmtEur(c.hi, 0)} Guthaben</b>.` : `Wahrscheinlich zwischen <b>${signEur(c.lo)}</b> und <b>${signEur(c.hi)}</b>.`;
     if (c.knownDays === 0) text += ` Noch kein Tag gemessen, Grundlage ist ${basis}.`;
-    const curAb = M.tarifAt(dn(todayStr())).abschlag;
-    if (c.fitAbschlag > curAb + 2 && !crosses) text += ` Mit etwa ${fmtN(c.fitAbschlag)} € Abschlag wärst du auf der sicheren Seite.`;
   }
-  const amt = `<div class="hero-amt ${compact || !big ? 'mid' : ''}">${amtHtml(c, 'fc' + z.id + c.S)}</div>`;
+  const amt = `<div class="hero-amt sm">${amtHtml(c, 'fc' + z.id + c.S)}</div>`;
+  const ab = abInfo(c, M);
+  const safe = !ab.next && c.needAbSafe > ab.v + 1 ? ` Mit <b>${fmtEur(c.needAbSafe, 0)}</b> bist du auch bei etwas höherem Verbrauch auf der sicheren Seite.` : '';
+  const abText = ab.next ? `Dein Abrechnungsjahr ist fast vorbei. Fürs nächste Jahr passen bei deinem Verbrauch etwa <b>${fmtEur(ab.v, 0)}</b> im Monat. Du zahlst ${fmtEur(ab.cur, 0)}.`
+    : `Damit dein Abrechnungsjahr aufgeht, brauchst du für ${c.abRest === 1 ? 'den letzten Monat' : `die restlichen ${c.abRest} Monate`} je <b>${fmtEur(ab.v, 0)}</b>. Du zahlst ${fmtEur(ab.cur, 0)}${ab.d < 0 ? `, also ${fmtEur(-ab.d, 0)} mehr als nötig` : ''}.${safe}${c.abRest <= 3 && Math.abs(c.nextAb - ab.v) > 5 ? ` Fürs nächste Abrechnungsjahr passen bei deinem Verbrauch etwa <b>${fmtEur(c.nextAb, 0)}</b>.` : ''}`;
+  const tcls = compact ? 'cap' : 'hero-text';
+  const abBlock = `<div class="ab-top"><span class="lab">${ab.label}${ab.next ? '' : ' ab jetzt'}</span><div class="hero-row"><div class="hero-amt${compact ? ' mid' : ''}"><span data-count="${ab.v}" data-key="ab${z.id}${c.S}" data-suffix=" €">${fmtEur(ab.v, 0)}</span><small class="per">im Monat</small></div><span class="pill ${ab.ok ? 'good' : 'bad'}"><span class="dot"></span>${ab.pill}</span></div><p class="${tcls}">${abText}</p></div>`;
   const pill = `<span class="pill ${tone}"><span class="dot"></span>${label}</span>`;
   const foot = c.complete ? '' : `<div class="hero-foot"><div class="prog"><i style="width:${pct}%"></i></div><span class="cap">${fmtN(pct)} % des Jahres gemessen${c.how ? `, der Rest geschätzt aus ${basis}` : ''}. Wird mit jeder Ablesung genauer.</span></div>`;
-  if (compact) return `<div class="card hero ${tone === 'accent' ? '' : tone}">${hdr('c-geld', 'euro', `Neues Jahr ${periodLabel(c)}`)}<div class="hero-row">${amt}${pill}</div>${c.complete ? '' : bandHtml(c)}<p class="cap">${text}</p>${foot}</div>`;
+  const sub = `<div class="hero-sub"><span class="lab">Am Jahresende</span><div class="hero-row">${amt}${pill}</div>${c.complete ? '' : bandHtml(c)}<p class="${tcls}">${text}</p></div>`;
+  if (compact) return `<div class="card hero ${tone === 'accent' ? '' : tone}">${hdr('c-geld', 'euro', `Neues Jahr ${periodLabel(c)}`)}${abBlock}${sub}${foot}</div>`;
   return `<div class="card hero s8 ${tone === 'accent' ? '' : tone}">
     ${hdr('c-geld', 'euro', `Abrechnung ${periodLabel(c)}`, range)}
     <div class="hero-grid">
-      <div class="hero-main"><div class="hero-row">${amt}${pill}</div>${c.complete ? '' : bandHtml(c)}<p class="hero-text">${text}</p></div>
+      <div class="hero-main">${abBlock}${sub}</div>
       <div class="hero-chart c-${z.art}"><div class="legend"><span><i class="sw"></i>gemessen</span><span><i class="sw est"></i>geschätzt</span><span class="tot num">${fmtKwh(c.kwh)}</span></div>${monthBars(c)}</div>
     </div>${foot}
   </div>`;
