@@ -1,6 +1,6 @@
 // Offline-Cache: App-Dateien werden beim ersten Besuch gespeichert.
-const CACHE = 'zaehlerbuch-v10';
-// Texterkennung (Ordner ocr/): wird erst beim ersten Scannen geladen und bleibt auch bei App-Updates im Speicher.
+const CACHE = 'zaehlerbuch-v11';
+// Texterkennung und PDF-Leser (Ordner ocr/): werden erst bei Bedarf geladen und bleiben auch bei App-Updates im Speicher.
 const OCR = 'zaehlerbuch-ocr-1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });

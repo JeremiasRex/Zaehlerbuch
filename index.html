@@ -635,6 +635,14 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
 .check .n { width: 30px; height: 30px; border-radius: 9px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font-weight: 700; flex: none; }
 .check div { display: grid; gap: 2px; }
 .check span { color: var(--fg2); }
+.imp-list { display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.imp-r { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 11px 14px; background: var(--card); cursor: pointer; font-size: 15px; }
+.imp-r + .imp-r { border-top: 1px solid var(--line); }
+.imp-r b { font-variant-numeric: tabular-nums; }
+.imp-r small { grid-column: 2 / -1; font-size: 13px; color: var(--fg2); }
+.imp-r input, .imp-sw input { width: 20px; height: 20px; accent-color: var(--brand); margin: 0; }
+.imp-sw { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; cursor: pointer; }
+.imp-steps { font-size: 13px; color: var(--fg2); }
 .price-row { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
 .price-row-head { display: flex; justify-content: space-between; align-items: center; }
 .multi-entry { display: grid; gap: 12px; }
@@ -746,6 +754,8 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
 .scan-empty p { margin: 0; max-width: 280px; font-size: 15px; line-height: 1.45; }
 #scanDlg[data-state="nocam"] .scan-empty { display: flex; }
 .scan-frame { position: absolute; left: 50%; top: 44%; width: min(86%, 540px); aspect-ratio: 3.6 / 1; transform: translate(-50%, -50%); border-radius: 14px; border: 3px solid #fff; box-shadow: 0 0 0 200vmax rgb(0 0 0 / .52); pointer-events: none; }
+.scan-frame { transition: border-color .2s; }
+.scan-frame.lock { border-color: #86e0ad; }
 .scan-frame p { position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 86vw; text-align: center; font-size: 14px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .6); }
 .scan-panel { display: grid; gap: 12px; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
 .scan-status { text-align: center; font-size: 14px; color: rgb(255 255 255 / .75); min-height: 1.3em; }
@@ -906,6 +916,16 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
   <div class="full-foot" id="ctFoot"></div>
 </dialog>
 
+<dialog class="full" id="impDlg" aria-labelledby="impTitle">
+  <div class="full-top">
+    <h2 id="impTitle">Rechnung einlesen</h2>
+    <button class="icon-btn" type="button" data-act="close-imp" aria-label="Schließen"><svg width="20" height="20"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="full-body" id="impBody"></div>
+  <div class="full-foot" id="impFoot"></div>
+  <input type="file" id="impFile" accept="application/pdf,.pdf,image/*" hidden>
+</dialog>
+
 <dialog class="full" id="guide" aria-labelledby="guideTitle">
   <div class="full-top">
     <div class="dots" id="guideDots"></div>
@@ -939,9 +959,14 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
 
 <script>
 'use strict';
-const VERSION = '2.2';
+const VERSION = '2.3';
 // Neuigkeiten, die nach einem Update einmalig angezeigt werden (neueste zuerst)
 const CHANGELOG = [
+  { v: '2.3', datum: '2026-12-17', items: [
+    ['receipt', 'geld', 'Rechnung einlesen', 'Wähl eine Jahres- oder Schlussrechnung als PDF oder einen Screenshot aus dem Kundenportal. Das Zählerbuch liest Zählerstände, Preise, Abschläge, Boni und das Ergebnis aus. Du prüfst alles und übernimmst es mit einem Tipp. Die Datei verlässt dein Handy nicht.'],
+    ['doc', 'strom', 'Frühere Verträge nachtragen', 'Unter „Verträge“ gibt es jetzt „Früheren Vertrag nachtragen“. Liegen Ablesungen vor deinem ersten Vertrag, weist das Zählerbuch darauf hin. Danach zählen sie in Verlauf, Kosten und „Jahre im Vergleich“ mit.'],
+    ['camera', 'strom', 'Scannt von selbst', 'Halte die Kamera auf die Ziffern. Sobald das Zählerbuch den Stand sicher erkennt, zeigt es ihn an, ohne dass du auslösen musst. Findet es nichts, schlägt es „Licht“ vor.'],
+  ] },
   { v: '2.2', datum: '2026-12-17', items: [
     ['camera', 'strom', 'Zähler scannen', 'Beim Ablesen gibt es jetzt den Knopf „Scannen“. Halte die Kamera auf die Ziffern, das Zählerbuch liest den Stand und prüft ihn mit deinem bisherigen Verbrauch. Ist es zu dunkel, hilft der Knopf „Licht“ oder ein Foto mit Blitz. Das Bild bleibt auf deinem Handy.'],
     ['euro', 'geld', 'Abschlag übersichtlicher', 'Der nötige Abschlag steht jetzt kompakt in Kacheln: was du zahlst, was nötig ist und was am Jahresende übrig bleibt.'],
@@ -1373,7 +1398,9 @@ let toastT;
 function toast(t) { const el = $('toast'); el.innerHTML = icon('check', 18) + `<span>${esc(t)}</span>`; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
 const daysBetween = (a, b) => dn(b) - dn(a);
 const relDays = n => n === 0 ? 'heute' : n === 1 ? 'morgen' : n === -1 ? 'gestern' : n > 0 ? `in ${n} Tagen` : `vor ${-n} Tagen`;
-const periodLabel = p => p.S.slice(2, 4) + '/' + ds(dn(p.E) - 1).slice(2, 4);
+const periodLabel = p => { const a = p.S.slice(0, 4), b = ds(dn(p.E) - 1).slice(0, 4); return a === b ? a : a.slice(2) + '/' + b.slice(2); };
+// Ablesungen, die vor dem ersten Vertrag liegen: zählen erst, wenn der frühere Vertrag eingetragen ist
+const preReadings = M => M.C.length && M.R.length && M.R[0].d < M.C[0].d ? M.R.filter(r => r.d < M.C[0].d) : [];
 const contractName = (c, z) => c.anbieter || `${z ? ARTEN[z.art].name : 'Strom'}vertrag ab ${fmtDs(c.beginn)}`;
 function initials(c) { const n = (c.anbieter || 'Vertrag').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return ((n[0] || 'V')[0] + (n[1] ? n[1][0] : (n[0][1] || ''))).toUpperCase(); }
 function hue(c) { let h = 0; for (const ch of (c.anbieter || c.beginn)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 1 + h % 6; }
@@ -1867,6 +1894,8 @@ function todos(M) {
     const cl = checklistFor(M, cur), since = daysBetween(cur.beginn, today);
     if (since >= 0 && since <= 150 && cl.done < cl.total) { const nx = cl.items.find(i => !i.done); list.push({ c: 'c-vertrag', ic: nx.bonus ? 'gift' : 'swap', t: nx.bonus ? `${esc(nx.t.replace(' erhalten', '').replace(' verrechnet', ''))} schon da?` : esc(nx.t), s: `Wechsel-Checkliste · ${cl.done} von ${cl.total} erledigt`, a: 'data-goto="vertraege"' }); }
   }
+  const pre = preReadings(M);
+  if (pre.length && !app.demo) list.push({ c: 'c-vertrag', ic: 'doc', t: `${pre.length} ${pre.length === 1 ? 'Ablesung' : 'Ablesungen'} vor deinem ersten Vertrag`, s: 'Früheren Vertrag nachtragen, dann zählen sie überall mit', a: 'data-act="old-contract"' });
   if (!cur.anbieter || !cur.ende) list.push({ c: 'c-vertrag', ic: 'edit', t: 'Vertragsakte vervollständigen', s: 'Anbieter, Laufzeit und Kündigungsfrist eintragen', a: `data-act="edit-contract" data-id="${cur.id}"` });
   if (M.R.length && !app.demo) list.push(dueTodo(nextDue(app.state, M), false));
   if (!multi()) { const b = backupTodo(); if (b) list.push(b); }
@@ -2053,7 +2082,7 @@ function renderVerlauf() {
       <div><span class="k">Verbrauch</span><span class="v">${fmtKwh(c.kwh)}</span><span class="k">${z.zweitarif ? `davon NT ${fmtKwh(c.kwhNT)}` : c.complete ? 'gemessen' : fmtKwh(c.kwhKnown) + ' gemessen'}</span></div>
       <div><span class="k">Kosten${c.bonus ? ' nach Bonus' : ''}</span><span class="v">${fmtEur(c.netCost, 0)}</span><span class="k">${fmtN(c.netCost / c.kwh * 100, 1)} ct/kWh effektiv</span></div>
       <div><span class="k">${c.complete ? 'Ergebnis' : 'Prognose'}</span><span class="v ${pos ? 'pos' : 'neg'}">${c.complete ? '' : '≈ '}${signEur(c.diff)}</span><span class="k">${fmtEur(c.abschlaege, 0)} Abschläge</span></div></div>`;
-    if (ended) summary += `<div class="btns"><button class="btn soft sm" type="button" data-act="bill" data-s="${c.S}">${icon('receipt', 16)}Jahresrechnung eintragen</button></div>`;
+    if (ended) summary += `<div class="btns"><button class="btn soft sm" type="button" data-act="bill" data-s="${c.S}">${icon('receipt', 16)}Jahresrechnung eintragen</button><button class="btn sm" type="button" data-act="bill-import">Aus PDF oder Foto</button></div>`;
   }
   document.querySelector('[data-panel="verlauf"]').innerHTML = `${meterBar()}${subSeg()}
     <div class="card c-geld">
@@ -2071,6 +2100,7 @@ function renderVerlauf() {
         <div class="legend"><span><i class="sw line" style="background:var(--brand)"></i>Kosten, aufsummiert</span><span><i class="sw line" style="background:var(--vertrag)"></i>gezahlte Abschläge</span></div></div>
     </div>
     <div class="sec"><h2>Alle Ablesungen</h2><span class="cap">${M.R.length} ${M.R.length === 1 ? 'Eintrag' : 'Einträge'}</span></div>
+    ${preReadings(M).length && !app.demo ? preNotice(preReadings(M)) : ''}
     ${M.R.length ? `<div class="group">${M.R.slice().reverse().map(r => readingRow(r, ivBy.get(r.datum), true)).join('')}</div>` : '<div class="card"><div class="empty">Noch keine Ablesung.</div></div>'}`;
   monthChart($('monthChart'), c, prev);
   cumChart($('cumChart'), c, M);
@@ -2145,8 +2175,12 @@ function checklistCard(c, M) {
     ${open ? `<div class="checklist">${cl.items.map(i => `<button type="button" class="ck" role="checkbox" aria-checked="${i.done}" data-act="check" data-id="${c.id}" data-k="${i.k}" ${i.auto ? 'disabled style="cursor:default"' : ''}>
       <span class="box">${icon('check', 14)}</span><span class="t"><b>${esc(i.t)}</b><span>${i.auto ? (i.k === 'schluss' ? 'Rechnung ist eingetragen' : 'Automatisch erkannt') : c.checks[i.k] ? 'Erledigt am ' + fmtD(c.checks[i.k]) : i.bonus && c.bonus[i.bonus].erhalten ? 'Erhalten am ' + fmtD(c.bonus[i.bonus].erhalten) : esc(i.h)}</span></span></button>`).join('')}</div>` : ''}</div>`;
 }
+function preNotice(pre) {
+  return `<button class="notice warn" type="button" data-act="old-contract" style="border:0;text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%;margin-bottom:12px"><span class="ico">${icon('doc')}</span><span class="txt"><b>${pre.length} ${pre.length === 1 ? 'Ablesung liegt' : 'Ablesungen liegen'} vor deinem ersten Vertrag</b><span>Ab ${fmtD(pre[0].datum)}. Trag den früheren Vertrag nach, dann zählen sie in Verlauf, Kosten und Vergleichen mit.</span></span></button>`;
+}
 function historyHtml(M) {
   const z = app.Z;
+  const endOf = c => { const nx = M.C.find(x => x.d > c.d); return nx ? ds(nx.d - 1) : c.ende; }, pre = preReadings(M);
   const rows = M.C.slice().reverse().map(c => {
     const pers = app.calcs.filter(p => p.cid === c.id && !p.noForecast);
     const bills = pers.map(p => billFor(z, p.S));
@@ -2156,15 +2190,16 @@ function historyHtml(M) {
   const effs = rows.filter(r => r.eff != null), maxEff = Math.max(...effs.map(r => r.eff), 1), today = dn(todayStr());
   return `<div class="sec"><h2>Anbieter-Historie</h2></div><p class="gf" style="margin-top:-8px">Alle Verträge dieses Zählers und was sie dich wirklich gekostet haben.</p>
   <div class="cols wide">
-    <div class="card"><div class="timeline">${rows.map(r => {
+    <div class="card">${pre.length ? preNotice(pre) : ''}<div class="timeline">${rows.map(r => {
       const c = r.c, future = c.d > today;
       return `<div class="tl">${avatar(c)}<div class="body">
         <div class="row1"><b>${esc(contractName(c, z))}</b>${future ? '<span class="pill accent">kommt</span>' : r.pers.length ? `<span class="pill ${r.diff >= 0 ? 'good' : 'bad'}">${r.allDone ? '' : '≈ '}${signEur(r.diff)}${r.billed ? ' · Rechnung' : ''}</span>` : ''}</div>
-        <span class="meta">${esc(c.tarif ? c.tarif + ' · ' : '')}${fmtDs(c.beginn)} – ${c.ende ? fmtDs(c.ende) : 'offen'}</span>
+        <span class="meta">${esc(c.tarif ? c.tarif + ' · ' : '')}${fmtDs(c.beginn)} – ${endOf(c) ? fmtDs(endOf(c)) : 'offen'}</span>
         <div class="stats">${r.eff != null ? `<span>${fmtN(r.eff, 1)} ct/kWh effektiv</span><span>${fmtKwh(r.kwh)}</span><span>${fmtEur(r.net, 0)}${bonusTotal(c) ? ' nach Bonus' : ''}</span>` : `<span>${fmtN(c.preise[0].arbeitspreis, 2)} ct/kWh</span>`}${bonusTotal(c) ? `<span>${icon('gift', 13)} ${fmtEur(bonusTotal(c), 0)} Bonus</span>` : ''}</div>
         <button class="link-btn" type="button" data-act="edit-contract" data-id="${c.id}" style="justify-self:start">Vertragsakte ${icon('arrow', 14)}</button>
       </div></div>`;
-    }).join('')}</div></div>
+    }).join('')}</div>
+      <div class="btns"><button class="btn soft sm" type="button" data-act="old-contract">${icon('plus', 16)}Früheren Vertrag nachtragen</button><button class="btn sm" type="button" data-act="bill-import">${icon('receipt', 16)}Rechnung einlesen</button></div></div>
     <div class="card c-geld">${hdr('', 'euro', 'Echter Preis pro kWh')}
       <p class="cap">Alles eingerechnet: Arbeitspreis, Grundpreis und Bonus, geteilt durch deinen Verbrauch.</p>
       ${effs.length ? `<div style="display:grid;gap:12px">${effs.slice().reverse().map(r => `<div class="pricebar"><span class="lab">${esc(initials(r.c))} ${r.c.beginn.slice(2, 4)}</span><i style="width:${r.eff / maxEff * 100}%;background:var(--p${hue(r.c)})"></i><span class="val2">${fmtN(r.eff, 1)} ct</span></div>`).join('')}</div>` : '<div class="empty">Braucht mindestens zwei Ablesungen.</div>'}
@@ -2263,6 +2298,7 @@ function renderSettings() {
       ${row('c-brand', 'save', 'Sicherung speichern', ls ? `Zuletzt am ${fmtD(ls)}` : 'Noch keine Sicherung', 'data-act="backup"')}
       ${canShare ? row('c-brand', 'copy', 'Sicherung teilen …', 'In iCloud Drive, Mail oder Nachrichten', 'data-act="share"') : ''}
       ${row('c-gas', 'swap', 'Sicherung laden', 'Auch eine CSV-Tabelle mit Datum und Stand', 'data-act="import"')}
+      ${row('c-vertrag', 'receipt', 'Rechnung einlesen', 'PDF oder Foto: Zählerstände, Vertrag und Rechnung übernehmen', 'data-act="bill-import"')}
       ${row('c-grey', 'chart', 'Als Tabelle exportieren', 'CSV für Excel oder Numbers', 'data-act="csv"')}
     </div>
     <p class="gf">${syncOn() ? 'Deine Daten liegen auf diesem Gerät und verschlüsselt beim Sync.' : 'Deine Daten liegen nur auf diesem Gerät, in diesem Browser. Es gibt kein Konto.'} Eine CSV-Tabelle wird in den Zähler geladen, der gerade ausgewählt ist${multi() ? ` (${esc(zLabel(app.Z))})` : ''}.</p>
@@ -2414,12 +2450,18 @@ $('meterDlg').addEventListener('change', ev => { if (ev.target.id === 'mz-hh') {
 $('meterDlg').addEventListener('close', () => { if (me.mode === 'z' && me.isNew) app.state = { ...app.state, haushalte: app.state.haushalte.filter(h => app.state.zaehler.some(z => z.haushaltId === h.id)) }; });
 
 // ================= Vertrags-Editor =================
-const ed = { draft: null, isNew: false, zid: null };
-function openContract(id) {
+const ed = { draft: null, isNew: false, zid: null, old: false };
+function openContract(id, mode) {
   if (app.demo && id === undefined) { toast('Leg zuerst dein eigenes Zählerbuch an.'); openGuide('setup', 1); return; }
   const z = app.Z;
-  ed.zid = z.id;
+  ed.zid = z.id; ed.old = false;
   if (id) { ed.draft = JSON.parse(JSON.stringify(z.vertraege.find(c => c.id === id))); ed.isNew = false; }
+  else if (mode === 'old') {
+    // Früherer Vertrag: beginnt mit der ersten Ablesung vor dem ältesten Vertrag, sonst ein Jahr davor
+    const first = z.vertraege[0], pre = preReadings(app.M), beginn = pre.length ? pre[0].datum : addMonths(first.beginn, -12);
+    ed.draft = cleanContract({ beginn, zaehlernr: first.zaehlernr || z.zaehlernr, frist: { wert: null, einheit: 'wochen' }, preise: [{ ...first.preise[0], ab: beginn }] });
+    ed.draft.anbieter = ''; ed.isNew = true; ed.old = true;
+  }
   else {
     const last = z.vertraege[z.vertraege.length - 1];
     const beginn = last.ende ? ds(dn(last.ende) + 1) : addMonths(last.beginn, 12) > todayStr() ? addMonths(last.beginn, 12) : todayStr();
@@ -2432,8 +2474,9 @@ function openContract(id) {
 }
 function renderContractEditor() {
   const c = ed.draft, z = app.state.zaehler.find(x => x.id === ed.zid), two = z.zweitarif;
-  $('ctTitle').textContent = (ed.isNew ? 'Neuer Vertrag' : 'Vertragsakte') + (multi() ? ' · ' + zLabel(z) : '');
-  const priceRows = c.preise.map((p, i) => `<div class="price-row"><div class="price-row-head"><b>${i === 0 ? 'Preise ab Vertragsbeginn' : 'Preisänderung'}</b>${i > 0 ? `<button class="icon-btn danger" type="button" data-ce="del-price" data-i="${i}" aria-label="Preisänderung löschen">${icon('trash', 17)}</button>` : ''}</div>
+  $('ctTitle').textContent = (ed.old ? 'Früherer Vertrag' : ed.isNew ? 'Neuer Vertrag' : 'Vertragsakte') + (multi() ? ' · ' + zLabel(z) : '');
+  const nextC = z.vertraege.find(x => x.id !== c.id && x.beginn > c.beginn);
+  const priceRows = c.preise.map((p, i) => `<div class="price-row"><div class="price-row-head"><b>${i === 0 ? 'Preise ab Vertragsbeginn' : p.arbeitspreis === c.preise[i - 1].arbeitspreis && p.grundpreis === c.preise[i - 1].grundpreis && (p.arbeitspreisNT ?? null) === (c.preise[i - 1].arbeitspreisNT ?? null) ? 'Abschlagsänderung' : 'Preisänderung'}</b>${i > 0 ? `<button class="icon-btn danger" type="button" data-ce="del-price" data-i="${i}" aria-label="Preisänderung löschen">${icon('trash', 17)}</button>` : ''}</div>
     ${i > 0 ? `<div class="field"><label for="ce-ab-${i}">Gültig ab</label><input id="ce-ab-${i}" class="input" type="date" value="${p.ab}"></div>` : ''}
     <div class="grid3">
       <div class="field"><label for="ce-ap-${i}">Arbeitspreis${two ? ' HT' : ''}</label><div class="unit"><input id="ce-ap-${i}" class="input" type="text" inputmode="decimal" value="${fmtN(p.arbeitspreis, 2)}"><span>ct/kWh</span></div></div>
@@ -2442,13 +2485,15 @@ function renderContractEditor() {
       <div class="field"><label for="ce-as-${i}">Abschlag</label><div class="unit"><input id="ce-as-${i}" class="input" type="text" inputmode="decimal" value="${fmtN(p.abschlag, 2)}"><span>€/Monat</span></div></div>
     </div></div>`).join('');
   $('ctBody').innerHTML = `
+    ${ed.old ? `<div class="notice" style="--c:var(--vertrag)"><span class="ico">${icon('doc')}</span><span class="txt"><b>Alten Vertrag nachtragen</b><span>Für mehr Statistik: Verbrauch, Kosten und Vergleiche reichen dann weiter zurück. Am schnellsten mit der Jahres- oder Schlussrechnung.</span></span></div>
+    <button class="btn soft block" type="button" data-act="bill-import">${icon('receipt', 18)}Aus Rechnung auslesen (PDF oder Foto)</button>` : ''}
     <div class="form-section"><h3>Anbieter &amp; Tarif</h3>
       <div class="field"><label for="ce-anbieter">Anbieter</label><input id="ce-anbieter" class="input" type="text" maxlength="60" placeholder="z. B. Stadtwerke Musterstadt" value="${esc(c.anbieter)}"></div>
       <div class="field"><label for="ce-tarif">Tarifname <span class="muted">(optional)</span></label><input id="ce-tarif" class="input" type="text" maxlength="60" value="${esc(c.tarif)}"></div>
     </div>
     <div class="form-section"><h3>Laufzeit &amp; Kündigung</h3>
       <div class="grid2 wrap">
-        <div class="field"><label for="ce-beginn">Lieferbeginn</label><input id="ce-beginn" class="input" type="date" value="${c.beginn}"></div>
+        <div class="field"><label for="ce-beginn">Lieferbeginn</label><input id="ce-beginn" class="input" type="date" value="${c.beginn}">${ed.old || (nextC && c.beginn < todayStr()) ? `<span class="help">${nextC ? `Endet automatisch mit dem nächsten Vertrag am ${fmtDs(nextC.beginn)}.` : ''}</span>` : ''}</div>
         <div class="field"><label for="ce-ende">Erstlaufzeit bis</label><input id="ce-ende" class="input" type="date" value="${c.ende || ''}"><span class="help">Steht in der Vertragsbestätigung.</span></div>
       </div>
       <div class="grid2">
@@ -2760,6 +2805,413 @@ function updatePreview() { for (const { z, res } of entryResults()) { const pv =
 $('enDatum').addEventListener('input', () => { app.pendingWarn = null; showMsg($('enMsg'), ''); updatePreview(); });
 $('enRows').addEventListener('input', () => { app.pendingWarn = null; showMsg($('enMsg'), ''); $('enSubmit').textContent = $('editDatum').value ? 'Änderung speichern' : 'Speichern'; updatePreview(); });
 
+// ================= Rechnung einlesen =================
+// PDF-Rechnungen liest pdf.js (Ordner ocr/), Fotos und Screenshots die Texterkennung. Beides läuft nur auf dem Gerät.
+// Aus dem Text sucht das Zählerbuch Zählerstände, Preise, Abschläge, Boni und das Ergebnis. Vor dem Übernehmen prüft man alles.
+const imp = { p: null, zid: null, name: '', busy: false };
+const MONATE = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
+const RX_N = '(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?)';           // Zahl mit Tausenderpunkt und Komma
+const RX_A = '(\\d{1,3}(?:\\.\\d{3})*,\\d{2})';                              // Eurobetrag
+const RX_SD = '(\\d{1,2}\\.\\d{1,2}\\.(?:\\d{4}|\\d{2}))(?!\\d)';            // 05.06.24 oder 05.06.2024
+const RX_D = '(\\d{1,2}\\.\\s?(?:Januar|Februar|M(?:ä|ae|a)rz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\\s\\d{4}|\\d{1,2}\\.\\d{1,2}\\.(?:\\d{4}|\\d{2})(?!\\d))';
+const deNum = s => +String(s).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+function deDate(s) {
+  if (!s) return null;
+  s = String(s).trim().replace(/\s+/g, ' ');
+  let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/), d = null;
+  if (m) d = `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  else if ((m = s.match(/^(\d{1,2})\. ?([A-Za-zäÄ]+) (\d{4})$/))) {
+    const mi = MONATE.indexOf(m[2].toLowerCase().replace('ae', 'ä').replace(/^marz$/, 'märz'));
+    if (mi >= 0) d = `${m[3]}-${String(mi + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  }
+  return d && isDate(d) ? d : null;
+}
+const normName = s => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+const round2 = v => Math.round(v * 100) / 100;
+
+// ---- Text holen ----
+function pdfLib() {
+  if (pdfLib.p) return pdfLib.p;
+  const base = new URL('ocr/', location.href).href;
+  pdfLib.p = import(base + 'pdf.min.js').then(m => { m.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js'; return m; });
+  pdfLib.p.catch(() => { pdfLib.p = null; });
+  return pdfLib.p;
+}
+// Textstücke einer Seite zu Zeilen ordnen. Weit auseinanderliegende Spalten (Briefkopf rechts) werden eigene Zeilen.
+async function pdfText(file) {
+  const lib = await pdfLib();
+  const task = lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }), doc = await task.promise, out = [];
+  try {
+    for (let i = 1; i <= Math.min(doc.numPages, 8); i++) {
+      const pg = await doc.getPage(i), W = pg.getViewport({ scale: 1 }).width, tc = await pg.getTextContent();
+      const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({ s: it.str, x: it.transform[4], y: it.transform[5], h: Math.abs(it.transform[3]) || 8, w: it.width || 0 }));
+      items.sort((a, b) => b.y - a.y || a.x - b.x);
+      const rows = [];
+      for (const it of items) {
+        const r = rows.find(l => Math.abs(l.y - it.y) <= Math.max(1.5, Math.min(l.h, it.h) * 0.45));
+        if (r) r.items.push(it); else rows.push({ y: it.y, h: it.h, items: [it] });
+      }
+      rows.sort((a, b) => b.y - a.y);
+      for (const r of rows) {
+        r.items.sort((a, b) => a.x - b.x);
+        let seg = [], lastEnd = null;
+        for (const it of r.items) {
+          if (lastEnd != null && it.x - lastEnd > W * 0.2) { out.push(seg.join(' ')); seg = []; }
+          seg.push(it.s); lastEnd = it.x + it.w;
+        }
+        if (seg.length) out.push(seg.join(' '));
+      }
+      pg.cleanup();
+    }
+  } finally { task.destroy(); }
+  return out.join('\n');
+}
+// Foto oder Screenshot: Graustufen, dunkle Bildschirme umkehren, dann Texterkennung über die ganze Seite
+async function imgText(file) {
+  const w = await ocrInit();
+  const url = URL.createObjectURL(file), img = new Image();
+  try { img.src = url; await img.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  const s = Math.min(2, 1800 / img.naturalWidth), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data; let sum = 0;
+  for (let i = 0; i < p.length; i += 4) { const g = p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114; p[i] = p[i + 1] = p[i + 2] = g; sum += g; }
+  if (sum / (p.length / 4) < 110) for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = 255 - p[i];
+  x.putImageData(d, 0, 0);
+  await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
+  try { const { data } = await w.recognize(c); return data.text || ''; }
+  finally { await w.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: '7' }); }
+}
+
+// ---- Auswerten ----
+const ANBIETER = /\b(E\.ON|Vattenfall|EnBW|Yello|Tibber|Octopus Energy|EWE|eprimo|LichtBlick|Naturstrom|Polarstern|Mainova|RheinEnergie|enercity|N-ERGIE|ENTEGA|badenova|Süwag|Westenergie|innogy|E wie einfach|Stromio|GASAG|DREWAG|SachsenEnergie|Grünwelt|ExtraEnergie|MVV|Maingau|Lekker|Stadtwerke(?: [A-ZÄÖÜ][\wäöüß-]+){1,2})\b/;
+function billParse(raw) {
+  const T = raw.replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n'), flat = T.replace(/\n/g, ' '), R = (s, f = 'i') => new RegExp(s, f);
+  const lines = T.split('\n'), p = { readings: [], ap: [], gp: [], ab: [], abNext: null, bonus: { sofort: 0, sofortD: null, neu: 0 }, notes: [], net: false, vat: 19 };
+  let m;
+  // Abrechnungszeitraum
+  if ((m = flat.match(R(`Zeitraum:?\\s+(?:vom\\s+)?${RX_D}\\s*(?:bis(?:\\s+zum)?|[-–])\\s*${RX_D}`)) || flat.match(R(`vom\\s+${RX_D}\\s+bis\\s+(?:zum\\s+)?${RX_D}`)))) { p.von = deDate(m[1]); p.bis = deDate(m[2]); }
+  if (p.von && p.bis && p.bis <= p.von) p.von = p.bis = null;
+  // Strom oder Gas: Stromrechnungen nennen „Erdgas“ oft im Strommix, darum zählen, was überwiegt
+  p.art = (flat.match(/gas(?!t)/gi) || []).length > (flat.match(/strom/gi) || []).length ? 'gas' : 'strom';
+  // Zählerstände aus der Verbrauchstabelle: „01.03.24 - 31.12.24  12.300 A4 - 13.950,5 B1“ (B = berechnet, nicht abgelesen)
+  const raws = [];
+  for (const x of T.matchAll(R(`${RX_SD}\\s*[-–]\\s*${RX_SD}\\s+${RX_N}\\s*([AB]\\d)?\\s*[-–]\\s*${RX_N}\\s*([AB]\\d)?`, 'g'))) {
+    const d1 = deDate(x[1]), d2 = deDate(x[2]), v1 = deNum(x[3]), v2 = deNum(x[5]);
+    if (!d1 || !d2 || d2 < d1 || !(v1 >= 0) || !(v2 >= v1)) continue;
+    raws.push({ datum: d1, stand: v1, est: /^B/.test(x[4] || ''), start: true }, { datum: d2, stand: v2, est: /^B/.test(x[6] || '') });
+  }
+  // Kundenportal: „am 01.03.2024 abgelesen … Zählerstand: 12.300 kWh … Ablesegrund: Einzug/Lieferbeginn“
+  for (const x of T.matchAll(R(`am\\s+${RX_SD}\\s+abgelesen([\\s\\S]{0,90}?)Z\\S{0,3}hlerstand:?\\s*${RX_N}([\\s\\S]{0,80})`, 'gi'))) {
+    const d = deDate(x[1]); if (!d) continue;
+    raws.push({ datum: d, stand: deNum(x[3]), est: /berechnet|geschätzt/i.test(x[2] + x[4]) });
+    if (/Einzug|Lieferbeginn|Anmeldung/i.test(x[4]) && (!p.beginnHint || d < p.beginnHint)) p.beginnHint = d;
+  }
+  for (const x of T.matchAll(R(`Z\\S{0,3}hlerstand\\s+(?:am|vom|zum)\\s+${RX_SD}:?\\s*${RX_N}`, 'gi'))) { const d = deDate(x[1]); if (d) raws.push({ datum: d, stand: deNum(x[2]), est: false }); }
+  raws.sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : (a.start ? -1 : 1));
+  for (const r of raws) {
+    const prev = p.readings[p.readings.length - 1];
+    // Anfangsstand einer Zeile = Endstand der vorigen (einen Tag früher): nicht doppelt
+    if (r.start && prev && Math.abs(prev.stand - r.stand) < 0.5 && dn(r.datum) - dn(prev.datum) <= 3) continue;
+    const same = p.readings.find(x => x.datum === r.datum);
+    if (same) { if (same.est && !r.est) Object.assign(same, r); continue; }
+    p.readings.push({ datum: r.datum, stand: r.stand, est: r.est, start: !!r.start });
+  }
+  // Preise. Am genauesten ist die Kostentabelle (mit Zeiträumen, also auch Preisänderungen); oft netto, dann mit MwSt. umrechnen
+  p.net = /Preis\s+netto|netto\s*=|Betrag\s+netto/i.test(flat);
+  if ((m = flat.match(/\((\d{1,2})\s?%\)/) || flat.match(/(\d{1,2})\s?%\s?(?:MwSt|USt|Umsatzsteuer|Mehrwertsteuer)/i))) p.vat = +m[1];
+  const gross = v => round2(v * (p.net ? 1 + p.vat / 100 : 1));
+  for (const x of flat.matchAll(R(`Arbeitspreis(?:\\s+HT)?\\s+${RX_SD}\\s*[-–]\\s*${RX_SD}\\s+${RX_N}\\s*kWh\\s+${RX_N}\\s*ct\\s*/\\s*kWh`, 'gi'))) p.ap.push({ von: deDate(x[1]), bis: deDate(x[2]), v: gross(deNum(x[4])) });
+  for (const x of flat.matchAll(R(`Grundpreis\\s+${RX_SD}\\s*[-–]\\s*${RX_SD}\\s+${RX_N}\\s*(?:Tage|Monate)\\s+${RX_N}\\s*€\\s*/\\s*(Jahr|Monat)`, 'gi'))) p.gp.push({ von: deDate(x[1]), bis: deDate(x[2]), v: round2(gross(deNum(x[4])) / (/Jahr/i.test(x[5]) ? 12 : 1)) });
+  const merge = list => list.filter((x, i) => !i || x.v !== list[i - 1].v);
+  p.ap = merge(p.ap); p.gp = merge(p.gp);
+  p.fromTable = p.ap.length > 0;
+  if (!p.ap.length) {
+    // Preisübersicht „netto … brutto“: nur, wenn ihr Preisstand zum Rechnungszeitraum passt (Schlussrechnungen zeigen oft schon neue Preise)
+    const ps = deDate((flat.match(R(`Preisstand:?\\s*${RX_D}`)) || [])[1]);
+    const fits = !ps || !p.bis || dn(ps) - dn(p.bis) <= 7;
+    if (!fits) p.notes.push(`Die Preisübersicht auf der Rechnung gilt erst ab ${fmtD(ps)} und wurde nicht übernommen.`);
+    else if ((m = flat.match(/Arbeitspreis[\s\S]{0,160}?(\d{1,3},\d{1,4})\s*ct\/kWh\s+(\d{1,3},\d{1,4})\s*ct\/kWh/i))) {
+      p.ap.push({ von: p.von, bis: p.bis, v: round2(deNum(m[2])) });
+      if ((m = flat.match(/Grundpreis[\s\S]{0,200}?(\d{1,4},\d{2})\s*€\s*\/\s*Jahr\s+(\d{1,4},\d{2})\s*€\s*\/\s*Jahr/i))) p.gp.push({ von: p.von, bis: p.bis, v: round2(deNum(m[2]) / 12) });
+    } else if ((m = flat.match(/Arbeitspreis[^\d]{0,40}(\d{1,3},\d{1,4})\s*ct\s*\/\s*kWh/i))) {
+      p.ap.push({ von: p.von, bis: p.bis, v: round2(deNum(m[1])) });
+      if ((m = flat.match(/Grundpreis[^\d]{0,40}(\d{1,4},\d{2})\s*€\s*\/\s*(Jahr|Monat)/i))) p.gp.push({ von: p.von, bis: p.bis, v: round2(deNum(m[1]) / (/Jahr/i.test(m[2]) ? 12 : 1)) });
+    }
+  }
+  if (p.fromTable && p.net) p.notes.push(`Die Preise stehen netto auf der Rechnung. Umgerechnet mit ${p.vat} % MwSt.`);
+  // Abschläge: Zeile mit Zahlungsterminen „19.06. 19.07. …“ und die passende Zeile mit Beträgen
+  const dRx = /\b\d{1,2}\.\d{1,2}\.(?!\d)/g;
+  for (let i = 0; i < lines.length && !p.ab.length; i++) {
+    const ds_ = lines[i].match(dRx);
+    if (!ds_ || ds_.length < 2 || lines[i].replace(dRx, '').replace(/Abschlag|noch offen/gi, '').trim().length > 8) continue;
+    for (let j = Math.max(0, i - 4); j <= Math.min(lines.length - 1, i + 4); j++) {
+      const am = j === i ? null : lines[j].match(/\d{1,4},\d{2}\s?€/g);
+      if (am && am.length === ds_.length) { p.ab = ds_.map((d, k) => ({ dm: d, v: deNum(am[k]) })); break; }
+    }
+  }
+  if (!p.ab.length) for (const x of flat.matchAll(/(\d{1,4},\d{2})\s?€\s+Abschlag\s+(\d{1,2}\.\d{1,2}\.)(?!\d)/g)) p.ab.push({ dm: x[2], v: deNum(x[1]) });
+  if (p.ab.length && p.von) {
+    let y = +p.von.slice(0, 4), pm = 0;
+    p.ab = p.ab.map(a => { const [dd, mm] = a.dm.split('.').map(Number); if (pm && mm < pm) y++; pm = mm; const d = `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`; return { datum: isDate(d) ? d : null, v: a.v }; }).filter(a => a.datum);
+  } else p.ab = [];
+  if ((m = flat.match(R(`neuer Abschlag ab\\s+${RX_D}\\s+(\\d{1,4},\\d{2})\\s*(?:Euro|€)`)))) p.abNext = { datum: deDate(m[1]), v: deNum(m[2]) };
+  // Boni: der letzte Betrag einer Zeile ist der Bruttobetrag
+  // Betrag einer Zeile: der letzte Eurobetrag, sonst der aus der Zeile darunter (Tabellen mit Beschriftung über den Zahlen)
+  const amtOf = l => { const a = l.match(/\d{1,3}(?:\.\d{3})*,\d{2}\s?€/g); return a ? deNum(a[a.length - 1]) : null; };
+  const lastAmt = i => amtOf(lines[i]) ?? (lines[i + 1] && /^[\d.,\s€%()+-]+$/.test(lines[i + 1]) ? amtOf(lines[i + 1]) : null);
+  lines.forEach((l, i) => {
+    if (/^\s*[-–+]?\s*Sofortbonus\b(?! bereits)/i.test(l)) { const v = lastAmt(i); if (v && !p.bonus.sofort) p.bonus.sofort = v; }
+    else if (/^\s*[-–]?\s*(?:Neukunden-?|Treue-?|Wechsel-?)?bonus\b/i.test(l)) { const v = lastAmt(i); if (v && !p.bonus.neu) p.bonus.neu = v; }
+  });
+  if ((m = flat.match(R(`Sofortbonus[^€]{0,30}?bereits am[\\s\\S]{0,30}?${RX_SD}`)))) p.bonus.sofortD = deDate(m[1]);
+  // Ergebnis der Rechnung
+  if ((m = T.match(R(`(?:Energiekosten|Kosten|Gesamtbetrag)[^\\n]*?(?:Zahlungen|Abschläge|Abschlagszahlungen)[^\\n]*?(Restbetrag|Nachzahlung|Guthaben|Gutschrift|Erstattung)[^\\n]*\\n[^\\n]*?${RX_A}\\s?€\\s+${RX_A}\\s?€\\s+${RX_A}\\s?€`)))) {
+    p.kostenNet = deNum(m[2]); p.paid = deNum(m[3]); p.betrag = deNum(m[4]) * (/Guthaben|Gutschrift|Erstattung/i.test(m[1]) ? 1 : -1);
+  } else if ((m = T.match(R(`(Restbetrag|Nachzahlungsbetrag|Nachzahlung|Zahlungsbetrag|Ihr Guthaben|Guthaben|Gutschrift|Erstattung)[ :]*${RX_A}\\s?€`)))) p.betrag = deNum(m[2]) * (/Guthaben|Gutschrift|Erstattung/i.test(m[1]) ? 1 : -1);
+  // Gesamtkosten vor Bonus (so rechnet das Zählerbuch)
+  for (let i = 0; i < lines.length; i++) if (/(Strom|Gas)kosten/i.test(lines[i]) && !/Zusammensetzung|Summe/i.test(lines[i])) { const v = lastAmt(i); if (v) { p.kosten = v; break; } }
+  if (p.kosten == null && p.kostenNet != null) p.kosten = round2(p.kostenNet + p.bonus.neu);
+  if ((m = flat.match(R(`Summe\\s+${RX_SD}\\s*[-–]\\s*${RX_SD}\\s+${RX_N}\\s*kWh`)))) p.kwh = deNum(m[3]);
+  else if ((m = flat.match(R(`(?:Energie)?[Vv]erbrauch\\s+von\\s+${RX_N}\\s*kWh`)) || flat.match(R(`Abgerechneter Verbrauch[^\\d]{0,40}${RX_N}\\s*kWh`)))) p.kwh = deNum(m[1]);
+  // Rechnungsdatum: ausdrücklich genannt oder ein alleinstehendes Datum nach dem Zeitraum
+  if ((m = flat.match(R(`Rechnungsdatum:?\\s*${RX_D}`)))) p.datum = deDate(m[1]);
+  else for (const l of lines.slice(0, 80)) { const d = /^\d{1,2}\.\s?[A-Za-zä]+\s\d{4}$/.test(l.trim()) ? deDate(l) : null; if (d && (!p.bis || d >= p.bis)) { p.datum = d; break; } }
+  // Anbieter, Tarif, Nummern, Kündigungsfrist
+  if ((m = flat.match(ANBIETER))) p.anbieter = m[1];
+  else if (/\beon\.de\b|\be-on\b/i.test(flat)) p.anbieter = 'E.ON';
+  else if ((m = flat.match(/([A-ZÄÖÜ][\wÄÖÜäöüß.&-]*(?: [A-ZÄÖÜ][\wÄÖÜäöüß.&-]*){0,3}) (?:GmbH|AG|SE|eG)\b/))) p.anbieter = m[1];
+  if ((m = T.match(/(?:derzeitiger|aktueller|Ihr) Tarif:?[ ]*\n?[ ]*([A-ZÄÖÜ][^\n\d€]{2,40})/) || T.match(/Tarif(?:name)?:[ ]*([^\n\d€]{3,40})/) || T.match(/Ihre (?:Energie|Strom|Gas)kosten[ ]+(?!Ihre|Gesamt)([A-ZÄÖÜ][^\n\d€]{2,40})$/m))) p.tarif = m[1].trim();
+  if ((m = flat.match(/Vertragsnummer:?\s*(\d[\d ]{4,18}\d)/i))) p.vertragsnr = m[1].replace(/\s/g, '');
+  if ((m = flat.match(/Z\S{0,3}hler(?:nummer)?:\s*([0-9][0-9A-Z]{5,})/) || flat.match(/Z\S{0,3}hlernummer\s+[^\n]*?\s([0-9][0-9A-Z]{7,})\s/))) p.zaehlernr = m[1];
+  if ((m = flat.match(/(?:Frist von|Kündigungsfrist:?)(?:\s+[^\s\d]+){0,10}?\s+(\d{1,2})\s+(Woche|Monat|Tag)/i))) p.frist = { wert: +m[1], einheit: /Monat/i.test(m[2]) ? 'monate' : /Tag/i.test(m[2]) ? 'tage' : 'wochen' };
+  if (p.readings.some(r => r.est)) p.notes.push('Einige Zählerstände hat der Netzbetreiber berechnet, nicht abgelesen.');
+  // Zählerstand ohne Datum (z. B. aus dem Bild gescrollt)
+  const lost = [...flat.matchAll(R(`Z\\S{0,3}hlerstand:?\\s*${RX_N}\\s*(?:kWh|m³|m3)`, 'gi'))].map(x => deNum(x[1])).filter(v => !p.readings.some(r => Math.abs(r.stand - v) < 1));
+  if (lost.length) p.notes.push(`${lost.map(v => fmtN(v, v % 1 ? 1 : 0)).join(', ')}: Zu ${lost.length === 1 ? 'diesem Stand' : 'diesen Ständen'} ist kein Datum zu sehen. Mach am besten einen Screenshot, auf dem Datum und Stand zusammen drauf sind.`);
+  return p;
+}
+
+// ---- Abschlag- und Preiszeilen für die Vertragsakte ----
+function impRows(p, f, from = f.beginn) {
+  const at = (list, d) => { let v = null; for (const x of list) if (x.von && x.von <= d) v = x.v; return v ?? (list[0] ? list[0].v : null); };
+  // Abschlag ab dem Monat der Zahlung (das Zählerbuch zählt Abschläge monatlich ab Vertragsbeginn)
+  const ab = [];
+  for (const a of p.ab.concat(p.abNext && (!p.ab.length || p.abNext.datum > p.ab[p.ab.length - 1].datum) ? [p.abNext] : [])) {
+    const d = a.datum.slice(0, 8) + '01';
+    if (!ab.length || ab[ab.length - 1].v !== a.v) ab.push({ d, v: a.v });
+  }
+  const apFirst = p.ap[0] ? p.ap[0].v : null, gpFirst = p.gp[0] ? p.gp[0].v : null;
+  const apList = p.ap.map(x => ({ ...x, v: x.v === apFirst && f.ap != null ? f.ap : x.v })), gpList = p.gp.map(x => ({ ...x, v: x.v === gpFirst && f.gp != null ? f.gp : x.v }));
+  const dates = [...new Set([from, ...apList.map(x => x.von), ...gpList.map(x => x.von), ...ab.map(x => x.d)].filter(d => d && d >= from))].sort();
+  const rows = [];
+  for (const d of dates) {
+    let abv = f.ab; for (const x of ab) if (x.d <= d) abv = x.v;
+    if (d === from && f.ab != null) abv = f.ab;
+    const r = { ab: d, arbeitspreis: apList.length ? at(apList, d) : f.ap, grundpreis: gpList.length ? at(gpList, d) : f.gp, abschlag: abv };
+    const pr = rows[rows.length - 1];
+    if (!pr || pr.arbeitspreis !== r.arbeitspreis || pr.grundpreis !== r.grundpreis || pr.abschlag !== r.abschlag) rows.push(r);
+  }
+  return rows;
+}
+// Ab wann gelten die Werte dieser Rechnung? Neuer Vertrag: ab Lieferbeginn. Bestehender: ab Rechnungszeitraum (frühestens Vertragsbeginn)
+function impFrom(p, f, tgt) {
+  if (!f.beginn) return null;
+  if (!tgt) return f.beginn;
+  const s = p.von && p.von > f.beginn ? p.von : f.beginn;
+  return s < tgt.beginn && f.beginn >= tgt.beginn ? tgt.beginn : s;
+}
+// Welcher Zähler? Zählernummer, sonst Art, sonst der gewählte
+function impMeter(p) {
+  const nr = normName(p.zaehlernr), zs = app.state.zaehler;
+  return (nr && zs.find(z => normName(z.zaehlernr) === nr || z.vertraege.some(c => normName(c.zaehlernr) === nr)))
+    || (app.Z.art === p.art || (p.art === 'strom' && app.Z.art === 'heizstrom') ? app.Z : zs.find(z => z.art === p.art)) || app.Z;
+}
+// Gibt es diesen Vertrag schon? Gleicher Anbieter, und kein anderer Vertrag dazwischen
+function impTarget(z, anbieter, beginn) {
+  const n = normName(anbieter); if (!n) return null;
+  const C = z.vertraege, same = c => { const a = normName(c.anbieter); return a && (a.includes(n) || n.includes(a)); };
+  for (let i = 0; i < C.length; i++) {
+    const c = C[i], next = C[i + 1], prev = C[i - 1];
+    if (!same(c)) continue;
+    if (c.beginn <= beginn && (!next || next.beginn > beginn)) return c;
+    if (c.beginn > beginn && dn(c.beginn) - dn(beginn) <= 400 && (!prev || prev.beginn < beginn)) return c;   // Vertrag begann früher als gedacht
+  }
+  return null;
+}
+
+// ---- Ablauf ----
+function billImportStart() {
+  if (app.demo) { toast('Leg zuerst dein eigenes Zählerbuch an.'); return; }
+  if ($('contractDlg').open) $('contractDlg').close();
+  $('impFile').value = ''; $('impFile').click();
+}
+$('impFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  imp.name = f.name; imp.p = null; imp.busy = true;
+  $('impBody').innerHTML = `<div class="empty" style="padding:48px 12px">${icon('receipt', 32)}<span id="impWait">Lese ${esc(f.name)} …</span></div>`; $('impFoot').innerHTML = '';
+  if (!$('impDlg').open) $('impDlg').showModal();
+  const isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
+  let text = '';
+  try { text = isPdf ? await pdfText(f) : await imgText(f); }
+  catch { imp.busy = false; $('impBody').innerHTML = `<div class="empty" style="padding:48px 12px">${icon('help', 32)}<span>${isPdf ? 'Die PDF ließ sich nicht lesen.' : 'Das Bild ließ sich nicht auswerten.'} Beim ersten Einlesen braucht das Handy Internet.</span></div>`; return; }
+  imp.busy = false;
+  if (!$('impDlg').open) return;
+  imp.p = billParse(text); imp.p.isPdf = isPdf;
+  const z = impMeter(imp.p); imp.zid = z.id;
+  impInitFields();
+  impRender();
+});
+// Startwerte der Felder aus der Rechnung
+function impInitFields() {
+  const p = imp.p, z = app.state.zaehler.find(x => x.id === imp.zid);
+  const beginn = p.beginnHint || p.von || (p.readings[0] && p.readings[0].datum) || null;
+  const tgt = beginn ? impTarget(z, p.anbieter, beginn) : null;
+  const ints = z.einheit !== 'm3' && z.readings.every(r => Number.isInteger(r.stand));
+  imp.f = {
+    beginn: tgt && tgt.beginn < beginn ? tgt.beginn : beginn,
+    anbieter: p.anbieter || (tgt && tgt.anbieter) || '', tarif: p.tarif || '',
+    ap: p.ap[0] ? p.ap[0].v : null, gp: p.gp[0] ? p.gp[0].v : null, ab: p.ab[0] ? p.ab[0].v : (p.abNext ? p.abNext.v : null),
+    frist: p.frist || null, vertragsnr: p.vertragsnr || '', zaehlernr: p.zaehlernr || '',
+    readings: z.zweitarif ? [] : p.readings.map(r => {
+      const v = ints ? Math.round(r.stand) : r.stand;
+      let old = z.readings.find(x => x.datum === r.datum);
+      if (!old && r.start) { const near = z.readings.find(x => Math.abs(dn(x.datum) - dn(r.datum)) <= 3 && Math.abs(x.stand - v) < 0.5); if (near) old = { stand: v }; }
+      return { ...r, stand: v, take: !old, old: old ? old.stand : null };
+    }),
+    contract: !!(beginn && (p.ap.length || tgt)), bill: p.betrag != null && !!p.von,
+    art: p.betrag != null && p.betrag < 0 ? 'nachzahlung' : 'guthaben', betrag: p.betrag != null ? Math.abs(p.betrag) : null,
+    kosten: p.kosten ?? null, kwh: p.kwh ?? null, datum: p.datum || null,
+  };
+}
+function impRender() {
+  const p = imp.p, f = imp.f, z = app.state.zaehler.find(x => x.id === imp.zid), u = unitOf(z), val = v => v == null ? '' : fmtN(v, v % 1 ? 2 : 0);
+  const tgt = f.beginn ? impTarget(z, f.anbieter, f.beginn) : null, found = p.readings.length || p.ap.length || p.betrag != null;
+  const zs = app.state.zaehler;
+  const meterSel = zs.length > 1 ? `<div class="field"><label for="im-z">Für welchen Zähler?</label><select id="im-z" class="input">${zs.map(x => `<option value="${x.id}" ${x.id === z.id ? 'selected' : ''}>${esc(zLabel(x))}</option>`).join('')}</select></div>` : '';
+  const nrWarn = p.zaehlernr && (z.zaehlernr || z.vertraege.some(c => c.zaehlernr)) && ![z.zaehlernr, ...z.vertraege.map(c => c.zaehlernr)].some(n => normName(n) === normName(p.zaehlernr));
+  const notes = [...p.notes, ...(z.zweitarif && p.readings.length ? ['Bei Zählern mit HT und NT trägst du die Stände bitte selbst ein. Vertrag und Rechnung lassen sich übernehmen.'] : []), ...(nrWarn ? [`Die Zählernummer auf der Rechnung (${p.zaehlernr}) passt nicht zu diesem Zähler. Prüf, ob der richtige Zähler gewählt ist.`] : [])];
+  const from = impFrom(p, f, tgt), abSteps = from && (p.ab.length || p.abNext) ? impRows(p, f, from).filter((r, i, a) => r.abschlag != null && (!i || r.abschlag !== a[i - 1].abschlag)).map(r => `${fmtEur(r.abschlag, 0)} ab ${fmtDs(r.ab)}`) : [];
+  const sec = [];
+  sec.push(`<div class="notice accent"><span class="ico">${icon('receipt')}</span><span class="txt"><b>${found ? 'Das habe ich gefunden' : 'Leider nichts gefunden'}</b><span>${found ? 'Prüf die Werte kurz mit der Rechnung. Nur was angehakt ist, wird übernommen.' : 'In der Datei stehen keine Zählerstände, Preise oder Beträge, die das Zählerbuch erkennt. Probier die Jahres- oder Schlussrechnung als PDF.'}</span></span></div>`);
+  if (meterSel) sec.push(meterSel);
+  if (notes.length) sec.push(`<div class="notice warn"><span class="ico">${icon('help')}</span><span class="txt">${notes.map(n => `<span>${esc(n)}</span>`).join('')}</span></div>`);
+  if (f.readings.length) {
+    const fresh = f.readings.map((r, i) => ({ r, i })).filter(x => x.r.old !== x.r.stand), had = f.readings.length - fresh.length;
+    sec.push(`<div class="form-section"><h3>Zählerstände (${f.readings.length})</h3>${fresh.length ? `<div class="imp-list">${fresh.map(({ r, i }) => `<label class="imp-r"><input type="checkbox" id="im-r-${i}" ${r.take ? 'checked' : ''}><span>${fmtD(r.datum)}</span><b>${standFmt(r.stand, z)} ${u}</b>${r.old != null ? `<small>Eingetragen ist ${standFmt(r.old, z)} ${u}. Anhaken ersetzt den Wert.</small>` : r.est ? '<small>berechnet, nicht abgelesen</small>' : ''}</label>`).join('')}</div>` : ''}
+      ${had ? `<p class="imp-steps">${icon('check', 14)} ${fresh.length ? `${had} weitere ${had === 1 ? 'ist' : 'sind'}` : had === 1 ? 'Der Stand ist' : `Alle ${had} sind`} schon eingetragen.</p>` : ''}</div>`);
+  }
+  if (f.beginn && (p.ap.length || p.anbieter || tgt)) sec.push(`<div class="form-section"><h3>Vertrag</h3>
+    <label class="imp-sw"><input type="checkbox" id="im-c" ${f.contract ? 'checked' : ''}>${tgt ? `In die Vertragsakte von ${esc(contractName(tgt, z))} übernehmen` : 'Als Vertrag anlegen'}</label>
+    <div class="grid2 wrap"><div class="field"><label for="im-anb">Anbieter</label><input id="im-anb" class="input" type="text" maxlength="60" value="${esc(f.anbieter)}"></div>
+      <div class="field"><label for="im-tarif">Tarif</label><input id="im-tarif" class="input" type="text" maxlength="60" value="${esc(f.tarif)}"></div></div>
+    <div class="field"><label for="im-beginn">Lieferbeginn</label><input id="im-beginn" class="input" type="date" value="${f.beginn}"><span class="help">${tgt ? `Die Vertragsakte gibt es schon. Preise und Abschläge ab ${fmtDs(from)} werden ergänzt.` : p.beginnHint ? 'Laut Ablesegrund „Einzug/Lieferbeginn“.' : 'Beginn des Rechnungszeitraums. Begann dein Vertrag früher, ändere das Datum.'}</span></div>
+    <div class="grid3">
+      <div class="field"><label for="im-ap">Arbeitspreis</label><div class="unit"><input id="im-ap" class="input" type="text" inputmode="decimal" value="${f.ap != null ? fmtN(f.ap, 2) : ''}"><span>ct/kWh</span></div></div>
+      <div class="field"><label for="im-gp">Grundpreis</label><div class="unit"><input id="im-gp" class="input" type="text" inputmode="decimal" value="${f.gp != null ? fmtN(f.gp, 2) : ''}"><span>€/Monat</span></div></div>
+      <div class="field"><label for="im-ab">${abSteps.length > 1 ? 'Erster Abschlag' : 'Abschlag'}</label><div class="unit"><input id="im-ab" class="input" type="text" inputmode="decimal" value="${f.ab != null ? fmtN(f.ab, 2) : ''}"><span>€/Monat</span></div></div>
+    </div>
+    ${abSteps.length > 1 || p.ap.length > 1 ? `<p class="imp-steps">${p.ap.length > 1 ? `Preisänderung erkannt: ${p.ap.map(x => fmtN(x.v, 2) + ' ct ab ' + fmtDs(x.von)).join(', ')}. ` : ''}${abSteps.length > 1 ? 'Abschläge: ' + abSteps.join(', ') + '.' : ''}</p>` : ''}
+    ${p.bonus.sofort || p.bonus.neu ? `<p class="imp-steps">Bonus: ${[p.bonus.sofort ? `Sofortbonus ${fmtEur(p.bonus.sofort, 0)}${p.bonus.sofortD ? ' (erhalten am ' + fmtDs(p.bonus.sofortD) + ')' : ''}` : '', p.bonus.neu ? `Neukundenbonus ${fmtEur(p.bonus.neu, 0)}` : ''].filter(Boolean).join(', ')}.</p>` : ''}
+    ${f.frist || f.vertragsnr ? `<p class="imp-steps">${[f.frist ? `Kündigungsfrist ${f.frist.wert} ${({ wochen: 'Wochen', monate: 'Monate', tage: 'Tage' })[f.frist.einheit]}` : '', f.vertragsnr ? 'Vertragsnummer ' + esc(f.vertragsnr) : '', f.zaehlernr ? 'Zähler ' + esc(f.zaehlernr) : ''].filter(Boolean).join(' · ')}</p>` : ''}
+  </div>`);
+  if (p.betrag != null && p.von) sec.push(`<div class="form-section"><h3>Rechnung ${fmtDs(p.von)} – ${fmtDs(p.bis)}</h3>
+    <label class="imp-sw"><input type="checkbox" id="im-b" ${f.bill ? 'checked' : ''}>Als Jahresrechnung eintragen</label>
+    <div class="field"><div class="seg" role="group" aria-label="Ergebnis"><button type="button" data-imp-art="guthaben" aria-pressed="${f.art === 'guthaben'}">Guthaben</button><button type="button" data-imp-art="nachzahlung" aria-pressed="${f.art === 'nachzahlung'}">Nachzahlung</button></div></div>
+    <div class="grid3">
+      <div class="field"><label for="im-betrag">Betrag</label><div class="unit"><input id="im-betrag" class="input" type="text" inputmode="decimal" value="${val(f.betrag)}"><span>€</span></div></div>
+      <div class="field"><label for="im-kosten">Gesamtkosten</label><div class="unit"><input id="im-kosten" class="input" type="text" inputmode="decimal" value="${val(f.kosten)}"><span>€</span></div></div>
+      <div class="field"><label for="im-kwh">Verbrauch</label><div class="unit"><input id="im-kwh" class="input" type="text" inputmode="decimal" value="${val(f.kwh)}"><span>kWh</span></div></div>
+    </div>
+    <div class="field"><label for="im-datum">Rechnungsdatum</label><input id="im-datum" class="input" type="date" value="${f.datum || ''}" max="${todayStr()}"></div>
+  </div>`);
+  sec.push('<p id="impMsg" class="msg" hidden></p>');
+  $('impBody').innerHTML = sec.join('');
+  $('impFoot').innerHTML = found ? `<button class="btn primary block" type="button" data-act="imp-apply">Übernehmen</button>` : `<button class="btn block" type="button" data-act="bill-import">Andere Datei wählen</button>`;
+}
+function impRead() {
+  const f = imp.f, v = id => $(id) ? $(id).value.trim() : null, n = id => { const x = v(id); return x ? parseNum(x) : null; };
+  f.readings.forEach((r, i) => { const c = $('im-r-' + i); if (c) r.take = c.checked; });
+  if ($('im-c')) { f.contract = $('im-c').checked; f.anbieter = v('im-anb'); f.tarif = v('im-tarif'); f.beginn = v('im-beginn') || f.beginn; f.ap = n('im-ap'); f.gp = n('im-gp'); f.ab = n('im-ab'); }
+  if ($('im-b')) { f.bill = $('im-b').checked; f.betrag = n('im-betrag'); f.kosten = n('im-kosten'); f.kwh = n('im-kwh'); f.datum = v('im-datum') || null; }
+}
+$('impDlg').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-imp-art]');
+  if (a) { impRead(); imp.f.art = a.dataset.impArt; impRender(); }
+});
+$('impDlg').addEventListener('change', ev => {
+  if (ev.target.id === 'im-z') { impRead(); imp.zid = ev.target.value; impInitFields(); impRender(); }
+  else if (ev.target.id === 'im-anb' || ev.target.id === 'im-beginn') { impRead(); impRender(); }
+});
+function impApply() {
+  impRead();
+  const p = imp.p, f = imp.f, msg = $('impMsg'), z0 = app.state.zaehler.find(x => x.id === imp.zid);
+  let z = { ...z0, readings: z0.readings.slice(), vertraege: z0.vertraege.map(c => JSON.parse(JSON.stringify(c))), rechnungen: (z0.rechnungen || []).slice() };
+  const done = [];
+  // 1. Zählerstände
+  const take = f.readings.filter(r => r.take);
+  if (take.length) {
+    const map = new Map(z.readings.map(r => [r.datum, r]));
+    take.forEach(r => map.set(r.datum, z.zweitarif ? { datum: r.datum, stand: r.stand, standNT: map.get(r.datum)?.standNT ?? 0 } : { datum: r.datum, stand: r.stand }));
+    z.readings = cleanReadings([...map.values()], z.zweitarif);
+    done.push(`${take.length} ${take.length === 1 ? 'Ablesung' : 'Ablesungen'}`);
+  }
+  // 2. Vertrag anlegen oder ergänzen
+  let cid = null;
+  if (f.contract && $('im-c')) {
+    if (!isDate(f.beginn)) return showMsg(msg, 'Bitte den Lieferbeginn eintragen.', 'err');
+    if (!(f.ap >= 1 && f.ap <= 200)) return showMsg(msg, 'Bitte den Arbeitspreis in Cent pro kWh eintragen, z. B. 31,65.', 'err');
+    if (!(f.gp >= 0) || !(f.ab >= 0)) return showMsg(msg, 'Bitte Grundpreis und Abschlag als Zahlen eintragen.', 'err');
+    const tgt = impTarget(z, f.anbieter, f.beginn), rows = impRows(p, f, impFrom(p, f, tgt));
+    let c;
+    if (tgt) {
+      c = z.vertraege.find(x => x.id === tgt.id);
+      if (f.beginn < c.beginn) c.beginn = f.beginn;
+      for (const r of rows) {
+        let cur = null; for (const x of c.preise.slice().sort((a, b) => a.ab < b.ab ? -1 : 1)) if (x.ab <= r.ab) cur = x;
+        if (cur && Math.abs(cur.arbeitspreis - r.arbeitspreis) < 0.005 && Math.abs(cur.grundpreis - r.grundpreis) < 0.005 && cur.abschlag === r.abschlag) continue;
+        c.preise = c.preise.filter(x => x.ab !== r.ab).concat({ ...r, arbeitspreisNT: cur?.arbeitspreisNT ?? (z.zweitarif ? r.arbeitspreis : null) });
+      }
+      c.preise = c.preise.filter(x => x.ab >= c.beginn).sort((a, b) => a.ab < b.ab ? -1 : 1);
+      if (!c.preise.length || c.preise[0].ab !== c.beginn) c.preise.unshift({ ...rows[0], ab: c.beginn, arbeitspreisNT: z.zweitarif ? rows[0].arbeitspreis : null });
+      if (!c.tarif && f.tarif) c.tarif = f.tarif;
+      if (!c.anbieter && f.anbieter) c.anbieter = f.anbieter;
+      if (!c.vertragsnr && f.vertragsnr) c.vertragsnr = f.vertragsnr;
+      if (!c.zaehlernr && f.zaehlernr) c.zaehlernr = f.zaehlernr;
+      if (c.frist.wert == null && f.frist) c.frist = f.frist;
+      if (!c.bonus.sofort.betrag && p.bonus.sofort) c.bonus.sofort = { betrag: p.bonus.sofort, erhalten: p.bonus.sofortD };
+      if (!c.bonus.neukunde.betrag && p.bonus.neu && c.beginn === p.von) c.bonus.neukunde = { betrag: p.bonus.neu, erhalten: f.datum };
+      done.push('Vertragsakte ergänzt');
+    } else {
+      if (z.vertraege.some(x => x.beginn === f.beginn)) return showMsg(msg, 'An diesem Tag beginnt schon ein anderer Vertrag. Bitte den Lieferbeginn prüfen.', 'err');
+      c = cleanContract({ anbieter: f.anbieter, tarif: f.tarif, beginn: f.beginn, ende: null, frist: f.frist || { wert: null, einheit: 'wochen' },
+        bonus: { sofort: { betrag: p.bonus.sofort || 0, erhalten: p.bonus.sofortD }, neukunde: { betrag: p.bonus.neu || 0, erhalten: p.bonus.neu ? f.datum : null } },
+        vertragsnr: f.vertragsnr, zaehlernr: f.zaehlernr || z.zaehlernr, preise: rows.map(r => ({ ...r, arbeitspreisNT: z.zweitarif ? r.arbeitspreis : null })) });
+      if (!c) return showMsg(msg, 'Der Vertrag ließ sich so nicht anlegen. Bitte Preise prüfen.', 'err');
+      z.vertraege.push(c);
+      done.push('Vertrag angelegt');
+    }
+    z.vertraege = z.vertraege.map(x => cleanContract(x)).filter(Boolean).sort((a, b) => a.beginn < b.beginn ? -1 : 1);
+    cid = c.id;
+  }
+  // 3. Rechnung dem passenden Abrechnungsjahr zuordnen
+  let per = null;
+  if (f.bill && $('im-b')) {
+    if (!(f.betrag >= 0)) return showMsg(msg, 'Bitte den Betrag der Rechnung eintragen.', 'err');
+    const P = prep(z);
+    per = P.periods.filter(x => Math.abs(dn(x.S) - dn(p.von)) <= 20).sort((a, b) => Math.abs(dn(a.S) - dn(p.von)) - Math.abs(dn(b.S) - dn(p.von)))[0] || null;
+    if (!per) return showMsg(msg, `Für den Zeitraum ab ${fmtD(p.von)} gibt es noch kein Abrechnungsjahr. Hak „Als Vertrag anlegen“ an oder trag den Vertrag zuerst nach.`, 'err');
+    const old = z.rechnungen.find(r => r.S === per.S);
+    z.rechnungen = cleanBills(z.rechnungen.filter(r => r.S !== per.S).concat({ id: old?.id || uid(), S: per.S, cid: per.cid, datum: isDate(f.datum) ? f.datum : null, betrag: f.art === 'nachzahlung' ? -f.betrag : f.betrag, kosten: f.kosten, kwh: f.kwh, notiz: 'Aus Rechnung eingelesen' }));
+    done.push('Rechnung');
+  }
+  if (!done.length) return showMsg(msg, 'Nichts angehakt.', 'err');
+  $('impDlg').close();
+  app.zid = z.id; app.period = per ? per.S : null; app.tab = cid ? 'vertraege' : 'verlauf'; app.detail = true;
+  commit({ ...app.state, zaehler: app.state.zaehler.map(x => x.id === z.id ? z : x) }, 'Übernommen: ' + done.join(', '));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 // ================= Zähler scannen =================
 // Kamera und Texterkennung laufen komplett auf dem Gerät. Die Texterkennung (Tesseract.js, Ordner ocr/)
 // wird erst beim ersten Scannen geladen und danach vom Service Worker für offline gespeichert.
@@ -2804,14 +3256,17 @@ function scanStatus(msg, err) {
   const el = $('scanStatus'), s = $('scanDlg').dataset.state;
   if (msg == null) msg = s === 'start' ? 'Kamera startet …'
     : s === 'busy' ? 'Erkenne Ziffern …'
-    : s === 'live' ? (scan.dark && !scan.torch ? ($('scanTorch').hidden ? 'Zu dunkel? Mit „Foto“ kannst du den Blitz deiner Kamera nutzen.' : 'Zu dunkel? Tippe auf „Licht“.')
-      : ocr.ready && ocr.pct < 100 ? `Texterkennung wird geladen (nur beim ersten Mal) … ${ocr.pct} %` : scan.photo ? 'Ziffern im Rahmen? Dann auslösen.' : 'Ziffern in den Rahmen, dann auslösen')
+    : s === 'live' ? (scan.photo ? 'Ziffern im Rahmen? Dann auslösen.'
+      : scan.hint === 2 ? (!scan.torch && !$('scanTorch').hidden ? 'Noch nichts erkannt. Tippe auf „Licht“, geh etwas näher ran oder löse selbst aus.' : 'Noch nichts erkannt. Geh etwas näher ran, halte das Handy gerade oder löse selbst aus.')
+      : (scan.dark || scan.hint) && !scan.torch ? ($('scanTorch').hidden ? 'Zu dunkel? Mit „Foto“ kannst du den Blitz deiner Kamera nutzen.' : 'Zu dunkel? Tippe auf „Licht“.')
+      : scan.lock ? 'Erkannt, kurz ruhig halten …'
+      : ocr.ready && ocr.pct < 100 ? `Texterkennung wird geladen (nur beim ersten Mal) … ${ocr.pct} %` : 'Ziffern in den Rahmen, das Zählerbuch löst selbst aus')
     : s === 'nocam' ? scan.noCam || '' : '';
   el.textContent = msg; el.classList.toggle('err', !!err);
 }
 function openScan(zid, k) {
   const z = app.state.zaehler.find(x => x.id === zid); if (!z) return;
-  Object.assign(scan, { z, k: k || 'stand', list: [], pick: null, crop: null, photo: false, busy: false, noCam: null, dark: false, torch: false });
+  Object.assign(scan, { z, k: k || 'stand', list: [], pick: null, crop: null, photo: false, busy: false, noCam: null, dark: false, torch: false, hint: 0, lock: false, hits: [] });
   $('scanSub').textContent = zLabel(z) + (z.zweitarif ? (scan.k === 'standNT' ? ' · NT (Nacht)' : ' · HT (Tag)') : '');
   $('scanHint').textContent = 'Die Ziffern des Zählerstands in den Rahmen';
   $('scanImg').hidden = true; $('scanVideo').hidden = false;
@@ -2835,13 +3290,13 @@ async function scanCamera() {
     const torchCheck = () => { if (scan.stream !== stream || !tr || !tr.getCapabilities) return; try { if (tr.getCapabilities().torch) { $('scanTorch').hidden = false; scanStatus(); } } catch { /* unbekannt */ } };
     torchCheck(); setTimeout(torchCheck, 700); setTimeout(torchCheck, 2000);
     scan.lightTimer = setInterval(scanLight, 1200);
-    scanState('live');
+    scanState('live'); scanAutoStart();
   } catch (e) {
     scan.noCam = e && e.name === 'NotAllowedError' ? 'Die Kamera ist nicht erlaubt. Du kannst den Zugriff in den Einstellungen erlauben oder ein Foto aufnehmen.' : 'Keine Kamera gefunden. Nimm stattdessen ein Foto auf.';
     scanState('nocam');
   }
 }
-function scanStop() { clearInterval(scan.lightTimer); scan.lightTimer = null; if (scan.stream) { scan.stream.getTracks().forEach(t => t.stop()); scan.stream = null; } $('scanVideo').srcObject = null; scan.torch = false; }
+function scanStop() { clearInterval(scan.lightTimer); scan.lightTimer = null; clearTimeout(scan.autoTimer); scan.autoTimer = null; if (scan.stream) { scan.stream.getTracks().forEach(t => t.stop()); scan.stream = null; } $('scanVideo').srcObject = null; scan.torch = false; }
 // Licht (Taschenlampe des Handys) an- und ausschalten, solange die Kamera läuft
 async function scanTorch() {
   const tr = scan.stream && scan.stream.getVideoTracks()[0], b = $('scanTorch'); if (!tr) return;
@@ -3269,10 +3724,53 @@ function scanCands(texts, z, k, datum, extra = []) {
   }).sort((a, b) => a.score - b.score);
   return { list, ex };
 }
+// ---- Automatisch auslösen ----
+// Solange die Kamera läuft, wird das Bild im Rahmen laufend ausgewertet (Zahlenrollen und digitale Anzeigen, ohne Texterkennung).
+// Liest das Zählerbuch mehrmals hintereinander denselben plausiblen Stand, zeigt es ihn an, ohne dass man auslösen muss.
+// Findet es eine Weile gar keine Ziffern, kommt der Hinweis auf Licht bzw. näher rangehen.
+function scanAutoStart() {
+  clearTimeout(scan.autoTimer);
+  scan.hits = []; scan.lock = scan.wasLock = false; scan.hint = 0; scan.t0 = scan.seen = performance.now();
+  $('scanFrame').classList.remove('lock');
+  scan.autoTimer = setTimeout(scanAutoTick, 600);
+}
+function scanAutoTick() {
+  scan.autoTimer = null;
+  const dlg = $('scanDlg');
+  if (!dlg.open || !scan.stream || scan.photo || scan.src !== $('scanVideo')) return;
+  const again = () => { scan.autoTimer = setTimeout(scanAutoTick, 350); };
+  if (dlg.dataset.state !== 'live' || scan.busy) return again();
+  const now = performance.now(), crop = scanGrab(), datum = $('enDatum').value || todayStr(), ex = scanExpect(scan.z, scan.k, datum), extra = [], texts = [];
+  let r = null, seg = '', res = { list: [], ex }, cand = null;
+  if (crop && crop.width > 40) {
+    try { r = scanRoll(crop, scan.z, scan.k, ex); } catch { r = null; }
+    try { seg = scanSeg7(crop) || ''; } catch { seg = ''; }
+    if (r) r.vals.forEach((v, i) => extra.push({ v, bonus: i === 0 && ex.last ? (r.sure ? -1.5 : -0.4) : -0.3, sure: i === 0 && !!ex.last && r.sure }));
+    if (seg) texts.push(seg);
+    if (r || seg) res = scanCands(texts, scan.z, scan.k, datum, extra);
+    const top = res.list[0];
+    // Ohne Verlauf strenger: dann fehlt der Abgleich mit dem Verbrauch
+    if (top && (top.roll || seg) && top.ok !== false && (ex.last ? top.ok === true : (r ? r.avg > 0.6 : true))) cand = top.v;
+  }
+  if ((r && r.n >= 3) || seg) scan.seen = now;
+  scan.hits.push(cand); if (scan.hits.length > 5) scan.hits.shift();
+  const same = cand == null ? 0 : scan.hits.filter(v => v === cand).length, need = ex.last ? 3 : 4;
+  scan.lock = same >= 2; $('scanFrame').classList.toggle('lock', scan.lock);
+  // Eine Weile keine Ziffern gefunden: erst auf Licht hinweisen, später auf Abstand und Auslöser
+  const hint = now - scan.seen > 9000 ? 2 : now - scan.seen > 3500 ? 1 : 0;
+  if (hint !== scan.hint || scan.lock !== scan.wasLock) { scan.hint = hint; scan.wasLock = scan.lock; scanStatus(); }
+  if (same >= need) {
+    scan.crop = crop; scan.lock = false; $('scanFrame').classList.remove('lock');
+    $('scanVideo').pause();
+    scanShow(res);
+    return;
+  }
+  again();
+}
 async function scanShoot() {
   if (scan.busy) return;
   const crop = scanGrab(); if (!crop) { scanStatus('Die Kamera liefert noch kein Bild.', true); return; }
-  scan.busy = true; scan.crop = crop;
+  scan.busy = true; scan.crop = crop; clearTimeout(scan.autoTimer); scan.lock = false; $('scanFrame').classList.remove('lock');
   if (scan.src === $('scanVideo')) $('scanVideo').pause();
   scanState('busy');
   await new Promise(r => setTimeout(r, 30));
@@ -3350,7 +3848,7 @@ function scanPick(i) {
 function scanAgain() {
   scan.list = []; scan.pick = null;
   if (scan.noCam) { $('scanImg').hidden = true; scanState('nocam'); return; }   // ohne Kamera: nächstes Foto
-  if (scan.stream && scan.src === $('scanVideo')) { $('scanVideo').play().catch(() => {}); scanState('live'); return; }
+  if (scan.stream && scan.src === $('scanVideo')) { $('scanVideo').play().catch(() => {}); scanState('live'); scanAutoStart(); return; }
   $('scanImg').hidden = true; $('scanVideo').hidden = false;          // nach einem Foto zurück zur Kamera
   scanState('start'); scanCamera();
 }
@@ -3895,6 +4393,10 @@ document.addEventListener('click', ev => {
   else if (act === 'del-yes') { app.confirmDel = null; setZ(z.id, x => ({ readings: x.readings.filter(r => r.datum !== t.dataset.d) }), 'Ablesung gelöscht'); }
   else if (act === 'edit-contract') openContract(t.dataset.id);
   else if (act === 'new-contract') openContract();
+  else if (act === 'old-contract') openContract(undefined, 'old');
+  else if (act === 'bill-import') billImportStart();
+  else if (act === 'close-imp') $('impDlg').close();
+  else if (act === 'imp-apply') impApply();
   else if (act === 'edit-z') openMeterEditor('z', t.dataset.id);
   else if (act === 'new-z') openMeterEditor('z', null, t.dataset.hh);
   else if (act === 'edit-hh') openMeterEditor('hh', t.dataset.id);
