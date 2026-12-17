@@ -727,6 +727,50 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
 .xmas .nav[aria-selected="true"]::after { content: "★"; margin-left: auto; font-size: 11px; color: var(--gold); animation: star2 1.8s ease-in-out infinite alternate; }
 @keyframes star { from { opacity: .45; transform: translateX(-50%) scale(.8); } to { opacity: 1; transform: translateX(-50%) scale(1.15); } }
 @keyframes star2 { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
+
+/* Zähler scannen */
+.field-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+.field-h label { font-size: 13px; font-weight: 600; color: var(--fg2); }
+.scan-btn { padding: 0 12px; }
+.grid2 .scan-btn { padding: 0 9px; }
+.grid2 .scan-btn .t { display: none; }
+#scanDlg { margin: 0 auto; background: #0b0f0e; color: #fff; }
+.scan-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px 18px; }
+.scan-top h2 { font-size: 18px; font-weight: 700; }
+.scan-top span { display: block; font-size: 13px; color: rgb(255 255 255 / .7); }
+.scan-top .icon-btn { color: #fff; width: 44px; height: 44px; }
+.scan-top .icon-btn:hover { background: rgb(255 255 255 / .12); color: #fff; }
+.scan-view { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #000; }
+.scan-view video, .scan-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-empty { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px; text-align: center; color: rgba(255,255,255,.55); }
+.scan-empty p { margin: 0; max-width: 280px; font-size: 15px; line-height: 1.45; }
+#scanDlg[data-state="nocam"] .scan-empty { display: flex; }
+.scan-frame { position: absolute; left: 50%; top: 44%; width: min(86%, 540px); aspect-ratio: 3.6 / 1; transform: translate(-50%, -50%); border-radius: 14px; border: 3px solid #fff; box-shadow: 0 0 0 200vmax rgb(0 0 0 / .52); pointer-events: none; }
+.scan-frame p { position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 86vw; text-align: center; font-size: 14px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .6); }
+.scan-panel { display: grid; gap: 12px; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
+.scan-status { text-align: center; font-size: 14px; color: rgb(255 255 255 / .75); min-height: 1.3em; }
+.scan-status.err { color: #ffb4a8; }
+.scan-ctl { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.scan-side { justify-self: start; }
+.scan-side.r { justify-self: end; }
+.btn.dark { background: rgb(255 255 255 / .14); color: #fff; }
+.btn.dark[aria-pressed="true"] { background: #fff; color: #0b0f0e; }
+.scan-shot { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; background: none; padding: 5px; cursor: pointer; }
+.scan-shot i { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff; transition: transform .15s; }
+.scan-shot:active i { transform: scale(.88); }
+.scan-shot:disabled { opacity: .45; cursor: default; }
+.scan-res { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.scan-res canvas { max-width: 100%; height: 52px; width: auto; border-radius: 8px; background: #fff; }
+.scan-val { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 42px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.scan-val small { font-family: var(--font); font-size: 17px; font-weight: 600; color: rgb(255 255 255 / .7); margin-left: 6px; letter-spacing: 0; }
+.scan-check { font-size: 14px; color: rgb(255 255 255 / .75); }
+.scan-check.ok { color: #86e0ad; }
+.scan-check.bad { color: #ffb4a8; }
+.scan-alts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.scan-alts:empty { display: none; }
+.scan-alts button { border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 600; background: rgb(255 255 255 / .14); color: #fff; cursor: pointer; }
+.scan-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scan-btns.one { grid-template-columns: 1fr; }
 </style>
 </head>
 <body>
@@ -737,6 +781,9 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v11.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M13.5 3.8V8.5H18M9 12.5h6M9 16h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.8 8.6A2.6 2.6 0 0 1 6.4 6h1.7l1.3-1.9c.3-.4.7-.6 1.2-.6h2.8c.5 0 .9.2 1.2.6L15.9 6h1.7a2.6 2.6 0 0 1 2.6 2.6v7.8a2.6 2.6 0 0 1-2.6 2.6H6.4a2.6 2.6 0 0 1-2.6-2.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.4" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M13 2.5 5.5 13.2h5.6L10 21.5l8.5-11.2h-5.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="9.6" r="1.7" fill="currentColor"/><path d="m4 17.5 5-5 4 4 2.5-2.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.1" fill="currentColor"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
@@ -816,6 +863,40 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
   </form>
 </dialog>
 
+<dialog class="full" id="scanDlg" aria-labelledby="scanTitle" data-state="start">
+  <div class="scan-top">
+    <div><h2 id="scanTitle">Zähler scannen</h2><span id="scanSub"></span></div>
+    <button class="icon-btn" type="button" data-act="close-scan" aria-label="Schließen"><svg width="22" height="22"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="scan-view" id="scanView">
+    <video id="scanVideo" playsinline muted autoplay></video>
+    <img id="scanImg" alt="" hidden>
+    <div class="scan-frame" id="scanFrame"><p id="scanHint">Nur die Ziffern des Zählerstands in den Rahmen</p></div>
+    <div class="scan-empty"><svg width="56" height="56"><use href="#i-camera"/></svg><p>Fotografiere den Zähler so, dass die Ziffern gut lesbar in der Bildmitte sind.</p></div>
+  </div>
+  <div class="scan-panel">
+    <div class="scan-res" id="scanRes" hidden>
+      <canvas id="scanCrop" aria-hidden="true"></canvas>
+      <div class="scan-val" id="scanVal"></div>
+      <p class="scan-check" id="scanCheck"></p>
+      <div class="scan-alts" id="scanAlts"></div>
+    </div>
+    <p class="scan-status" id="scanStatus" aria-live="polite"></p>
+    <div class="scan-ctl" id="scanCtl">
+      <button class="btn dark scan-side" type="button" data-act="scan-photo"><svg width="18" height="18"><use href="#i-image"/></svg>Foto</button>
+      <button class="scan-shot" id="scanShot" type="button" data-act="scan-shot" aria-label="Ziffern erkennen"><i></i></button>
+      <button class="btn dark scan-side r" id="scanTorch" type="button" data-act="scan-torch" aria-pressed="false" hidden><svg width="18" height="18"><use href="#i-torch"/></svg>Licht</button>
+    </div>
+    <div class="scan-btns" id="scanBtns" hidden>
+      <button class="btn dark" type="button" data-act="scan-again">Nochmal</button>
+      <button class="btn primary" id="scanUse" type="button" data-act="scan-use">Übernehmen</button>
+    </div>
+    <div class="scan-btns one" id="scanNoCam" hidden>
+      <button class="btn primary" type="button" data-act="scan-photo"><svg width="18" height="18"><use href="#i-camera"/></svg>Foto aufnehmen</button>
+    </div>
+    <input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
+  </div>
+</dialog>
 <dialog class="full" id="contractDlg" aria-labelledby="ctTitle">
   <div class="full-top">
     <h2 id="ctTitle">Vertrag</h2>
@@ -858,9 +939,13 @@ dialog.full[open] { display: flex; animation: up .4s var(--ease); }
 
 <script>
 'use strict';
-const VERSION = '2.1';
+const VERSION = '2.2';
 // Neuigkeiten, die nach einem Update einmalig angezeigt werden (neueste zuerst)
 const CHANGELOG = [
+  { v: '2.2', datum: '2026-12-17', items: [
+    ['camera', 'strom', 'Zähler scannen', 'Beim Ablesen gibt es jetzt den Knopf „Scannen“. Halte die Kamera auf die Ziffern, das Zählerbuch liest den Stand und prüft ihn mit deinem bisherigen Verbrauch. Ist es zu dunkel, hilft der Knopf „Licht“ oder ein Foto mit Blitz. Das Bild bleibt auf deinem Handy.'],
+    ['euro', 'geld', 'Abschlag übersichtlicher', 'Der nötige Abschlag steht jetzt kompakt in Kacheln: was du zahlst, was nötig ist und was am Jahresende übrig bleibt.'],
+  ] },
   { v: '2.1', datum: '2026-12-17', items: [
     ['euro', 'geld', 'Der Abschlag steht vorne', 'Groß oben siehst du jetzt, welcher Abschlag ab jetzt nötig ist, damit dein Abrechnungsjahr aufgeht. Eingerechnet sind dein Verbrauch, Arbeits- und Grundpreis, Preisänderungen, ein Bonus und was du schon gezahlt hast. Guthaben oder Nachzahlung stehen darunter.'],
     ['target', 'geld', 'Mit Polster und Blick aufs nächste Jahr', 'Beim Zähler steht zusätzlich ein Betrag mit Polster für etwas höheren Verbrauch. Kurz vor Jahresende siehst du auch, was fürs nächste Abrechnungsjahr passt.'],
@@ -2631,7 +2716,7 @@ function openEntry(zids, editDatum) {
     const hh = many && s.haushalte.length > 1 && hhOf(z).id !== lastHH ? `<b class="eyebrow" style="margin-top:4px">${esc(hhOf(z).name)}</b>` : '';
     lastHH = hhOf(z).id;
     const val = x => x == null ? '' : String(x).replace('.', ',');
-    const inp = (suffix, label, v) => `<div class="field"><label for="en-${id}${suffix}">${label}</label><div class="unit"><input id="en-${id}${suffix}" data-zin="${id}" class="input big" type="text" inputmode="decimal" autocomplete="off" value="${val(v)}"><span>${u}</span></div></div>`;
+    const inp = (suffix, label, v) => `<div class="field"><div class="field-h"><label for="en-${id}${suffix}">${label}</label><button class="btn sm soft scan-btn" type="button" data-act="scan" data-z="${id}" data-k="${suffix ? 'standNT' : 'stand'}" aria-label="${label} mit der Kamera scannen">${icon('camera', 18)}<span class="t">Scannen</span></button></div><div class="unit"><input id="en-${id}${suffix}" data-zin="${id}" class="input big" type="text" inputmode="decimal" autocomplete="off" value="${val(v)}"><span>${u}</span></div></div>`;
     return `${hh}<div class="me-row" id="row-${id}"><div class="hd">${mic(z, 'sm')}<div style="display:grid"><b>${esc(z.name)}</b><span>${last ? `Zuletzt ${standText(last, z)} am ${fmtDs(last.datum)}` : 'Noch keine Ablesung'}</span></div></div>
       ${z.zweitarif ? `<div class="grid2">${inp('', 'HT (Tag)', r?.stand)}${inp('-nt', 'NT (Nacht)', r?.standNT)}</div>` : inp('', many ? 'Zählerstand' : 'Zählerstand', r?.stand)}
       <p class="preview" id="pv-${id}"></p><p class="msg" id="msg-${id}" hidden></p></div>`;
@@ -2674,6 +2759,610 @@ function entryResults() {
 function updatePreview() { for (const { z, res } of entryResults()) { const pv = $('pv-' + z.id); if (pv) pv.textContent = res.info || ''; showMsg($('msg-' + z.id), ''); $('row-' + z.id)?.classList.remove('err'); } }
 $('enDatum').addEventListener('input', () => { app.pendingWarn = null; showMsg($('enMsg'), ''); updatePreview(); });
 $('enRows').addEventListener('input', () => { app.pendingWarn = null; showMsg($('enMsg'), ''); $('enSubmit').textContent = $('editDatum').value ? 'Änderung speichern' : 'Speichern'; updatePreview(); });
+
+// ================= Zähler scannen =================
+// Kamera und Texterkennung laufen komplett auf dem Gerät. Die Texterkennung (Tesseract.js, Ordner ocr/)
+// wird erst beim ersten Scannen geladen und danach vom Service Worker für offline gespeichert.
+const scan = { z: null, k: 'stand', stream: null, src: null, busy: false, list: [], pick: null, crop: null, photo: false, torch: false };
+const ocr = { ready: null, pct: 0 };
+function loadScript(src) { return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('script')); document.head.appendChild(s); }); }
+// Neuere Handys können WebAssembly-SIMD, dann nimmt die Erkennung den schnelleren Rechenkern
+function wasmSimd() { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch { return false; } }
+function ocrInit() {
+  if (ocr.ready) return ocr.ready;
+  const base = new URL('ocr/', location.href).href;
+  ocr.pct = 0;
+  ocr.ready = (async () => {
+    if (!window.Tesseract) await loadScript(base + 'tesseract.min.js');
+    const w = await Tesseract.createWorker('eng', 1, {
+      workerPath: base + 'worker.min.js', workerBlobURL: false,
+      corePath: base + (wasmSimd() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'),
+      langPath: base.replace(/\/$/, ''), gzip: true,
+      logger: m => {
+        const p = m.status === 'loading tesseract core' ? m.progress * 50 : m.status === 'loading language traineddata' ? 50 + m.progress * 45 : m.status === 'initializing api' ? 95 + m.progress * 5 : null;
+        if (p != null) { ocr.pct = Math.max(ocr.pct, Math.round(p)); if (!scan.busy && $('scanDlg').open && $('scanDlg').dataset.state === 'live') scanStatus(); }
+      },
+    });
+    await w.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: '7' });
+    ocr.pct = 100;
+    return w;
+  })();
+  ocr.ready.catch(() => { ocr.ready = null; });
+  return ocr.ready;
+}
+function scanState(s) {
+  const d = $('scanDlg'); d.dataset.state = s;
+  $('scanCtl').hidden = !(s === 'live' || s === 'busy');
+  $('scanShot').disabled = s === 'busy';
+  $('scanRes').hidden = s !== 'result';
+  $('scanBtns').hidden = s !== 'result';
+  $('scanNoCam').hidden = s !== 'nocam';
+  $('scanFrame').hidden = s === 'nocam' || s === 'result';
+  scanStatus();
+}
+function scanStatus(msg, err) {
+  const el = $('scanStatus'), s = $('scanDlg').dataset.state;
+  if (msg == null) msg = s === 'start' ? 'Kamera startet …'
+    : s === 'busy' ? 'Erkenne Ziffern …'
+    : s === 'live' ? (scan.dark && !scan.torch ? ($('scanTorch').hidden ? 'Zu dunkel? Mit „Foto“ kannst du den Blitz deiner Kamera nutzen.' : 'Zu dunkel? Tippe auf „Licht“.')
+      : ocr.ready && ocr.pct < 100 ? `Texterkennung wird geladen (nur beim ersten Mal) … ${ocr.pct} %` : scan.photo ? 'Ziffern im Rahmen? Dann auslösen.' : 'Ziffern in den Rahmen, dann auslösen')
+    : s === 'nocam' ? scan.noCam || '' : '';
+  el.textContent = msg; el.classList.toggle('err', !!err);
+}
+function openScan(zid, k) {
+  const z = app.state.zaehler.find(x => x.id === zid); if (!z) return;
+  Object.assign(scan, { z, k: k || 'stand', list: [], pick: null, crop: null, photo: false, busy: false, noCam: null, dark: false, torch: false });
+  $('scanSub').textContent = zLabel(z) + (z.zweitarif ? (scan.k === 'standNT' ? ' · NT (Nacht)' : ' · HT (Tag)') : '');
+  $('scanHint').textContent = 'Die Ziffern des Zählerstands in den Rahmen';
+  $('scanImg').hidden = true; $('scanVideo').hidden = false;
+  scanState('start');
+  $('scanDlg').showModal();
+  ocrInit().catch(() => {});
+  scanCamera();
+}
+async function scanCamera() {
+  scanStop();
+  const v = $('scanVideo');
+  if (!navigator.mediaDevices?.getUserMedia) { scan.noCam = 'Die Kamera lässt sich hier nicht direkt öffnen. Nimm stattdessen ein Foto auf.'; scanState('nocam'); return; }
+  try {
+    scan.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    if (!$('scanDlg').open) { scanStop(); return; }
+    v.srcObject = scan.stream; await v.play().catch(() => {});
+    scan.src = v; scan.photo = false; scan.noCam = null; $('scanImg').hidden = true; v.hidden = false;
+    scan.torch = false; scan.dark = false; $('scanTorch').setAttribute('aria-pressed', 'false'); $('scanTorch').hidden = true;
+    // Kann diese Kamera leuchten? Manche Handys melden das erst, wenn schon Bilder kommen
+    const stream = scan.stream, tr = stream.getVideoTracks()[0];
+    const torchCheck = () => { if (scan.stream !== stream || !tr || !tr.getCapabilities) return; try { if (tr.getCapabilities().torch) { $('scanTorch').hidden = false; scanStatus(); } } catch { /* unbekannt */ } };
+    torchCheck(); setTimeout(torchCheck, 700); setTimeout(torchCheck, 2000);
+    scan.lightTimer = setInterval(scanLight, 1200);
+    scanState('live');
+  } catch (e) {
+    scan.noCam = e && e.name === 'NotAllowedError' ? 'Die Kamera ist nicht erlaubt. Du kannst den Zugriff in den Einstellungen erlauben oder ein Foto aufnehmen.' : 'Keine Kamera gefunden. Nimm stattdessen ein Foto auf.';
+    scanState('nocam');
+  }
+}
+function scanStop() { clearInterval(scan.lightTimer); scan.lightTimer = null; if (scan.stream) { scan.stream.getTracks().forEach(t => t.stop()); scan.stream = null; } $('scanVideo').srcObject = null; scan.torch = false; }
+// Licht (Taschenlampe des Handys) an- und ausschalten, solange die Kamera läuft
+async function scanTorch() {
+  const tr = scan.stream && scan.stream.getVideoTracks()[0], b = $('scanTorch'); if (!tr) return;
+  const on = !scan.torch; scan.torch = on; b.setAttribute('aria-pressed', String(on));
+  try { await tr.applyConstraints({ advanced: [{ torch: on }] }); scanStatus(); }
+  catch { scan.torch = false; b.setAttribute('aria-pressed', 'false'); scanStatus('Das Licht lässt sich hier nicht einschalten. Mit „Foto“ kannst du den Blitz deiner Kamera nutzen.', true); }
+}
+// Ist das Kamerabild zu dunkel? Dann auf Licht oder Foto mit Blitz hinweisen
+function scanLight() {
+  const v = $('scanVideo');
+  if (!scan.stream || scan.photo || $('scanDlg').dataset.state !== 'live' || !v.videoWidth) return;
+  const c = scanLight.c || (scanLight.c = Object.assign(document.createElement('canvas'), { width: 32, height: 18 })), x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(v, 0, 0, 32, 18);
+  const p = x.getImageData(0, 0, 32, 18).data; let s = 0;
+  for (let i = 0; i < p.length; i += 4) s += p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114;
+  const m = s / (p.length / 4), dark = scan.dark ? m < 60 : m < 40;
+  if (dark !== scan.dark) { scan.dark = dark; scanStatus(); }
+}
+$('scanDlg').addEventListener('close', () => { scanStop(); scan.busy = false; });
+$('scanFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const img = $('scanImg'), url = URL.createObjectURL(f);
+  img.onload = () => { scanStop(); scan.src = img; scan.photo = true; img.hidden = false; $('scanVideo').hidden = true; $('scanTorch').hidden = true; scanState('live'); scanShoot(); };
+  img.onerror = () => scanStatus('Das Foto konnte nicht geöffnet werden.', true);
+  if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+  img.dataset.url = url; img.src = url;
+});
+// Ausschnitt im Rahmen aus Video oder Foto holen (beide füllen die Fläche wie object-fit: cover)
+function scanGrab(full, grow = 1, shift = 0) {
+  const src = scan.src; if (!src) return null;
+  const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight; if (!sw || !sh) return null;
+  let x = 0, y = 0, w = sw, h = sh;
+  if (!full) {
+    const v = $('scanView').getBoundingClientRect(), f = $('scanFrame').getBoundingClientRect();
+    const s = Math.max(v.width / sw, v.height / sh), ox = (v.width - sw * s) / 2, oy = (v.height - sh * s) / 2;
+    x = Math.max(0, (f.left - v.left - ox) / s); y = Math.max(0, (f.top - v.top - oy) / s);
+    w = Math.min(sw - x, f.width / s); h = Math.min(sh - y, f.height / s);
+    if (grow !== 1 || shift) {   // etwas größerer, kleinerer oder verschobener Ausschnitt
+      const cx = x + w / 2, cy = y + h / 2 + shift * h; w *= grow; h *= grow;
+      x = Math.max(0, cx - w / 2); y = Math.max(0, cy - h / 2); w = Math.min(sw - x, w); h = Math.min(sh - y, h);
+    }
+  }
+  const k = Math.min(1, 1600 / w), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
+  return c;
+}
+// Bild für die Erkennung aufbereiten: grau, Kontrast strecken, dunkle Ziffern auf hellem Grund.
+// "bin" macht reines Schwarz-Weiß, "bold" verdickt die Striche (hilft bei Segment-Anzeigen).
+function scanPrep(crop, variant, H = 84) {
+  const sc = H / crop.height, w = Math.max(1, Math.round(crop.width * sc)), pad = 18;
+  const c = document.createElement('canvas'); c.width = w + pad * 2; c.height = H + pad * 2;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.drawImage(crop, pad, pad, w, H);
+  const img = x.getImageData(pad, pad, w, H), p = img.data, n = w * H, g = new Float32Array(n);
+  for (let i = 0; i < n; i++) g[i] = p[i * 4] * 0.299 + p[i * 4 + 1] * 0.587 + p[i * 4 + 2] * 0.114;
+  const sorted = Float32Array.from(g).sort(), lo = sorted[Math.floor(n * 0.02)], hi = Math.max(lo + 1, sorted[Math.floor(n * 0.98)]);
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) { g[i] = Math.max(0, Math.min(255, (g[i] - lo) * 255 / (hi - lo))); hist[g[i] | 0]++; }
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, best = -1, th = 128;
+  for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += i * hist[i]; const d = sB / wB - (sum - sB) / wF, v = wB * wF * d * d; if (v > best) { best = v; th = i; } }
+  let bright = 0; for (let i = 0; i < n; i++) if (g[i] > th) bright++;
+  if (bright < n / 2) { for (let i = 0; i < n; i++) g[i] = 255 - g[i]; th = 255 - th; }
+  let out = g;
+  if (variant !== 'gray') {
+    out = new Float32Array(n); for (let i = 0; i < n; i++) out[i] = g[i] > th ? 255 : 0;
+    if (variant === 'bold') {
+      const r = Math.max(1, Math.round(H / 40));
+      for (let pass = 0; pass < 2; pass++) {
+        const src = Float32Array.from(out);
+        for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < w; xx++) {
+          let m = 255;
+          for (let dy = -r; dy <= r && m; dy++) { const y2 = yy + dy; if (y2 < 0 || y2 >= H) continue; for (let dx = -r; dx <= r; dx++) { const x2 = xx + dx; if (x2 >= 0 && x2 < w && src[y2 * w + x2] === 0) { m = 0; break; } } }
+          out[yy * w + xx] = m;
+        }
+      }
+    }
+  }
+  for (let i = 0; i < n; i++) { p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = out[i]; p[i * 4 + 3] = 255; }
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.putImageData(img, pad, pad);
+  return c;
+}
+// Digitale Zähler zeigen Sieben-Segment-Ziffern. Die erkennt Tesseract schlecht, deshalb eine eigene, einfache Auswertung:
+// Schräglage ausgleichen, Ziffern trennen, je Ziffer die sieben Segmente prüfen.
+const SEG7 = { abcdef: 0, bc: 1, abdeg: 2, abcdg: 3, bcfg: 4, acdfg: 5, acdefg: 6, cdefg: 6, abc: 7, abcf: 7, abcdefg: 8, abcdfg: 9, abcfg: 9 };
+function scanSeg7(crop) {
+  const c = scanPrep(crop, 'bin', 120), W = c.width, H = c.height, pad = 18;
+  const p = c.getContext('2d').getImageData(0, 0, W, H).data, pts = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (p[(y * W + x) * 4] < 128) pts.push(x, y);
+  if (pts.length < 60) return '';
+  let best = null;
+  for (let s = -0.3; s <= 0.301; s += 0.025) {
+    const off = Math.ceil(0.3 * H), cols = new Uint16Array(W + 2 * off);
+    for (let i = 0; i < pts.length; i += 2) cols[Math.round(pts[i] + s * (pts[i + 1] - H / 2)) + off]++;
+    let a = 0, b = cols.length - 1; while (a < b && !cols[a]) a++; while (b > a && !cols[b]) b--;
+    let empty = 0; for (let x = a; x <= b; x++) if (cols[x] <= 1) empty++;
+    if (!best || empty > best.empty + 1 || (empty >= best.empty - 1 && Math.abs(s) < Math.abs(best.s) && empty >= best.empty)) best = { s, off, empty };
+  }
+  const { s, off } = best, BW = W + 2 * off, img = new Uint8Array(BW * H);
+  for (let i = 0; i < pts.length; i += 2) { const x = Math.round(pts[i] + s * (pts[i + 1] - H / 2)) + off, y = pts[i + 1]; img[y * BW + x] = 1; if (x + 1 < BW) img[y * BW + x + 1] = 1; }
+  const cols = new Uint16Array(BW); for (let y = 0; y < H; y++) for (let x = 0; x < BW; x++) cols[x] += img[y * BW + x];
+  let boxes = [];
+  for (let x = 0; x < BW;) { if (cols[x] > 1) { const x0 = x; while (x < BW && cols[x] > 1) x++; boxes.push({ x0, x1: x }); } else x++; }
+  for (const b of boxes) {
+    let y0 = H, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = b.x0; x < b.x1; x++) if (img[y * BW + x]) { if (y < y0) y0 = y; y1 = y; break; }
+    Object.assign(b, { y0, y1: y1 + 1, h: y1 + 1 - y0, w: b.x1 - b.x0 });
+  }
+  // Rahmenlinien und Balken (zu breit oder über die ganze Höhe) sind keine Ziffern
+  boxes = boxes.filter(b => b.h > 0 && b.w <= b.h * 1.1 && b.h < (H - 2 * pad) * 0.97);
+  if (!boxes.length) return '';
+  const mh = Math.max(...boxes.map(b => b.h));
+  const ds7 = boxes.filter(b => b.h >= mh * 0.65), res = [];
+  for (const b of ds7) {
+    if (b.w < b.h * 0.3) { res.push(1); continue; }
+    const on = (fx0, fx1, fy0, fy1) => {
+      let n = 0, d = 0;
+      for (let y = Math.floor(b.y0 + fy0 * b.h); y < b.y0 + fy1 * b.h; y++) for (let x = Math.floor(b.x0 + fx0 * b.w); x < b.x0 + fx1 * b.w; x++) { n++; d += img[y * BW + x]; }
+      return n ? d / n : 0;
+    };
+    const seg = { a: on(.3, .7, 0, .14), b: on(.72, 1, .16, .42), c: on(.72, 1, .58, .84), d: on(.3, .7, .86, 1), e: on(0, .28, .58, .84), f: on(0, .28, .16, .42), g: on(.3, .7, .43, .57) };
+    const key = Object.keys(seg).filter(k => seg[k] > 0.3).join('');
+    let dg = SEG7[key];
+    if (dg == null) {
+      let bd = 9, hit = null, ties = 0;
+      for (const [k2, v] of Object.entries(SEG7)) {
+        const dist = [...'abcdefg'].filter(ch => k2.includes(ch) !== key.includes(ch)).length;
+        if (dist < bd) { bd = dist; hit = v; ties = 0; } else if (dist === bd && v !== hit) ties++;
+      }
+      dg = bd <= 1 && !ties ? hit : null;
+    }
+    res.push(dg);
+  }
+  // Am Rand angeschnittene Ziffern weglassen, unlesbare Ziffern in der Mitte machen das Ergebnis unbrauchbar
+  while (res.length && res[0] == null) res.shift();
+  while (res.length && res[res.length - 1] == null) res.pop();
+  if (res.some(x => x == null)) return '';
+  const out = res.join('');
+  return out.length >= 3 ? out : '';
+}
+// ---- Zahlenrollen: helle Ziffern im dunklen Zählwerk (Ferraris-Stromzähler, viele Gaszähler) ----
+// Tesseract liest diese Zählerschriften schlecht. Deshalb eine eigene Auswertung: Zählwerk im Bild finden, Ziffern einzeln
+// freistellen, mit Vorlagen gängiger Schriften vergleichen und das Ergebnis mit dem bisherigen Verbrauch abgleichen.
+// 140 Ziffernvorlagen, je 24×36 Pixel als Bits (DIN, Helvetica, Arial, Avenir, Courier u. a.), damit jedes Handy gleich erkennt
+const ROLL_TPL = 'AAB/AAH/gAP/wAP/4Af/4Afj8AfD8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfD8Afn8Af/4AP/4AH/wAD/gAB+AAEAH8AAP8AAf8AB/8AB/8AB/8AB78ABz8ABD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8AAD8ACAH8AAP+AAf/AA//gB//gB+PwB8PwB8HwB8HwB8HwB4HwAAPwAAPwAAPgAAfgAAfgAA/AAA/AAB+AAB+AAD8AAD8AAH4AAH4AAPwAAfwAAfgAA/AAA/AAB+AAB+AAB//wB//wB//wB//wB//wAwB/AAD/gAP/wAP/4Af/4Afj8AfD8AfB8AfB8AfB8AAB8AAB8AAB8AAD8AAD8AAf4AAfwAAfgAAfwAAf4AAD8AAD8AAB8AAB8AAB8AfB8AfB8AfB8AfB8AfD8Afn8Af/4AP/4AP/wAH/gAB+AAQAPwAAPwAAPwAAPgAAfgAAfgAAfAAA/AAA/AAA+AAA+AAB+AAB8AAB8AAD8AAD8+AD4+AH4+AH4+AHw+AHw+APw+APw+APg+APg+Afh+Af//gf//gf//gf//gP//gAB+AAA+AAA+AAA+AAA+AFB//wB//wB//wB//wB//wB8AAB8AAB8AAB8AAB8AAB8AAB8AAB8AAB9+AB//gB//gB//wB/fwB8PwAAHwAAHwAAHwAAHwAAHwAAHwAAHwAAHwB8HwB8HwB8PwB+fwB//gA//gAf/AAP+AAH4ABgAPwAAPgAAfgAAfgAA/AAA/AAA/AAB+AAB+AAB8AAD8AAD8AAH4AAH4AAH+AAP/wAP/4AP/4Af/8Afn8AfD8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfD8Afn8Af/4AP/4AH/wAD/gAB+AAcP//AP//AP//AP//AP//APg/APg/APg+AHg+AAB+AAB+AAB8AAD8AAD8AAD4AAD4AAH4AAH4AAHwAAPwAAPwAAPgAAfgAAfgAAfgAAfAAA/AAA/AAA+AAB+AAB+AAB+AAB8AAD8AAD8AAD4AAIAH4AAP+AAf/AA//gB//gB+fwB8PwB8HwB8HwB8HwB8HwB8HwB8HwB8PwB+PgA//gA//AAf/AA//gB+fgB8PwB8HwB8HwB8HwB8HwB8HwB8HwB8HwB8HwB8PwB+fwB//gA//gAf/AAP+AAH4ACQB+AAH/gAP/wAP/4Af/4Afn8AfD8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfB8AfD8Afn4Af/4Af/4AP/wAH/wAAPwAAPgAAfgAAfgAA/AAA/AAA+AAB+AAB+AAD8AAD8AAD8AAH4AAH4AAHwAAAA/wAD/8AH/+AP//Af//gfw/gfgPw/APw/AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw+AHw/AHw/APwfgfwfw/gP//gP//AH/+AB/8AAfgABAB+AAD+AAP+AAf+AAf+AAf+AAe+AAY+AAQ+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAA+AAgD/AAH/wAf/4A//8A//+B/D+B+A/D8A/D8AfD4AfAAAfAAAfAAAfAAA/AAB/AAD+AAD8AAH4AAP4AAfwAA/gAA/AAB+AAD+AAH8AAP4AAPwAAfwAA/gAB/AAD/AAD///D///D///D///D///AMA/wAD/8AH/+AP//AP//gfw/g/gfw/APw+AHwAAHwAAHwAAHwAAPwAAPwAA/gAP/gAP/AAP+AAP/AAP/gAAfwAAPwAAHwAAHwAAH4AAH4AAHw+AHw/APw/gfwf4/gP//gP//AH/+AB/4AAfgAEAA/AAA/AAB+AAB+AAD8AAD8AAH4AAH4AAPwAAPwAAPwAAfgAAfgAA/AAA/AAB+D4B+D4D8D4D8D4H4D4H4D4PwD4PwD4fgD4fgD4fgH4f///f///f///f///f//+AAD4AAD4AAD4AAD4AAD4BR///B///B///B///B///B8AAB8AAB8AAB8AAB8AAB8AAB8/AB//wB//4B//8B//+B/j+B+B/B8A/AAAfAAAfAAAfAAAfAAAfAAAfAAAfB4AfD8AfD8A/B+B/B/j+A//+A//8Af/4AH/gAB+AAYAD8AAD8AAH4AAH4AAPwAAPwAAfgAAfgAA/AAA/AAB+AAB+AAD8AAD8AAH4AAH/8AP/+AP//AP//gf5/gfgPw/APw+AHw+AHw+AHw+AHw+AHw+AHw/APw/gfgf5/gf//AP//AH/+AD/4AA/gAHP//+P//+P//+P//+P//+PgD8PgD8PgD8PgH4PgH4AAPwAAPwAAPwAAfgAAfgAA/AAA/AAA/AAB+AAB+AAD8AAD8AAD8AAH4AAH4AAPwAAPwAAPwAAfgAAfgAA/gAA/AAA/AAB+AAB+AAB+AACAD/AAH/wAf/4A//8A//+B/D+B+A/D8AfD8AfD4AfD4Afj8AfD8AfB+A/B/B+A//+Af/8Af/4A//+B//+B/B/D8A/D4Afj4APj4APj4APj4APj4Afj8Afj+A/B/j/B//+A//8Af/4AH/wAB/AAkAfwAB/8AH//AP//AP//gfw/wfgPw/AHw+AHw+AH4+AH4+AHw+AHw+AHw/APw/gfgfw/gf//gP//AH//AD/+AAB+AAD8AAD8AAH4AAH4AAPwAAPwAAfwAAfgAA/AAA/AAB/AAB+AAD+AAD8AAAAH8AA//gB//wD//4H8H8PwD8PgB+PgA+fAA+fAAefAAfeAAfeAAfeAAfeAAfeAAP+AAP+AAP+AAP+AAPeAAfeAAfeAAfeAAfeAAffAAffAAefAA+PgA+PgB+HwD8H8H8D//4B//wA//AAH8AAQAB4AAB4AAB4AAD4AAH4AAP4AD/4Af/4Af/4Af/4AAD4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AAB4AIAfwAB/+AH//gP//wfwfwfAH4+AD4+AB88AB98AB98AB98AB94AB8AAB8AAD4AAD4AAHwAAPwAA/gAB/AAH+AAP4AA/wAB/AAD+AAP4AAPwAAfAAA+AAA+AAB8AAB8AAB///////////////8DAP8AA//AD//wH//4H4H4PgD8PgB8fAA8fAA8eAA+eAA8eAB8AAB8AAD4AAP4AH/wAH/AAH/wAD/8AAD8AAB+AAA+AAAfAAAf8AAf+AAf+AAf+AAffAAffAA+fgB+P4H8H//4D//wB//gAP4ABAAA8AAB8AAD8AAD8AAH8AAP8AAP8AAf8AA98AB58AB58ADx8AHh8AHh8APB8AeB8AeB8A8B8B4B8D4B8DwB8HgB8PgB8PAB8P///////////////wAB8AAB8AAB8AAB8AAB8AAB8AAB8AAB8AUP//wP//wP//wP//wPAAAeAAAeAAAeAAAeAAAeAAA+AAA8AAA8/4A9/+A///g///x/Afx8AH54AD4AAD8AAB8AAB8AAB8AAB8AAB8AAB/4AB/4AB/4AD58AD5+APw/gfwf//gP//AH/8AA/gAGAH+AAf/gA//wB//4D8D8HwB8HwA+PgA+PAAefAAAfAAAeAAAeAAAeH/A+f/w+//4///8/4D+/wB+/gA+/AAf/AAf/AAf+AAfeAAfeAAffAAffAAfPAA+PgA+PwB+H8H8D//4B//wA//gAH8AB////////////////wAAPgAAPAAAfAAA+AAA8AAB4AAD4AAHwAAHwAAPgAAPAAAfAAAeAAA+AAB8AAB8AAB8AAD4AAD4AAH4AAHwAAHwAAHwAAPgAAPgAAPgAAPgAAfgAAfAAAfAAAfAAAfAAAgA/wAD/8AP//Af//gfgfg/AHw+AHw8AD48AD58AD48AD4+ADw+AHwfAPgPw/AH/+AD/8AP//Af//w/gPx+AH58AD58AB/4AB/4AB/4AB/4AB/4AB98AB98AD5+AH4/gfwf//gP//AD/+AAfwAJAP4AA//AD//wH//wP4H4PgD8fAB8fAA+eAA++AAe+AAf+AAf+AAf+AAfeAA/fAA/fAB/fgB/PwH/H///D//PB/+fAf4fAAAfAAAeAAAeAAA+fAA+fAA8PAB8PgD4P4P4H//wD//gA//AAP4AAAB/AAP/wAf/8B//+B///D///D/D/n+B/n8A//8Af/4Af/4Af/4Af/4AP/4AP/4AP/4AP/4AP/4AP/4AP/4AP/4AP/4AP/4Af/4Af/4Af/8Af38A/3+A/j/D/j///B///B//+A//8AP/wAB/AAEAA/AAA/AAA/AAB/AAD/AAH/AAf/AP//AP//AP//AP//AP//AP//AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/AAB/ACAH8AAf/gB//4D//8H//+P//+P/f/f4D/fwB/fwB//wA//gA//gA//gB/AAB/AAD/AAH/AAP+AAf8AB/4AD/wAP/gAf/AA/8AD/4AH/gAP/AAP+AAf8AAf4AA////////////////////////AwD/AAP/wAf/8B//+B///D///n/D/n8A/38A//4Af/4Af/4AfwAA/gAB/gAH/AA/+AA/8AA/+AA//AA//gAB/wAA/wAAf/wAf/wAP/wAP/4Af/4Af/8A//+B/3///j///h///A//+Af/4AD/AAQAA/gAB/gAD/gAD/gAH/gAP/gAf/gAf/gA//gB//gD+/gD8/gH4/gP4/gPw/gfg/g/g/h/A/h+A/j8A/j8A/j8B/j///////////////////////8AA/gAA/gAA/gAA/gAA/gAA/gAA/gAA/gFD//+H//+H//+H//+H//+H//+H4AAP4AAPwAAPwAAPwAAPwcAf3/gf//4f//8f//+f///f4H//wD//gB/AAB/AAA/AAA/AAA/AAA//AA//gB//gB//wD//4P/f//+f//8P//4H//wB//gAP8ABgB/gAH/4AP/+A///A///B///j/A/j+A/38Af38AP/4AAP4AAP4fgP5/4P7/+P///P///v////+B//8A//8Af/4Af/4AP/4AP/4AP/4AP/8Af38Af3+A/z/B/z///h///A//+Af/8AP/4AB/AAf///////////////////////////8AAP4AAPwAAfwAA/gAB/AAB/AAD+AAD8AAH8AAP4AAP4AAf4AAfwAAfwAA/gAA/gAB/gAB/gAB/AAD/AAD/AAD/AAD+AAD+AAH+AAH+AAH+AAH+AAH+AAIAP8AA//gD//wH//4P//8f//+f4D+fwD/fgB//gB/fgB/fgB/fwB+f4D+P+f8H//4B//wH//4P//+f/f//4D//gB//gB//AA//AA//AA//AA//gB//wB//4D//+f/f//+P//8H//4B//gAP8ACQD/AAP/wA//4B//+D//+H///H/D/v8B/v8A//4Af/4Af/4Af/4Af/4Af/4Af/4Af/8A//+B/3/n/3///z///x//vwf/PwH8fwAAfwAAf/4A//4A/v8B/n+D/H/v/D//+B//8A//4Af/gAD+AAAAfgAB/8AH/+AP//APwfgfAPgeAHw+ADw8ADw8AD58AD58AB58AB54AB54AB94AB94AB94AB94AB94AB94AB94AB94AB54AB58AB58AD48AD48AD4+ADw+AHwfAPgPgfgP//AH/+AB/8AAfgABAADgAAHgAAPgAAfgAA/gAB/gAD/gAP/gAf/gA/vgA+PgA8PgAwPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAgA/AAP/4Af/8A//+B/A/D8Afj4APjwAH3wAH3wAH3wAHwAAHwAAHwAAPgAAPgAAfAAA/AAB+AAD8AAH4AAPwAAfgAB/AAD+AAH8AAP4AAfwAA/AAB+AAB8AAD4AAH4AAH///3///////////wMAfAAD/4AH/+AP//Afg/A/APg+AHh8AHx8AHw8AHwAAHwAAHwAAPgAAfgAB/AAf+AAf8AAf/AAY/gAAPwAAH4AAD4AAD4AAB8AAB8AAB94AB58AD58AD5+AH4+APw/gfgf//gP/+AD/8AA/gAEAAHwAAHwAAPwAAfwAAfwAA/wAB/wAB/wAD3wAH3wAPnwAPHwAfHwA+HwA8HwB8HwD4HwDwHwHgHwPgHwfAHweAHw+AHw////////////////AAHwAAHwAAHwAAHwAAHwAAHwAAHwAAHwAAHwBQf//A///A///A///A+AAB8AAB8AAB8AAB4AAB4AAB4AAD4AAD5/gD//4D//8D//+H8B/H4AfnwAPgAAPwAAHwAAHwAAHwAAHwAAHwAAH/gAH3wAPnwAPn4Afj4A/D+B+B//+A//4AP/wAD+AAYAPwAB/+AD//AH//gPwPwfgHwfAD4+AD4+AD48AAB8AAB4AAB4AAB4f8B5/+B7//h///h/gPx/AH5+AD58AD58AB98AB98AB98AB98AB98AB88AB4+AD4+AD4fAHwfwfgP//gH//AB/8AAfwAHf///////////////f//+AAB+AAD8AAD4AAHwAAPwAAPgAAfAAAfAAA+AAB+AAB8AAD8AAD4AAD4AAHwAAHwAAPgAAPgAAPgAAfAAAfAAAfAAAfAAA+AAA+AAA+AAA+AAA+AAA+AAA8AAA8AACAB+AAP/wAf/4A//8B+B+B8A/D4AfD4AfD4APD4APD4APD4AfB8AfB+A+A/n8Af/4AP/wA//8B/D+D8A/D4AfnwAPnwAHngAH3gAH3gAH3gAH3wAH3wAPn4APj8AfB+A/B//+A//8AP/wAB/AAkAfAAD/4AH/+AP//Afwfg/APg+AHx8ADx8AD58AB54AB54AB54AB94AB98AD98AD9+AD8+AH8/gP8f5/8P/98H/58D/x8AMB4AAB4AAB4AAD58ADw8AHw+AHw+APgfA/Af//AP/+AD/4AA/gAAAH4AAf/AB//gD//wD//4H//4H+P8P4H8P4H+P4D+f4D+fwD+fwD+fwD+fwD/fwB/fwB/fwB/fwB/fwB/fwB/fwD/fwD+fwD+fwD+f4D+P4D+P4D+P4H8H8P8H//4D//4D//wB//gAf/AAH4AAQAD8AAD8AAH8AAP8AAP8AAf8AB/8AD/8AP/8A//8A//8A/38A/n8A+H8A4H8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AAH8AIAPwAD/+AH//gP//wf//w///4/wf8/gP9/gH9/AH9/AH8AAH8AAH8AAP8AAP4AAf4AA/4AB/wAD/gAH/AAP/AAf+AA/8AB/wAD/gAH/AAP+AAf8AAf4AA///8///9///9///9///////////8DAH4AA/+AD//gD//wH//4P//4P8P8fwH8fwH8fgH8AAH8AAH8AAP8AAf4AD/wAD/gAD/AAH/wAH/4AEP8AAH+AAD+AAD/AAB/AAB/DgB/fgB/fwD/fwD+f8P+P//8P//8H//4D//wA//AAH4ABAAD8AAD+AAH+AAP+AAP+AAf+AA/+AA/+AB/+AD/+AD/+AH/+AP7+Afz+Afj+A/j+B/D+B+D+D+D+H8D+H4D+P4D+PwH+P///////////////////////wAD+AAD+AAD+AAD+AAD+AAD+AAD+AUP//4P//4P//4P//4P//4f//4f//4fwAAfgAAfgAA/gAA/jAA//8A///A///g///x///x/g/5/Af4CAP8AAH8AAH8AAH8AAH8AAH8GAH/+AH//AP9/AP5/gf4///w///wf//gP//AD/8AA/gAGAD8AAf/gA//wB//4D//8H//8P+H+P4D+P4D+fwBgfwAAfwAAfwAAfz/A///g///4///4///8/8H+/4D+/4D+/wB//wB/fwB/fwB/fwB/fwB/f4B+P4D+P+H+H//8H//8D//4B//wAf/AAH8AB////////////////////////////gAB/AAB+AAD+AAH8AAH4AAP4AAfwAAfwAA/gAA/gAB/AAB/AAB+AAD+AAD+AAH8AAH8AAH8AAH4AAP4AAP4AAP4AAP4AAPwAAfwAAfwAAfwAAfwAAfwAAgAfgAD/8AP//AP//gf//g///w/wfw/gP4/AP4/AP4/AP4/APw/gfwfw/gf//gH//AD/+AP//Af//g/5/w/gf5/AP5/AH5/AH9+AH9+AH9/AH9/AP9/gP5/wf4///w///wf//gP//AD/+AAfwAJAHwAA/+AB//gH//wH//4P//4f4f8fwH8fwH+fgD+/gD+/gD+/gD+/gD/fgD/fwD/fwH/f4P/P///H///H///B///A/5/AHD+AAD+AAD+AgD+fwH+fwH8P4P8P//4P//wH//wD//gB/+AAP4AAAB+AAH/wAfB4A8A8A8AeB4AeD4APD4APDwAPnwAPnwAPnwAH3wAH/wAH/wAH/wAH/wAH/wAH/gAH/gAH/wAH/wAH/wAH3wAH3wAH3wAHnwAPjwAPjwAPD4APB4AeA8AeA8A8AeB4AH/wAD/AAEABgAAHgAAfgAB/gAD/gAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAPgAAfwAH//ACAP4AA/+AD//AH//gHg/wOAP4cAH4YAH4YAD4QAD4wAD4AAB4AAD4AAD4AADwAADwAAHgAAHgAAHAAAOAAAcAAA4AAA4AABwAADgAAHAAAOAAAcAAAYABBwADBgACDAAOH//+P//8f//8///4AwB/AAH/wAP/4Aff4A4D8BwB8BgA+DAA+CAA+AAA8AAA8AAA4AABwAADgAAHAAAPwAA/4AD/8AAP+AAB/AAA/AAAfAAAfAAAPgAAPAAAPAAAPAAAPAAAOAAAOAAAcBwAYD8AwD+DgB/+AA/4AAQAAOAAAeAAAeAAA+AAB+AAD+AAD+AAGeAAOeAAMeAAYeAA4eABweABgeADAeAHAeAGAeAMAeAcAeA4AeAwAeBwAeDgAeD///////////////8AAeAAAeAAAeAAAeAAAeAAAeAAAeAAAeAAAeAFAAAGAH/8AP/8AP/4Af/4AcAAAYAAAwAAAwAABwAAB/AAD/4AD/+AH//AAf/gAB/wAAf4AAH4AAD4AAB8AAB8AAA8AAA8AAA8AAA8AAA8AAA8AAA4AAA4AABwAABwPgDgPwHAP8eAH/4AB/AABgAAPAAD8AAPgAA+AAB8AAD4AAHwAAPgAAfAAA/AAA+AAB+AAB8AAD8fgD9/4D//8H8B+H4A/HwAfHwAfnwAPnwAPnwAPnwAHnwAHjwAHjwAHj4AHh4APh4APA8APA8AeAeAcAPh4AD/wAA+AAcf//8f//8f//4///44AB5wABxgADxAADwAADgAADgAAHgAAHAAAPAAAPAAAOAAAOAAAeAAAcAAA8AAA8AAA8AAA4AAB4AABwAADwAADwAADwAADgAAHgAAHAAAPAAAPAAAPAAAOAAAeAAAeAAIAP8AA//AB4HgDgDwHgB4HAB4PAA4PAA4PgB4PgB4HwB4H4DwH8HgD+PAB/+AA/4AAf4AAP8AAP/AA9/gBw/wDwf4HgH4HgD8PAB8PAA8PAA8PAA8PAA8PAA8HgA8HgA4DwB4B8DgA//AAH4ACQD+AAP/gAeD4A8B8B4A8D4AeDwAeDwAfHwAPHwAPnwAPnwAPnwAPnwAPnwAPn4APj4APj8APh8Afh/B/g///AP+fABwfAAA+AAA+AAB8AAB8AAD4AAHwAAPgAAfAAA+AAB8AAPwAB+AADgAAAAAPgAA/4AD48AHw+AHwfAPgfgfgfgfgfw/gPw/gP4/gP5/gP5/gP5/gP9/gP9/gP9/gP9/gP9/gP9/gP9/gP9/gP9/gP9/gP5/gP4/gP4/gP4/gPwfgfwfgfgPgfgPwfAHweAD4+AB/4AAfgABAAMAAA+AAD+AAP+AB/+AH/+AOP+AAP+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAH+AAP+AAP+AAf+AD//wP//8AgA+AAD/wAP/4Af/8A//+B//+B4f/DgP/DAH/GAD/GAD/AAB/AAB/AAB+AAB+AAD+AAD8AAD4AAH4AAHwAAPgAAfAAAeAAA8AAB4AADwAQHAAwGABwMADgf//g///h///j///n///P///P///AMAP4AB/+AD//AH//gOH/gYB/wwB/wwA/wAA/wAA/gAA/gAA/AAB+AAD8AAH/AAf/gA//wAf/4AH/4AB/4AAf8AAP8AAP8AAH8AAH8AAD8AAD4AAD4YADx+ADx/gHj/wHB/4OB//8A//wAP+AAEAAD4AAH4AAH4AAP4AAf4AA/4AA/4AB/4AD/4AHf4AGf4AOf4Acf4A4f4Awf4Bwf4Dgf4DAf4HAf4OAf4cAf4YAf44Af4////////////////////f///AAf4AAf4AAf4AAf4AAf4AAf4AAf4BQH//wH//wP//gP//gP//gf//Af//AYAAAYAAA4AAAwAAA/wAA/+AB//wB//4B//8D//+D///B///AAf/gAH/gAB/gAA/gAAfgAAPgAAPgAAHgAAHDwAHH4APH+AOH/gcH/54H//wD//AA/4AAYAAA4AAP4AA/AAD8AAPwAAfgAB/AAD+AAH+AAH8AAP4AAf4AAf4AA/wAA//8A///B/x/h/g/x/gfx/gf5/gf5/gf9/gP9/gP9/gP9/gP9/gP8/gP4/gP4/gP4fwPwPwfwPwfgD4fAB/8AAfwAHP///P///P///P//+f//+f//+f//8f//8YAB8wAD4wAD4wADwAAHwAAHwAAHgAAPgAAPgAAPAAAfAAAfAAA+AAA+AAA+AAB8AAB8AAB8AAD4AAD4AAD4AAHwAAHwAAPwAAPgAAPgAAfAAAfAACAB/gAH/4AfB+A+B+B8A/D8A/j8A/n8Afn+Afn+A/n/A/D/g+D/58D//4B//gA//gAf/4AP/8AD/+AP//Ae//B+P/j8H/j8D/n4B/34A/34A/34A/n4A/n4A/n8A/D8A/B+B+A/D8Af/wAD/AAkAfgAD/4AHx+APg/AfgfA/gfg/Afx/Afx/Af5/Af5/Af5/Af5/Af5/gf9/gf9/gf9/gf8/wf4/wf4f4f4P//4D//wAY/wAA/wAB/gAB/gAD/AAD+AAH8AAP4AAfwAA/gAB+AAH4AA/gAB4AAAAAD4AAP+AAf/AA+fAB4HgB4DwDwDwDwBwDgB4DgB4HgB4HgB4HgA4HgA4HgA4HAA4HAA4HAA4HAA4HAA4HAA4HgA4HgA4HgA4HgB4HgB4DgB4DgB4DwBwDwDwB4DwB4HgA+fAAf/AAP+AAH4AAQADwAAHwAAfwAA/wAB/wAD5wAPxwAHhwAGBwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAABwAIAPgAB/4AD/8AH4+AHgfAPAPAPAHAOAHgGAHgAAHgAAHgAAHgAAHAAAPAAAPAAAeAAAeAAA8AAB4AAB4AADwAAHgAAHgAAPAAAeAAAeAAA8AAB4AAD4AADwAAHgAAPgAAPAAAP//AP//AP//ADAH4AAf+AA//AB8fgD4HgDwDwAADwAABwAABwAABwAABwAADwAADwAADgAAHgAAfAAD+AAD8AAD/AAAPgAADwAABwAAB4AAB4AAA4AAA4AAA4AAB4BAB4HgB4HgDwDwHwD8fgB//AAf+AAH4ABAAHwAAPwAAPwAAPwAAfwAAdwAA5wAA5wABxwABxwADxwADhwAHhwAHBwAPBwAOBwAeBwAcBwA8BwA4BwB4BwB4BwDwBwDwBwD///D///D///AADwAABwAABwAABwAABwAABwAABwAABwAABwAUD//AD//AD//ADgAADgAADgAADgAADgAADgAADgAADgAAHgAAHgAAHvgAH/4AH/8AHA+AAAfAAAPAAAHgAAHgAAHgAAHgAADgAADgAADgAAHgAAHgAAHgeAPAfAPAPAeAHx+AH/8AB/4AAfgAGAA8AAA8AAB4AAB4AADwAADwAAHgAAHgAAPAAAPAAAeAAAcAAA8AAA94AB/+AB//gD8PgD4DwDwB4HgB4HgB4HgA4HAA8HAA8HAA8HAA8HAA4HAA4HgB4HgB4DwDwD4DwB8PgA//AAf+AAH4ABx//+B//+B//+AAAeAAAeAAAcAAA8AAA8AAB4AAB4AAB4AADwAADwAADwAAHgAAHgAAHAAAPAAAPAAAOAAAeAAAeAAA8AAA8AAA8AAB4AAB4AAB4AADwAADwAADwAAHgAAHgAAHAAAPAAAPAAAgAfgAB/4AD/8AHw+AHgPAPAPAPAPAOAHAOAHAOAHAOAHAPAHAPAPAHgOAHgeAD/8AA/4AB/4AD5+AHgeAPAPAOAHgeAHgeAHgeADgeADgeADgeADgeAHgeAHgPAPgPgPAHw+AD/+AB/4AAfgAJAD4AAf+AA//gB8PgD4DwDwDwDgB4HgB4HgA4HgA8HgA8HgA8HgA8HgA8HgB4HgB4DwB4DwDwB8HwB//wA//gAP3gAAHAAAPAAAPAAAeAAAeAAA8AAA8AAB4AAB4AADwAADwAAHgAAHgAAPAAAAB/AAH/wAf/4A//8A//+B//+B///D/n/D/D/D/B/n+B/n+B/n+B/n+B/n+B/n+B/3+A/3+A/3+A/3+A/3+B/3+B/n+B/n+B/n+B/n+B/j/B/j/D/D/n/B///B//+A//+A//8Af/4AP/wAD/AAEAB/gAH/gAP/gAf/gB//gD//gH//gP//gP//gH//gH9/gDx/gBh/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gAB/gCAH8AA//gB//wD//4H//8H//8P//8P+P+P8H+f4H+f4H+AAH+AAH+AAP+AAP8AAf8AA/8AB/4AB/wAD/gAH/gAP/AAf+AA/8AB/4AB/wAD/wAH/gAP/AAP//+P//+P//+P//+P//+P//+P//+AwB/AAH/wAf/8A//+B//+B///D///D/D/D+B/gOB/gAB/gAB/AAB/AAD/AAP+AB/+AB/4AB/4AB/8AB/+AA//AAD/gAB/gAB/gAA/gAA/h8B/n+B/n/D/j///j///B///B//+A//8AP/4AD/AAQAP/gAP/gAf/gAf/gA//gA//gB//gB//gB//gD//gH9/gH9/gH9/gP5/gP5/gfx/gfx/g/h/g/h/h/B/h/B/j/B/j///////////////////////////8AB/gAB/gAB/gAB/gAB/gAB/gAB/gFD//8D//8D//8D//8D//8D//8D//8D+AAD+AAD+AAD+AAD+AAD+wAD//AH//wH//4H//4H//8H//8GAf+AAP+AAH+AAH+AAH+AAH+AwH+H4H+f4H+f8P+P//8P//8H//4D//wB//gA//AAP8ABgA/4AA/4AB/wAD/wAD/gAH/gAH/AAP+AAP+AAf8AAf8AA/4AA//wB//8B//+D///D///D///n/D/n+B/n+A/3+A/38A/38A/38A/3+A/3+B/n/B/n/j/j///j///B///A//+Af/8AP/wAD/AAc///4///4///4///4///4///4///4AB/wAB/wAB/wAB/gAD/gAD/gAH/AAH/AAH+AAP+AAP+AAP8AAf8AAf8AAf4AA/4AA/4AB/wAB/wAB/wAD/gAD/gAD/AAH/AAH/AAP+AAP+AAP+AAf8AAIAP8AA//AD//wD//4H//4P//8P8P8P8H+P4H+P4H+P4H+P4H+P8H8P8P8H//4D//4B//gB//gD//4H//4P+f8P8P+f4H+f4H+f4H+f4H/f4H+f4H+f8H+P+P+P//8P//8H//4D//wA//gAP8ACQB/AAP/wAf/8A//+B///D///D///n/D/n+B/n+B/n+A/38A//8A/38A/3+A/3+B/n+B/n/D/j///j///B///A///Af/+AH/+AAf8AA/8AA/4AB/wAB/wAD/wAD/gAH/AAH/AAP+AAf+AAf8AAAAPAAA/wAB/8AD/8AHw+AHgfAPAPAPAPAOAHgeAHgeAHgeAHgeADgeADgeADgeADgeADgcADgcADweADgeADgeADgeADgeADgeAHgeAHgeAHgOAHgPAPAPAPAHgfAHw+AD/+AD/8AA/4AAfgABAAGAAAPAAAPAAAfAAA/AAB/AAD/AAH/AAf/AAfvAAfPAAcPAAYPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAAPAAgA+AAD/wAP/4Af/8AfB8A+A+A8AeA8AfB4APB4APB4APAAAPAAAfAAAeAAAeAAA+AAB8AAB4AAD4AAHwAAPgAAfAAA/AAB+AAD8AAH4AAPwAAPgAAfAAA+AAA8AAB8AAB///B///B///D///AMAPAAB/wAD/8AH/8AHw+APAfAPAPAeAPAeAPAOAPAAAPAAAPAAAfAAAeAAB8AAP8AAP4AAP+AAJ/AAAfAAAPgAAHgAAHgAADgAADwAADweADgeAHgeAHgfAPgPAPAPg/AH/+AD/8AB/4AAfgAEAAHAAAPAAAPAAAfAAAfAAA/AAA/AAB/AAD3AADnAAHnAAHHAAPHAAOHAAeHAA8HAA8HAB4HABwHADwHAHgHAHgHAPAHAP//8P//8P//8P//8AAPgAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHABQP/8AP/+Af/+Af/+AeAAAeAAAcAAAcAAAcAAA8AAA8AAA8AAA9/AA//wA//4B//8B+B8B8A+B4AeAAAeAAAPAAAPAAAPAAAPAAAPAAAPDwAPB4AeB4AeB8A+B8B8A+D8Af/4AP/wAH/gAB+AAYAHgAA/8AB/+AD//AD4fAHgPAPgHgPAHgPAHgOAAAeAAAeAAAeAAAeP4Ac/8Ad/+Af//AfwfAfgPgfAHgeAHgeADweADweADweADweADweADwOADgPAHgPAHgHgPAHwfAD/+AB/8AA/4AAPgAHH//8P//8P//8P//8H//4AAD4AADwAAHgAAPgAAPAAAfAAAeAAA+AAA8AAB8AAB4AAB4AAD4AADwAADwAAHwAAHgAAHgAAPgAAPAAAPAAAPAAAPAAAeAAAeAAAeAAAeAAAeAAAeAAAeAAAeAACAA8AAH/gAP/wAf/4AfD4A+B8A8A8A8A8A8AeA8AeA8AeA8A8A+A8AeB8Afn4AH/wAH/gAP/wAfn4A+B8A8A+B4AeB4AeB4APB4APBwAPB4APB4APB4AeB8AeA8A+A/B8Af/4AP/4AH/gAB+AAkAPAAB/wAD/8AH/8APw+APgfAPAPAeAHgeAHgeAHgeADgeADgeADgeADweAHweAHweAHwPAPwPgfwH5/wH/7wD/zwA/jgAEDgAADgAAHgAAHgeAHgeAPAOAPAPAeAPg+AH/8AD/4AB/wAAfAAAADwAAP+AAf/AA//gB//gB//wD+PwD8PwD8H4H4H4H4H4H4H4H4H4H4D4H4D4H4D4H4D8H4D8H4D8H4D8H4D4H4D4H4D4H4H4H4H4H4H4H4H4D4H4D8P4D+PwB//wB//gA//gA//AAP+AAD4AAQAD4AAH4AAH4AAP4AAP4AAf4AA/4AD/4AH/4AP/4AP/4AP34APn4APH4AMH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AIAPgAB/8AD/+AH//AH//gP//gP4/gfwfwfgPwfgPwfgPwAAPwAAPwAAPwAAfgAA/gAA/gAB/AAD/AAH+AAP8AAP4AAf4AA/wAB/gAD/AAD+AAH8AAP8AAP//gP//wf//wf//wf//w///w///wDAHwAAf8AA//AB//AD//gD//wH8fwH4PwHwPwHwHwAAHwAAPwAAPwAA/gAD/gAD/AAD+AAD/AAD/gAAfwAAH4AAH4AAD4AAD8AAD8AwD8HwD8HwH4H4H4H8P4D//wD//wB//gA//AAf+AAH4ABAAD4AAH4AAH4AAP4AAP4AAf4AAf4AA/4AA/4AB/4AD/4AD/4AH/4AHz4APz4APj4Afj4AfD4A/D4B+D4B8D4D8D4D8H4D///j///j///j///j///j///gAD4AAD4AAD4AAD4AAD4AAD4AAD4AUD//gD//gH//gH//gH//gH//gH//AHwAAPwAAPwAAPwAAPjAAP/4AP/8AP/+Af//Af//Afw/gfgfgAAfwAAPwAAPwAAPwAAPwAAPwDAPw/APw/gfwfgfgfw/gf//AP//AH/+AD/8AB/4AAfgAGAB4AAP+AAf/gA//gB//wB//wD+P4D8H4D4D4H4DAH4AAH4AAH4AAH7+AH//AH//gH//wH//wH+H4H8H4H4D4H4D8H4D8H4D8H4D8H4D8H4D8H8D8D8H4D+H4B//4B//wA//gAf/gAP+AAD4ABx///D///D///D///D///D///B//+AAB8AAD8AAD4AAH4AAHwAAPwAAPgAAfgAAfAAA/AAA/AAA+AAB+AAB+AAB8AAD8AAD8AAD4AAD4AAD4AAH4AAH4AAH4AAHwAAHwAAHwAAHwAAPwAAPwAAgAPgAB/4AD/8AH/+AP//AP//APw/gPgfgPgfgPgfgPgfgPgfgPwfAP5/AH/+AD/8AB/8AD/+AH//AP9/APwfgfgfgfgPgfAPwfAPwfAPwfgPwfgPwfgfgfw/gP//gP//AH//AD/+AB/8AAfgAJAHwAAf8AA//AB//AD//gD//wH8fwH4P4H4H4HwH4HwH4HwH4HwH8HwH8HwH8H4H8H4H8H8P8D//8D//8B//8A//8Afz8ADD4AAD4AAH4AAH4H4H4H4PwD8fwD//wD//gB//AB/+AA/8AAPwAAAB+AAH/gAP/wAeA4A8AcA4AOBwAOBwAGDgAHDgAHDgADDAADjAADjAADjAADjAADjAADjAADjAADjAADjAADjAADjAADjAADjAADjgADDgAHDgAHBwAHBwAOA4AOA4AcAeA4AP3wAH/gAB+AAEACAAA/AAH/AA//AB/HAB4HAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAA///x///4///4CAH8AAf/AA//wB4B4DgA8HAAcGAAOOAAOOAAGMAAHAAAHAAAGAAAOAAAOAAAcAAA8AAB4AADwAAHgAAPAAAeAAA8AAB4AADwAAHgAAPAAAeAAA8AAB4AADwAAHgAAPAAGcAAHf///f///f///AwB/AAP/wAf34B8A8BwAOBgAHAAAHAAADAAADAAADAAADAAAHAAAHAAAOAAA8AA/4AA/wAAf4AAA8AAAOAAAHAAADgAADgAABgAABwAABwAABwAABgAADgAADmAAHHgAPH4A+B/n8Af/wAD/AAQAA/AAA/AAB/AAB3AADnAAHHAAHHAAOHAAOHAAcHAA8HAA4HABwHABwHADgHADgHAHAHAHAHAOAHAcAHAcAHA4AHA4AHB///h///5///4AAHAAAHAAAHAAAHAAAHAAAHAAAHAAD/wAH/4AH/4FD//4H//8H//4HAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAHD8AHf/gH//wH4B4DgA8AAAcAAAOAAAOAAAHAAAHAAAHAAAHAAAHAAAHAAAHAAAGAAAOYAAOcAAceAA8PgD4D+fwB//AAP8ABgAD+AAP/gA//gD4AAHwAAPAAAeAAAcAAA4AAA4AABwAABgAADgAADgAADgOADB/gDD/4DHg8DOAeDcAOD4AHD4ADDwADjgADjgADjgADhgADhwADhwADA4AHA4AHAcAOAOAeAHz8AD/4AA/AAd///5///5///5wAAZwAA5wAA4AAA4AABwAABwAABwAABgAADgAADgAADAAAHAAAHAAAGAAAOAAAOAAAMAAAcAAAcAAAcAAA4AAA4AAA4AABwAABwAABwAABgAADgAADgAADAAAHAAAHAAAGAAIAH8AAf/AB//gB4DwDgB4HAA4HAAcOAAcOAAMOAAMOAAMOAAcHAAcHAA4DgB4B4HwA//gAf/AA//gDwDwHgB4HAA8OAAcOAAMMAAOMAAOMAAOMAAOOAAMOAAcHAAcHgA4DwDwB+fgA//AAH8ACQD8AAP/AAf/wA8B4B4A4BwAcBgAODgAODgAGDAAHDAAHDAADDAAHDAAHjgAPjgAPhwAfh4A7g8B7gfPzgP/DgD8DgAADgAADAAAHAAAHAAAOAAAOAAAcAAA8AAB4AADwAAPgD3+AD/8AB/gAAAAfwAD/8AH/+AP//Af//gf//g/gfw/APx/AH5+AH5+AD98AD/8AD/8AD/8AD/8AD/8AD/8AD/8AD/8AD/8AD/8AD/8AD/8AD98AD9+AD9+AH5/AH4/APw/gfwf//wP//gP//AH/+AD/8AAfwABAAYAAH4AB/4Af/4A//4A//4A//4A//4AeH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AAH4AP//+f///////////////f//+AgB/gAP/4Af/+A///B///j///n+A/38AP34AP3wAH3wAHzgAHwAAHwAAPwAAfwAA/wAB/gAD/AAH+AAP8AAf4AB/wAD/gAH/AAP+AAf8AA/4AD/wAH/AAP+AAP///////////////////////wMA/wAH/+AP//A///g///x///5/AP4+AH84AD8AAD8AAD8AAD8AAH4AAf4Af/wA//wA//gA//gAf/wAP/4AAf8AAH8AAD8AAB8AAB8AAB8AAB8AAB8AAD/4AH//n/////7///x///g///AH/4AEAAf4AA/4AA/4AB/4AB/4AD/4AD/4AH/4AP/4AP/4Af34Afn4A/n4B/H4B/H4D+H4D+H4H8H4P4H4P4H4fwH4fwH4///8///////////////////+AAH4AAH4AB/+AD//AH//AH//AD//AB/+BT//+D///j///j///j///j//+D8AAD8AAD8AAD8AAD8AAD8fAD//4D//8D///D///j///j/A/x8AfwAAPwAAHwAAHwAAHwAAHwAAHwAAHwAAHwAAH/AAP/wA/////////v///H//+B//8AP/AAYAA/gAH/4Af/8B//8D//8H/74P/AAP8AAfwAA/gAA/gAB/AAB+AAB+BAB8f8D9/+D///D///j///z/8f7/wP7/gH//AD9+AD9+AD9+AD9+AD9+AD8/AH8/gP4f//4f//wP//wH//gD/+AAf4AH/////////////////////////AA/+AA/cAB/AAB+AAB+AAD+AAD8AAD8AAH8AAH4AAH4AAPwAAPwAAPwAAfwAAfgAAfgAA/gAA/AAA/AAB/AAB+AAB+AAD+AAD8AAD8AAH4AAH4AAD4AABwACAD/AAP/4Af/8B//+B///D///H+A/n4Afn4AP34AP3wAP34AP34Afn8A/j+B/j///B//+A//8A//+B///D///H+B/n8Af34AP/wAP/wAP/wAP/wAP34AP38A/3/3/j///h///A//+Af/4AD/AAkA/gAH/4AP/8Af//A///A///h/A/x+Afx+APz8AH78AH78AH78AH78AH/8AP9+AP9+Af9/A/8///8///8f//8P//8D/78B/n8AAH4AAP4AAfwAA/wAB/gAH/B///D//8D//4D//wB//AAf4AA=';
+const RW = 24, RH = 36, ROLL_HOLES = [[1], [0], [0], [0], [0, 1], [0], [1], [0], [2], [1]];
+let rollTpl = null;
+// Weichzeichnen und normieren: kleine Unterschiede in Strichstärke und Lage zählen dann weniger
+function rollVec(a) {
+  const o = new Float32Array(RW * RH);
+  for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) {
+    let s = 0, n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= RW || yy >= RH) continue; s += a[yy * RW + xx]; n++; }
+    o[y * RW + x] = s / n;
+  }
+  let m = 0; for (const v of o) m += v; m /= o.length;
+  let q = 0; for (let i = 0; i < o.length; i++) { o[i] -= m; q += o[i] * o[i]; }
+  q = Math.sqrt(q) || 1; for (let i = 0; i < o.length; i++) o[i] /= q;
+  return o;
+}
+function rollTemplates() {
+  if (rollTpl) return rollTpl;
+  const b = atob(ROLL_TPL), per = 1 + RW * RH / 8; rollTpl = [];
+  for (let o = 0; o + per <= b.length; o += per) {
+    const bits = new Float32Array(RW * RH);
+    for (let i = 0; i < RW * RH; i++) bits[i] = (b.charCodeAt(o + 1 + (i >> 3)) >> (7 - (i & 7))) & 1;
+    rollTpl.push({ d: b.charCodeAt(o), v: rollVec(bits) });
+  }
+  return rollTpl;
+}
+function scanOtsu(g, n) {
+  const hist = new Uint32Array(256); for (let i = 0; i < n; i++) hist[Math.max(0, Math.min(255, g[i] | 0))]++;
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, best = -1, th = 128;
+  for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += i * hist[i]; const d = sB / wB - (sum - sB) / wF, v = wB * wF * d * d; if (v > best) { best = v; th = i; } }
+  return th;
+}
+// Längster Abschnitt, in dem ok() gilt (kleine Lücken erlaubt)
+function scanRun(arr, ok, gap) {
+  let best = null, s = -1, last = -1;
+  for (let i = 0; i <= arr.length; i++) {
+    const on = i < arr.length && ok(arr[i]);
+    if (on) { if (s < 0 || i - last > gap + 1) { if (s >= 0 && (!best || last - s > best[1] - best[0])) best = [s, last]; s = i; } last = i; }
+  }
+  if (s >= 0 && (!best || last - s > best[1] - best[0])) best = [s, last];
+  return best;
+}
+// Dunkles Zählwerk im Ausschnitt suchen; wo rote Nachkommastellen beginnen, merken
+function scanBand(crop) {
+  const H = 200, W = Math.max(1, Math.round(crop.width * H / crop.height)), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(crop, 0, 0, W, H);
+  const p = x.getImageData(0, 0, W, H).data, n = W * H, g = new Float32Array(n), red = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const r = p[i * 4], gg = p[i * 4 + 1], b = p[i * 4 + 2]; g[i] = r * 0.299 + gg * 0.587 + b * 0.114; red[i] = r > 90 && r > gg * 1.6 && r > b * 1.6 ? 1 : 0; }
+  const t = scanOtsu(g, n), dk = i => g[i] < t || red[i];
+  const rd = new Float32Array(H);
+  for (let y = 0; y < H; y++) { let d = 0; for (let xx = 0; xx < W; xx++) d += dk(y * W + xx); rd[y] = d / W; }
+  const rows = scanRun(rd, v => v > 0.3, 2); if (!rows) return null;
+  const [y0, y1] = rows, bh = y1 - y0 + 1; if (bh < H * 0.12) return null;
+  const cd = new Float32Array(W), rf = new Float32Array(W);
+  for (let xx = 0; xx < W; xx++) { let d = 0, r = 0; for (let y = y0; y <= y1; y++) { const i = y * W + xx; d += dk(i); r += red[i]; } cd[xx] = d / bh; rf[xx] = r / bh; }
+  const cols = scanRun(cd, v => v > 0.25, Math.round(W * 0.02)); if (!cols) return null;
+  const [x0, x1] = cols; if (x1 - x0 < bh * 1.5) return null;
+  let redX = null;
+  for (let xx = x0 + Math.round((x1 - x0) * 0.3); xx <= x1; xx++) if (rf[xx] > 0.12) { redX = xx; break; }
+  return { W, H, g, y0, y1, x0, x1, redX };
+}
+// Helle Ziffern im Zählwerk freistellen: hell gegenüber der näheren Umgebung (gleicht Spiegelungen aus), dann zusammenhängende Flecken
+function scanGlyphs(b, xa0, xb0) {
+  const { W, g } = b, y0 = b.y0, x0 = xa0, bw = xb0 - xa0 + 1, bh = b.y1 - y0 + 1; if (bw < 8 || bh < 8) return null;
+  const I = new Float64Array((bw + 1) * (bh + 1));
+  for (let y = 0; y < bh; y++) { let row = 0; for (let x = 0; x < bw; x++) { row += g[(y + y0) * W + x + x0]; I[(y + 1) * (bw + 1) + x + 1] = I[y * (bw + 1) + x + 1] + row; } }
+  const vals = []; for (let y = 0; y < bh; y += 2) for (let x = 0; x < bw; x += 2) vals.push(g[(y + y0) * W + x + x0]); vals.sort((a, c) => a - c);
+  const lo = vals[Math.floor(vals.length * 0.05)], hi = vals[Math.floor(vals.length * 0.98)], C = Math.max(12, (hi - lo) * 0.12);
+  const r = Math.max(4, Math.round(bh * 0.35)), m = new Uint8Array(bw * bh);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    const ya = Math.max(0, y - r), yb = Math.min(bh, y + r + 1), xa = Math.max(0, x - r), xb = Math.min(bw, x + r + 1);
+    const mean = (I[yb * (bw + 1) + xb] - I[ya * (bw + 1) + xb] - I[yb * (bw + 1) + xa] + I[ya * (bw + 1) + xa]) / ((yb - ya) * (xb - xa));
+    const v = g[(y + y0) * W + x + x0]; m[y * bw + x] = v > mean + C && v > lo + (hi - lo) * 0.35 ? 1 : 0;
+  }
+  const lab = new Int32Array(bw * bh), comps = []; let id = 0;
+  for (let i = 0; i < bw * bh; i++) if (m[i] && !lab[i]) {
+    id++; const st = [i]; lab[i] = id; const c = { id, xa: 1e9, xb: -1, ya: 1e9, yb: -1, n: 0 };
+    while (st.length) {
+      const j = st.pop(), x = j % bw, y = (j / bw) | 0; c.n++;
+      if (x < c.xa) c.xa = x; if (x > c.xb) c.xb = x; if (y < c.ya) c.ya = y; if (y > c.yb) c.yb = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= bw || yy >= bh) continue; const k = yy * bw + xx; if (m[k] && !lab[k]) { lab[k] = id; st.push(k); } }
+    }
+    comps.push(c);
+  }
+  // Linien und Ränder (breit oder über die ganze Höhe) und Krümel weglassen; übereinanderliegende Teile gehören zu einer Ziffer
+  const useful = comps.filter(c => c.n >= 4 && c.xb - c.xa + 1 <= bh * 0.9 && c.yb - c.ya + 1 < bh * 0.95).sort((a, c) => a.xa - c.xa), groups = [];
+  for (const c of useful) {
+    const G = groups.find(G => Math.min(G.xb, c.xb) - Math.max(G.xa, c.xa) > 0.5 * Math.min(G.xb - G.xa + 1, c.xb - c.xa + 1));
+    if (G) { G.xa = Math.min(G.xa, c.xa); G.xb = Math.max(G.xb, c.xb); G.ya = Math.min(G.ya, c.ya); G.yb = Math.max(G.yb, c.yb); G.n += c.n; G.parts.push(c); }
+    else groups.push({ ...c, parts: [c] });
+  }
+  // Bruchstücke der Nachbarziffern auf der Rolle sind klein: nur die großen Teile zählen
+  for (const G of groups) {
+    const big = G.parts.filter(c => c.yb - c.ya + 1 >= bh * 0.2);
+    if (big.length && big.length < G.parts.length) { G.parts = big; G.xa = Math.min(...big.map(c => c.xa)); G.xb = Math.max(...big.map(c => c.xb)); G.ya = Math.min(...big.map(c => c.ya)); G.yb = Math.max(...big.map(c => c.yb)); }
+    G.ids = new Set(G.parts.map(c => c.id));
+  }
+  const mh = Math.max(0, ...groups.map(G => G.yb - G.ya + 1));
+  // Ziffern: hoch genug, nicht breiter als hoch, nicht am Rand angeschnitten (dort sitzt oft die Klammer des Zählwerks)
+  const digs = groups.filter(G => { const h = G.yb - G.ya + 1, w = G.xb - G.xa + 1; return h >= Math.max(bh * 0.3, mh * 0.6) && w <= h && G.n > h * 1.2 && G.xa > 1 && G.xb < bw - 2; });
+  if (digs.length > 9) return null;   // z. B. ein Strichcode
+  for (const G of digs) {
+    const rows = []; for (let y = G.ya; y <= G.yb; y++) { let k = 0; for (let x = G.xa; x <= G.xb; x++) if (G.ids.has(lab[y * bw + x])) k++; rows.push(k); }
+    const run = scanRun(rows, v => v > 0, 2); G.ya0 = run ? G.ya + run[0] : G.ya; G.yb0 = run ? G.ya + run[1] : G.yb;
+  }
+  return { lab, bw, bh, digs };
+}
+// Löcher einer Ziffer zählen (0, 6, 9: eins, 8: zwei) und wo sie liegen
+function rollShape(d, G) {
+  const { lab, bw } = d, w = G.xb - G.xa + 1, h = G.yb0 - G.ya0 + 1, W2 = w + 2, H2 = h + 2, ink = new Uint8Array(W2 * H2), seen = new Uint8Array(W2 * H2), holes = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (G.ids.has(lab[(y + G.ya0) * bw + x + G.xa])) ink[(y + 1) * W2 + x + 1] = 1;
+  const fill = s => {
+    const st = [s]; seen[s] = 1; let n = 0, sy = 0, ymin = 1e9, ymax = -1;
+    while (st.length) {
+      const j = st.pop(), x = j % W2, y = (j / W2) | 0; n++; sy += y; if (y < ymin) ymin = y; if (y > ymax) ymax = y;
+      for (const k of [x > 0 ? j - 1 : -1, x < W2 - 1 ? j + 1 : -1, j - W2, j + W2]) if (k >= 0 && k < W2 * H2 && !ink[k] && !seen[k]) { seen[k] = 1; st.push(k); }
+    }
+    return { n, cy: sy / n, ymin, ymax };
+  };
+  fill(0);
+  for (let i = 0; i < W2 * H2; i++) if (!ink[i] && !seen[i]) { const r = fill(i); if (r.n >= w * h * 0.015) holes.push({ cy: (r.cy - 1) / h, hh: (r.ymax - r.ymin + 1) / h }); }
+  return { holes, aspect: w / h };
+}
+// Je Ziffer eine Bewertung für 0–9
+function rollScores(d) {
+  const tpl = rollTemplates(), { lab, bw, bh, digs } = d;
+  const hs = digs.map(G => G.yb0 - G.ya0 + 1).sort((a, b) => a - b), mh = hs[Math.floor(hs.length * 0.7)];
+  return digs.map(G => {
+    const h = G.yb0 - G.ya0 + 1, full = h >= mh * 0.85; let y0 = G.ya0, lh = h;
+    // halb weitergedrehte Rolle: Ziffer in normaler Höhe einpassen
+    if (!full) { lh = mh; y0 = G.ya0 <= 2 ? G.yb0 - mh + 1 : G.yb0 >= bh - 3 ? G.ya0 : (G.ya0 + G.yb0) / 2 - mh / 2; }
+    const cw = lh * RW / RH, cx0 = (G.xa + G.xb) / 2 - cw / 2, a = new Float32Array(RW * RH);
+    for (let j = 0; j < RH; j++) for (let i = 0; i < RW; i++) {
+      let k = 0;
+      for (let sy = 0; sy < 3; sy++) for (let sx = 0; sx < 3; sx++) {
+        const x = Math.floor(cx0 + (i + (sx + 0.5) / 3) * cw / RW), y = Math.floor(y0 + (j + (sy + 0.5) / 3) * lh / RH);
+        if (x >= 0 && y >= 0 && x < bw && y < bh && G.ids.has(lab[y * bw + x])) k++;
+      }
+      a[j * RW + i] = k / 9;
+    }
+    const v = rollVec(a), best = new Array(10).fill(-1);
+    for (const t of tpl) { let s = 0; for (let i = 0; i < v.length; i++) s += v[i] * t.v[i]; if (s > best[t.d]) best[t.d] = s; }
+    const sh = rollShape(d, G), nh = Math.min(2, sh.holes.length);
+    return best.map((s, dg) => {
+      const H = ROLL_HOLES[dg];
+      if (nh > Math.max(...H)) s -= 0.25; else if (nh < Math.min(...H)) s -= full ? 0.06 : 0.02;   // fehlende Löcher können Spiegelungen sein
+      if (nh === 1 && full) { const hc = sh.holes[0].cy; if (dg === 6 && hc < 0.45) s -= 0.15; if (dg === 9 && hc > 0.55) s -= 0.15; if (dg === 0 && sh.holes[0].hh < 0.4) s -= 0.1; }
+      if (dg === 1 && sh.aspect > 0.45) s -= 0.25; if (dg !== 1 && sh.aspect < 0.3) s -= 0.25;
+      return s;
+    });
+  });
+}
+// Bester Zählerstand im plausiblen Bereich: Summe der Ziffernbewertungen, leicht zur erwarteten Mitte gezogen
+function rollDecode(tab, lo, hi, exp, tol) {
+  const n = tab.length; let best = null;
+  if (hi - lo > 2e6) return null;
+  for (let V = Math.max(0, Math.ceil(lo)); V <= hi; V++) {
+    let s = 0, x = V; for (let i = n - 1; i >= 0; i--) { s += tab[i][x % 10]; x = Math.floor(x / 10); }
+    if (x > 0) continue;
+    s -= 0.03 * Math.abs(V - exp) / tol;
+    if (!best || s > best.s) best = { V, s };
+  }
+  if (best) { let x = best.V, loss = 0; for (let i = n - 1; i >= 0; i--) { loss = Math.max(loss, Math.max(...tab[i]) - tab[i][x % 10]); x = Math.floor(x / 10); } best.loss = loss; }
+  return best;
+}
+// Wie viele Nachkommastellen trägt diese Person bei diesem Zähler ein?
+function scanDecs(z, k) {
+  const R = z.readings.filter(r => r[k] != null);
+  if (!R.length) return z.einheit === 'm3' ? 3 : 0;
+  return Math.min(3, Math.max(...R.map(r => { const s = String(r[k]), i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; })));
+}
+function scanRoll(crop, z, k, ex) {
+  const b = scanBand(crop); if (!b) return null;
+  const d = scanGlyphs(b, b.x0, b.redX != null ? b.redX - 1 : b.x1); if (!d || d.digs.length < 3) return null;
+  const tab = rollScores(d), top = tab.map(a => a.indexOf(Math.max(...a))), avg = tab.reduce((s, a) => s + Math.max(...a), 0) / tab.length;
+  if (avg < 0.45) return null;
+  const decs = scanDecs(z, k); let frac = '';
+  if (b.redX != null && decs > 0) { const r = scanGlyphs(b, b.redX, b.x1); if (r && r.digs.length) frac = rollScores(r).map(a => a.indexOf(Math.max(...a))).join('').slice(0, decs); }
+  const fr = frac ? +('0.' + frac) : 0, vals = []; let sure = false;
+  if (ex.last) {
+    const L = Math.floor(ex.last.v + 1e-9); let exp = L, tol;
+    if (ex.rate != null) { const e = ex.rate * ex.days; tol = Math.max(e * 1.5, ex.rate * 30, 1); exp = L + e; }
+    else tol = Math.max(ex.last.v * 0.25, 300);
+    const best = rollDecode(tab, L, Math.ceil(ex.rate != null ? exp + tol : L + tol), exp, tol);
+    if (best) { vals.push(best.V + fr); sure = best.loss <= 0.1; }
+  }
+  vals.push(+top.join('') + fr);
+  return { vals: [...new Set(vals)], sure, avg, n: tab.length };
+}
+// Mehrere Ausschnitte auswerten und abstimmen lassen: ein einzelner unglücklicher Ausschnitt kippt das Ergebnis dann nicht
+function scanRollVote(crops, z, k, ex) {
+  const votes = new Map();
+  for (const c of crops) {
+    let r = null; try { r = scanRoll(c, z, k, ex); } catch { /* Ausschnitt überspringen */ }
+    if (!r || r.n < 3) continue;
+    r.vals.forEach((v, i) => {
+      const e = votes.get(v) || { v, w: 0, sure: false, avg: 0, crop: null, n: r.n };
+      e.w += i === 0 ? r.avg + (r.sure ? 0.5 : 0) : r.avg * 0.5;
+      if (i === 0 && r.sure) e.sure = true;
+      if (r.avg > e.avg) { e.avg = r.avg; e.crop = c; e.n = r.n; }
+      votes.set(v, e);
+    });
+  }
+  const list = [...votes.values()].sort((a, b) => b.w - a.w); if (!list.length) return null;
+  return { vals: list.filter(e => e.w >= list[0].w * 0.4).slice(0, 3).map(e => e.v), sure: list[0].sure && (list.length < 2 || list[0].w > list[1].w * 1.5), avg: list[0].avg, n: list[0].n, crop: list[0].crop };
+}
+// Kamera: der Rahmen und ein paar Varianten davon
+function scanRollFrame(z, k, ex) {
+  const crops = [[1, 0], [1.15, 0], [0.9, 0], [1, -0.12], [1, 0.12]].map(([g, s]) => scanGrab(false, g, s)).filter(Boolean);
+  return scanRollVote(crops, z, k, ex);
+}
+// Foto: das Zählwerk irgendwo im Bild suchen
+function scanRollSearch(z, k, ex) {
+  const full = scanGrab(true); if (!full) return null;
+  const W = full.width, H = full.height, crops = [];
+  for (const f of [0.9, 0.65, 0.45]) {
+    const w = W * f, h = w / 3.6, nx = Math.max(1, Math.round((W - w) / (w / 3)) + 1);
+    for (let y = 0; y + h <= H + 1; y += h / 3) for (let i = 0; i < nx; i++) {
+      const x = nx === 1 ? (W - w) / 2 : i * (W - w) / (nx - 1), c = document.createElement('canvas');
+      c.width = Math.round(w); c.height = Math.round(h); c.getContext('2d').drawImage(full, x, y, w, h, 0, 0, c.width, c.height);
+      crops.push(c);
+    }
+  }
+  return scanRollVote(crops, z, k, ex);
+}
+// Was erwarten wir? Letzter Stand vor dem Ablesedatum und der übliche Verbrauch pro Tag (in Zählereinheiten).
+function scanExpect(z, k, datum) {
+  const skip = $('editDatum').value;
+  const R = z.readings.filter(r => r[k] != null && r.datum < datum && r.datum !== skip).map(r => ({ d: dn(r.datum), v: r[k], datum: r.datum })).sort((a, b) => a.d - b.d);
+  const last = R[R.length - 1] || null;
+  if (!last) return { last: null };
+  const ref = R.find(r => r.d >= last.d - 400 && r.d <= last.d - 7);
+  const rate = ref ? Math.max(0, (last.v - ref.v) / (last.d - ref.d)) : null;
+  return { last, rate, days: Math.max(0, dn(datum) - last.d) };
+}
+// Aus den erkannten Ziffern mögliche Zählerstände bilden (auch mit Nachkommastellen) und nach Plausibilität sortieren.
+// Passt ein Wert zum bisherigen Verbrauch? ok, Zuwachs und Strafpunkte fürs Sortieren
+function scanFit(v, ex) {
+  if (!ex.last) return { ok: null, inc: null, pen: 0 };
+  const inc = v - ex.last.v;
+  if (inc < -1e-9) return { ok: false, inc, pen: 1000 };
+  if (ex.rate != null) {
+    const exp = ex.rate * ex.days, tol = Math.max(exp * 1.5, ex.rate * 30, 1), dev = Math.abs(inc - exp) / tol, ok = dev <= 1;
+    return { ok, inc, pen: dev * 2 + (ok ? 0 : 100) };
+  }
+  const lim = Math.max(ex.last.v * 0.25, 300), ok = inc <= lim;
+  return { ok, inc, pen: inc / lim + (ok ? 0 : 100) };
+}
+// Aus den erkannten Ziffern mögliche Zählerstände bilden (auch mit Nachkommastellen) und nach Plausibilität sortieren.
+// extra: fertige Werte aus der Rollen-Erkennung mit Bonus
+function scanCands(texts, z, k, datum, extra = []) {
+  const ex = scanExpect(z, k, datum), map = new Map();
+  // Stromzähler werden ohne Nachkommastelle eingetragen: eine mitgescannte rote Ziffer fällt dann weg
+  const intOnly = z.einheit !== 'm3' && z.readings.every(r => r[k] == null || Number.isInteger(r[k]));
+  texts.forEach(text => {
+    const groups = text.match(/\d+/g) || [], joined = groups.join('');
+    const strs = new Set([joined, ...groups]);
+    if (joined.length >= 5) { strs.add(joined.slice(1)); strs.add(joined.slice(0, -1)); }
+    for (const s of strs) {
+      if (s.length < 2) continue;
+      for (let dec = 0; dec <= Math.min(intOnly ? 1 : 3, s.length - 2); dec++) {
+        let v = +(s.slice(0, s.length - dec) + (dec ? '.' + s.slice(-dec) : ''));
+        if (intOnly) v = Math.floor(v);
+        const key = v.toFixed(3), c = map.get(key) || { v, dec, votes: 0, len: s.length, full: false };
+        c.votes++; c.full = c.full || s === joined; c.len = Math.max(c.len, s.length); map.set(key, c);
+      }
+    }
+  });
+  for (const e of extra) {
+    const key = e.v.toFixed(3), c = map.get(key) || { v: e.v, dec: 0, votes: 0, len: String(Math.trunc(e.v)).length, full: true };
+    c.bonus = Math.min(c.bonus || 0, e.bonus); c.roll = true; c.sure = c.sure || e.sure; map.set(key, c);
+  }
+  const list = [...map.values()].map(c => {
+    const f = scanFit(c.v, ex);
+    // Ein Wert aus der Rollen-Erkennung, der nur dank des Verbrauchs passt, gilt als „bitte prüfen“
+    const ok = c.roll && !c.sure && f.ok ? null : f.ok;
+    return { ...c, ok, inc: f.inc, score: (c.roll ? 0 : c.dec * 0.15 + (c.full ? 0 : 0.3) - c.votes * 0.05 - c.len * 0.01) + (c.bonus || 0) + f.pen };
+  }).sort((a, b) => a.score - b.score);
+  return { list, ex };
+}
+async function scanShoot() {
+  if (scan.busy) return;
+  const crop = scanGrab(); if (!crop) { scanStatus('Die Kamera liefert noch kein Bild.', true); return; }
+  scan.busy = true; scan.crop = crop;
+  if (scan.src === $('scanVideo')) $('scanVideo').pause();
+  scanState('busy');
+  await new Promise(r => setTimeout(r, 30));
+  const datum = $('enDatum').value || todayStr(), ex = scanExpect(scan.z, scan.k, datum), texts = [], extra = [];
+  // Gut genug: passt zum Verbrauch, oder ohne Verlauf ein Ergebnis aus der Rollen-Erkennung (die Texterkennung brächte dann nur Rauschen)
+  const good = r => r.list[0] && (r.list[0].ok || (!ex.last && r.list[0].roll)), calc = () => scanCands(texts, scan.z, scan.k, datum, extra);
+  const addRoll = r => { if (r) r.vals.forEach((v, i) => extra.push({ v, bonus: i === 0 && ex.last ? (r.sure ? -1.5 : -0.4) : -0.3, sure: i === 0 && !!ex.last && r.sure })); };
+  let res = { list: [], ex };
+  try {
+    // 1. Zahlenrollen und 2. digitale Anzeigen: eigene Auswertung, ohne Texterkennung und damit sofort
+    const fr = scanRollFrame(scan.z, scan.k, ex); addRoll(fr);
+    const seg = scanSeg7(crop); if (seg) texts.push(seg);
+    res = calc();
+    if (fr && fr.crop && res.list[0] && res.list[0].roll) scan.crop = fr.crop;
+    // Beim Foto: Zählwerk im ganzen Bild suchen
+    if (scan.photo && !good(res)) {
+      const r = scanRollSearch(scan.z, scan.k, ex);
+      if (r) { addRoll(r); res = calc(); if (res.list[0] && res.list[0].roll) scan.crop = r.crop; }
+    }
+  } catch { /* weiter mit der Texterkennung */ }
+  if (!good(res)) {
+    let w;
+    try { w = await ocrInit(); } catch {
+      scan.busy = false;
+      if (res.list.length) { scanShow(res); return; }
+      scanAgain();
+      scanStatus('Die Texterkennung konnte nicht geladen werden. Beim ersten Scannen braucht das Handy Internet.', true);
+      return;
+    }
+    try {
+      for (const variant of ['gray', 'bin', 'bold']) {
+        const { data } = await w.recognize(scanPrep(crop, variant));
+        texts.push(data.text || '');
+        res = calc();
+        if (good(res)) break;
+      }
+      // Beim Foto: ist im Rahmen nichts Passendes, das ganze Bild nach Zahlen absuchen
+      if (scan.photo && !good(res) && !(res.list.length && !res.ex.last)) {
+        await w.setParameters({ tessedit_pageseg_mode: '11' });
+        const { data } = await w.recognize(scanPrep(scanGrab(true), 'gray', 900));
+        await w.setParameters({ tessedit_pageseg_mode: '7' });
+        texts.push(...(data.text || '').split(/\s*\n\s*/));
+        res = calc();
+      }
+    } catch { /* Ergebnis bis hierhin zeigen */ }
+  }
+  scan.busy = false;
+  if (!$('scanDlg').open) return;
+  scanShow(res);
+}
+function scanShow({ list, ex }) {
+  const z = scan.z, u = unitOf(z), good = list.filter(c => c.ok !== false);
+  // Als Alternativen nur Zahlen anbieten, die sich wirklich unterscheiden (nicht nur eine Nachkommastelle weniger)
+  scan.list = (good.length ? good : ex.last ? list : list.filter((c, i) => !i || (c.full && c.len === list[0].len))).reduce((a, c) => (a.length < 4 && a.every(x => Math.abs(x.v - c.v) >= 1) ? [...a, c] : a), []);
+  if (!scan.list.length) { scanAgain(); scanStatus(scan.photo ? 'Keine Ziffern erkannt. Fotografiere die Ziffern möglichst nah und gerade von vorn.' : 'Keine Ziffern erkannt. Etwas näher ran, ruhig halten und nur die Ziffern in den Rahmen.', true); return; }
+  const cv = $('scanCrop'), pv = scanPrep(scan.crop, 'gray');
+  cv.width = pv.width; cv.height = pv.height; cv.getContext('2d').drawImage(pv, 0, 0);
+  scan.ex = ex;
+  scanState('result');
+  scanPick(0);
+}
+function scanPick(i) {
+  const c = scan.list[i]; if (!c) return;
+  const z = scan.z, u = unitOf(z), ex = scan.ex || {};
+  scan.pick = c.v;
+  $('scanVal').innerHTML = `${standFmt(c.v, z)}<small>${u}</small>`;
+  const chk = $('scanCheck');
+  chk.className = 'scan-check' + (c.ok === true ? ' ok' : c.ok === false ? ' bad' : '');
+  chk.textContent = c.ok === true ? `Passt zu deinem Verbrauch: +${standFmt(c.inc, z)} ${u} seit ${fmtDs(ex.last.datum)}`
+    : c.ok === false ? (c.inc < 0 ? `Kleiner als der letzte Stand (${standFmt(ex.last.v, z)} am ${fmtDs(ex.last.datum)}). Bitte prüfen.` : `Passt nicht zu deinem bisherigen Verbrauch (zuletzt ${standFmt(ex.last.v, z)} am ${fmtDs(ex.last.datum)}). Bitte prüfen.`)
+    : 'Bitte kurz mit dem Zähler vergleichen.';
+  $('scanAlts').innerHTML = scan.list.length > 1 ? scan.list.map((x, j) => j === i ? '' : `<button type="button" data-act="scan-alt" data-i="${j}">${standFmt(x.v, z)}</button>`).join('') : '';
+  $('scanStatus').textContent = scan.list.length > 1 ? 'Stimmt nicht? Tipp auf eine andere Zahl oder scanne nochmal.' : '';
+}
+function scanAgain() {
+  scan.list = []; scan.pick = null;
+  if (scan.noCam) { $('scanImg').hidden = true; scanState('nocam'); return; }   // ohne Kamera: nächstes Foto
+  if (scan.stream && scan.src === $('scanVideo')) { $('scanVideo').play().catch(() => {}); scanState('live'); return; }
+  $('scanImg').hidden = true; $('scanVideo').hidden = false;          // nach einem Foto zurück zur Kamera
+  scanState('start'); scanCamera();
+}
+function scanUse(v) {
+  if (v == null) return;
+  const inp = $('en-' + scan.z.id + (scan.k === 'standNT' ? '-nt' : ''));
+  $('scanDlg').close();
+  if (!inp) return;
+  inp.value = String(v).replace('.', ',');
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.focus();
+}
 $('entryForm').addEventListener('submit', ev => {
   ev.preventDefault();
   const datum = $('enDatum').value, msg = $('enMsg');
@@ -3154,6 +3843,14 @@ document.addEventListener('click', ev => {
   else if (act === 'read-one') openEntry([z.id]);
   else if (act === 'overview') { app.detail = false; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (act === 'close-entry') $('entrySheet').close();
+  else if (act === 'scan') openScan(t.dataset.z, t.dataset.k);
+  else if (act === 'close-scan') $('scanDlg').close();
+  else if (act === 'scan-shot') scanShoot();
+  else if (act === 'scan-again') scanAgain();
+  else if (act === 'scan-use') scanUse(scan.pick);
+  else if (act === 'scan-alt') scanPick(+t.dataset.i);
+  else if (act === 'scan-photo') $('scanFile').click();
+  else if (act === 'scan-torch') scanTorch();
   else if (act === 'close-contract') $('contractDlg').close();
   else if (act === 'close-meter') $('meterDlg').close();
   else if (act === 'close-news') $('newsDlg').close();
